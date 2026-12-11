@@ -1,0 +1,180 @@
+{
+  "id": "phonics-nature-words",
+  "activity_type": "phonics_cards",
+  "title": {
+    "yue": "自然拼讀點讀卡：大自然好朋友",
+    "zh": "自然拼读点读卡：大自然好朋友",
+    "en": "Phonics Tap Cards: Nature Friends"
+  },
+  "level": 1,
+  "rounds": [
+    {
+      "word": {
+        "en": "Sun",
+        "zh": "太阳",
+        "yue": "太陽"
+      },
+      "phonetic": {
+        "en": "/s/-/ʌ/-/n/",
+        "zh": "tài yáng",
+        "yue": "taai3 joeng4"
+      },
+      "syllables": {
+        "en": ["s", "u", "n"],
+        "zh": ["太", "阳"],
+        "yue": ["太", "陽"]
+      },
+      "emoji": "☀️",
+      "image": "media/01.svg",
+      "sentence": {
+        "en": "The warm sun smiles in the morning sky.",
+        "zh": "暖暖的太阳在早晨的天空微笑。",
+        "yue": "暖笠笠嘅太陽喺朝早嘅天空笑眯眯。"
+      },
+      "parent_tip": {
+        "zh": "把 /s/-/ʌ/-/n/ 像拉橡皮筋一样慢慢连读成 sun，再一起找找窗外今天的太阳在哪里。",
+        "en": "Stretch /s/-/ʌ/-/n/ slowly like a rubber band, then snap it together into 'sun'!"
+      }
+    },
+    {
+      "word": {
+        "en": "Rain",
+        "zh": "雨点",
+        "yue": "雨點"
+      },
+      "phonetic": {
+        "en": "/r/-/eɪ/-/n/",
+        "zh": "yǔ diǎn",
+        "yue": "jyu5 dim2"
+      },
+      "syllables": {
+        "en": ["r", "ai", "n"],
+        "zh": ["雨", "点"],
+        "yue": ["雨", "點"]
+      },
+      "emoji": "🌧️",
+      "image": "media/02.svg",
+      "sentence": {
+        "en": "Gentle rain taps softly on the green leaves.",
+        "zh": "轻轻的雨点滴答滴答落在绿叶上。",
+        "yue": "輕輕嘅雨點滴滴答答落喺綠葉上面。"
+      },
+      "parent_tip": {
+        "zh": "带孩子听听字母组合 ai 发出的长音 /eɪ/，用手指在桌上轻敲模仿小雨滴的声音。",
+        "en": "Notice how 'ai' teams up to make the long /eɪ/ sound while tapping fingertips like raindrops."
+      }
+    },
+    {
+      "word": {
+        "en": "Tree",
+        "zh": "大树",
+        "yue": "大樹"
+      },
+      "phonetic": {
+        "en": "/t/-/r/-/iː/",
+        "zh": "dà shù",
+        "yue": "daai6 syu6"
+      },
+      "syllables": {
+        "en": ["tr", "ee"],
+        "zh": ["大", "树"],
+        "yue": ["大", "樹"]
+      },
+      "emoji": "🌳",
+      "image": "media/03.svg",
+      "sentence": {
+        "en": "A tall green tree gives us cool shade.",
+        "zh": "高高的大树为我们撑起凉爽的树荫。",
+        "yue": "高高嘅大樹幫我哋遮住太陽，好陰涼。"
+      },
+      "parent_tip": {
+        "zh": "双胞胎字母 ee 常常一起微笑发长音 /iː/，可以和孩子展开双臂扮一棵摇摆的大树。",
+        "en": "Twin letters 'ee' smile wide to say /iː/—stretch arms like branches swaying in the breeze!"
+      }
+    },
+    {
+      "word": {
+        "en": "Bird",
+        "zh": "小鸟",
+        "yue": "小鳥"
+      },
+      "phonetic": {
+        "en": "/b/-/ɜːr/-/d/",
+        "zh": "xiǎo niǎo",
+        "yue": "siu2 niu5"
+      },
+      "syllables": {
+        "en": ["b", "ir", "d"],
+        "zh": ["小", "鸟"],
+        "yue": ["小", "鳥"]
+      },
+      "emoji": "🐦",
+      "image": "media/04.svg",
+      "sentence": {
+        "en": "A cheerful little bird sings on the branch.",
+        "zh": "快乐的小鸟在树枝上唱着动听的歌。",
+        "yue": "開心嘅小鳥企喺樹枝上面唱緊歌仔。"
+      },
+      "parent_tip": {
+        "zh": "提醒孩子听清词首 /b/ 和词尾 /d/ 的爆破音，再模仿小鸟啾啾叫两声。",
+        "en": "Listen for the soft /b/ at the start and crisp /d/ at the end, then chirp like a little bird."
+      }
+    },
+    {
+      "word": {
+        "en": "Fish",
+        "zh": "小鱼",
+        "yue": "小魚"
+      },
+      "phonetic": {
+        "en": "/f/-/ɪ/-/ʃ/",
+        "zh": "xiǎo yú",
+        "yue": "siu2 jyu2"
+      },
+      "syllables": {
+        "en": ["f", "i", "sh"],
+        "zh": ["小", "鱼"],
+        "yue": ["小", "魚"]
+      },
+      "emoji": "🐟",
+      "image": "media/05.svg",
+      "sentence": {
+        "en": "A bright orange fish swims through the bubbles.",
+        "zh": "一条亮橙色的小鱼在泡泡中间游来游去。",
+        "yue": "一條橙色嘅小魚喺泡泡中間游嚟游去。"
+      },
+      "parent_tip": {
+        "zh": "发词尾 sh (/ʃ/) 时可以把食指竖在嘴边做『嘘』的动作，孩子很快就能记住这个组合音！",
+        "en": "Put a finger to your lips for the quiet 'sh' (/ʃ/) sound at the end of 'fish'!"
+      }
+    },
+    {
+      "word": {
+        "en": "Star",
+        "zh": "星星",
+        "yue": "星星"
+      },
+      "phonetic": {
+        "en": "/s/-/t/-/ɑːr/",
+        "zh": "xīng xing",
+        "yue": "sing1 sing1"
+      },
+      "syllables": {
+        "en": ["st", "ar"],
+        "zh": ["星", "星"],
+        "yue": ["星", "星"]
+      },
+      "emoji": "⭐",
+      "image": "media/06.svg",
+      "sentence": {
+        "en": "A golden star twinkles softly in the night sky.",
+        "zh": "一颗金色的小星星在夜空里轻轻眨眼。",
+        "yue": "一粒金色嘅小星星喺夜空入面閃下閃下。"
+      },
+      "parent_tip": {
+        "zh": "试着用手指一开一合做『小星星眨眼睛』动作，顺便比较普通话 xīng xing 和粤语 sing1 sing1 的声调韵律。",
+        "en": "Open and close hands to twinkle like a star, and notice the 'st' blend plus 'ar' sound."
+      }
+    }
+  ]
+}

@@ -7,7 +7,11 @@ LittleStudy OS strictly separates **MIT-licensed software** from **educational C
 | Pack ID | Author | License | Notes |
 | --- | --- | --- | --- |
 | `packs/starter-little-panda` | LittleStudy OS Contributors | `CC0-1.0` | Original 5-page trilingual (`yue`/`zh`/`en`) story and inline SVG illustrations created specifically as an open starter demo. |
-| `packs/starter-math-tenframe` | LittleStudy OS Contributors | `CC0-1.0` | Original Montessori Ten-Frame number sense activity specification demo. |
+| `packs/starter-phonics-garden` | LittleStudy OS Contributors | `CC0-1.0` | Original 6-card trilingual phonics & vocabulary pack with original CC0 SVG illustrations. |
+| `packs/starter-math-tenframe` | LittleStudy OS Contributors | `CC0-1.0` | Original Montessori Ten-Frame & Number Bonds to 10 interactive math pack. |
+| `packs/starter-science-nature` | LittleStudy OS Contributors | `CC0-1.0` | Original 3-topic curiosity explorer pack with original SVG illustrations and Screen-to-Real offline missions. |
+| `packs/starter-habits-feelings` | LittleStudy OS Contributors | `CC0-1.0` | Original SEL Feelings Weather Station, Bubble Breathing guide, and visual routine checklist. |
+| `packs/starter-focus-patterns` | LittleStudy OS Contributors | `CC0-1.0` | Original timer-free visual patterns, odd-one-out reasoning, and animal memory pairs pack. |
 
 ## 2. External CC-Licensed Libraries (Imported Locally by Families, Not Bundled in Git)
 

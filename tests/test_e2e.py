@@ -1,0 +1,250 @@
+#!/usr/bin/env python3
+"""
+End-to-end verification suite for LittleStudy OS v1.0.
+Runs an isolated local FastAPI/Uvicorn server against a temporary SQLite DB and
+temporary copy of packs/ so repository files are never mutated.
+"""
+
+from __future__ import annotations
+
+import base64
+import http.cookiejar
+import json
+import os
+import shutil
+import socket
+import sys
+import tempfile
+import threading
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SERVER_DIR = ROOT / "server"
+PACKS_SRC = ROOT / "packs"
+WEB_DIR = ROOT / "apps" / "web"
+
+# 1x1 transparent PNG
+SAMPLE_PNG_B64 = base64.b64encode(
+    b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01"
+    b"\x08\x06\x00\x00\x00\x1f\x15\xc4\x89\x00\x00\x00\nIDATx\x9cc\x00\x01"
+    b"\x00\x00\x05\x00\x01\r\n-\xb4\x00\x00\x00\x00IEND\xaeB`\x82"
+).decode("ascii")
+
+
+def main() -> int:
+    with tempfile.TemporaryDirectory(prefix="littlestudy_e2e_") as tmp:
+        tmp_path = Path(tmp)
+        tmp_db = tmp_path / "littlestudy.db"
+        tmp_packs = tmp_path / "packs"
+        shutil.copytree(PACKS_SRC, tmp_packs)
+
+        os.environ["SF_DB_PATH"] = str(tmp_db)
+        os.environ["SF_PACKS_DIR"] = str(tmp_packs)
+        os.environ["SF_WEB_DIR"] = str(WEB_DIR)
+        os.environ["SF_STORAGE_BACKEND"] = "local"
+
+        sys.path.insert(0, str(SERVER_DIR))
+        import uvicorn
+        import app as srv_app
+
+        s = socket.socket()
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+        s.close()
+
+        config = uvicorn.Config(srv_app.app, host="127.0.0.1", port=port, log_level="error")
+        server = uvicorn.Server(config)
+        thread = threading.Thread(target=server.run, daemon=True)
+        thread.start()
+
+        base = f"http://127.0.0.1:{port}"
+        try:
+            health = None
+            for _ in range(50):
+                try:
+                    with urllib.request.urlopen(f"{base}/healthz", timeout=1) as r:
+                        health = json.loads(r.read())
+                        break
+                except Exception:
+                    time.sleep(0.1)
+            assert health and health["status"] == "ok", health
+            assert health["packs"] == 6 and health["books"] == 1 and health["activities"] >= 6, health
+            print("1. /healthz OK:", health)
+
+            class NoRedirect(urllib.request.HTTPRedirectHandler):
+                def redirect_request(self, req, fp, code, msg, headers, newurl):
+                    return None
+
+            no_redir = urllib.request.build_opener(NoRedirect)
+            try:
+                no_redir.open(f"{base}/")
+                raise AssertionError("Expected 302 redirect on /")
+            except urllib.error.HTTPError as e:
+                assert e.code == 302 and e.headers["Location"] == "/login"
+            print("2. unauthenticated / -> 302 /login OK")
+
+            cj = http.cookiejar.CookieJar()
+            opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+
+            def req_json(path: str, payload: dict | None = None, method: str | None = None):
+                data = json.dumps(payload).encode("utf-8") if payload is not None else None
+                headers = {"Content-Type": "application/json"} if data is not None else {}
+                req = urllib.request.Request(f"{base}{path}", data=data, headers=headers, method=method)
+                with opener.open(req, timeout=5) as r:
+                    hdrs = {k.lower(): v for k, v in r.headers.items()}
+                    return r.status, hdrs, json.loads(r.read())
+
+            st, hdrs, body = req_json(
+                "/api/auth/login",
+                {"password": "123456", "device_label": "E2E Tablet", "is_kid_device": True},
+            )
+            assert st == 200 and body["ok"] and body["is_kid_device"] is True
+            assert "Max-Age=31536000" in hdrs.get("set-cookie", ""), hdrs
+            print("3. 6-digit login + 365d cookie + kid_device OK")
+
+            with opener.open(f"{base}/", timeout=5) as r:
+                html = r.read().decode("utf-8")
+                assert r.status == 200 and "LittleStudy" in html and "domainDock" in html
+            for mod in ("safety.js", "phonics.js", "math.js", "explore.js", "art.js"):
+                with opener.open(f"{base}/modules/{mod}", timeout=5) as r:
+                    assert r.status == 200 and len(r.read()) > 500
+            print("4. PWA shell + 5 frontend modules served OK")
+
+            st, _, cat = req_json("/data/catalog.json")
+            assert st == 200 and len(cat["stories"]) == 1 and cat["stories"][0]["id"] == "cc0-little-panda-day"
+            st, _, acts = req_json("/api/activities")
+            domains_found = {a["domain"] for a in acts["activities"]}
+            assert {"phonics", "math", "science", "habit", "focus"}.issubset(domains_found), domains_found
+            # Verify relative media rewritten for phonics & science
+            phonics = next(a for a in acts["activities"] if a["domain"] == "phonics")
+            assert phonics["rounds"][0]["image"].startswith("packs/starter-phonics-garden/media/"), phonics["rounds"][0]
+            with opener.open(f"{base}/{phonics['rounds'][0]['image']}", timeout=5) as r:
+                assert r.status == 200 and b"<svg" in r.read()
+            print("5. 6-domain packs, activities & rewritten SVG assets OK:", sorted(domains_found))
+
+            # Art creation CRUD
+            st, _, cr = req_json(
+                "/api/creations",
+                {
+                    "child_id": "kid-1",
+                    "title": "Rainbow House",
+                    "caption": "My happy home",
+                    "lang": "en",
+                    "image_data_url": f"data:image/png;base64,{SAMPLE_PNG_B64}",
+                },
+            )
+            assert st == 200 and cr["ok"] and cr["id"]
+            with opener.open(f"{base}{cr['image_url']}", timeout=5) as r:
+                assert r.status == 200 and r.read().startswith(b"\x89PNG")
+            st, _, cr_list = req_json("/api/creations?child_id=kid-1")
+            assert len(cr_list["creations"]) == 1
+            print("6. Art creation upload, serve & gallery list OK")
+
+            # Telemetry across multiple domains
+            st, _, tr = req_json(
+                "/api/track/batch",
+                {
+                    "events": [
+                        {
+                            "event_id": "e2e-book-01",
+                            "child_id": "kid-1",
+                            "story_id": "cc0-little-panda-day",
+                            "page_index": 4,
+                            "lang": "yue",
+                            "event_type": "story_complete",
+                            "duration_sec": 60,
+                        },
+                        {
+                            "event_id": "e2e-math-01",
+                            "child_id": "kid-1",
+                            "story_id": "ten-frame-1-to-5",
+                            "page_index": 0,
+                            "lang": "zh",
+                            "event_type": "activity_complete",
+                            "domain": "math",
+                            "duration_sec": 45,
+                        },
+                        {
+                            "event_id": "e2e-sci-01",
+                            "child_id": "kid-1",
+                            "story_id": "wonder-questions",
+                            "page_index": 0,
+                            "lang": "en",
+                            "event_type": "offline_mission_done",
+                            "domain": "science",
+                            "duration_sec": 30,
+                        },
+                    ]
+                },
+            )
+            assert st == 200 and tr["accepted"] == 3
+            print("7. Multi-domain telemetry ingestion OK")
+
+            # Parent PIN unlock + Safety Settings + Story Studio + 7-domain Dashboard
+            st, _, _ = req_json("/api/auth/parent-unlock", {"pin": "0000"})
+            assert st == 200
+
+            st, _, fs = req_json("/api/family/settings")
+            assert st == 200 and fs["eye_rest_min"] == 20
+            st, _, _ = req_json(
+                "/api/admin/settings",
+                {
+                    "eye_rest_min": 15,
+                    "daily_limit_min": 40,
+                    "bedtime_start": "21:00",
+                    "bedtime_end": "07:00",
+                    "bedtime_audio_only": True,
+                },
+                method="PUT",
+            )
+            assert st == 200
+            st, _, fs2 = req_json("/api/family/settings")
+            assert fs2["eye_rest_min"] == 15 and fs2["bedtime_start"] == "21:00"
+            print("8. Child-safe eye-rest & bedtime settings OK")
+
+            st, _, sb = req_json(
+                "/api/admin/studio/create-book",
+                {
+                    "title": {"zh": "周末公园", "yue": "週末公園", "en": "Weekend Park"},
+                    "level": 1,
+                    "pages": [
+                        {
+                            "emoji": "🦊",
+                            "bg_color": "#FFF3E0",
+                            "text": {"zh": "小狐狸去公园。", "yue": "小狐狸去公園。", "en": "Little Fox goes to the park."},
+                            "parent_tip": {"zh": "指一指小狐狸。"},
+                        }
+                    ],
+                },
+            )
+            assert st == 200 and sb["ok"] and sb["story_id"]
+            st, _, cat2 = req_json("/data/catalog.json")
+            assert any(x["id"] == sb["story_id"] for x in cat2["stories"])
+            print("9. Browser Story Studio create-book + live hot-reload OK:", sb["story_id"])
+
+            st, _, dash = req_json("/api/admin/dashboard?days=14")
+            assert st == 200
+            assert dash["summary"]["completed_books"] == 1
+            assert dash["summary"]["creations_count"] == 1
+            assert dash["domains"]["math"]["completions"] == 1
+            assert dash["domains"]["science"]["completions"] == 1
+            assert dash["domains"]["art"]["completions"] == 1
+            print("10. 7-domain Parent Dashboard analytics OK:", dash["domains"])
+
+            # Delete creation cleanup check
+            st, _, dl = req_json(f"/api/creations/{cr['id']}", method="DELETE")
+            assert st == 200 and dl["ok"]
+            print("11. Creation delete OK")
+
+            print("ALL 11 V1.0 E2E TESTS PASSED!")
+            return 0
+        finally:
+            server.should_exit = True
+            thread.join(timeout=3)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

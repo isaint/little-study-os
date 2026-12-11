@@ -1,0 +1,32 @@
+{
+  "spec_version": "1.0",
+  "id": "starter-habits-feelings",
+  "version": "1.0.0",
+  "domain": "habit",
+  "title": {
+    "zh": "情绪天气站与好习惯（CC0 示范包）",
+    "yue": "情緒天氣站同好習慣（CC0 示範包）",
+    "en": "Feelings Weather Station & Good Habits (CC0 Demo Pack)"
+  },
+  "description": {
+    "zh": "三语情绪认知、泡泡呼吸放松与睡前视觉打卡清单，温和陪伴孩子建立情绪调节力与生活规律。",
+    "yue": "三語情緒認知、泡泡呼吸放鬆同睡前視覺打卡清單，溫和陪伴小朋友建立情緒調節力同生活規律。",
+    "en": "Trilingual social-emotional check-in, bubble breathing calm-down, and visual bedtime routine checklist."
+  },
+  "languages": ["yue", "zh", "en"],
+  "age_range": [3, 7],
+  "level": 1,
+  "license": "CC0-1.0",
+  "attribution": {
+    "author": "LittleStudy OS Contributors",
+    "notes": "100% original public domain SEL and daily habits starter pack."
+  },
+  "items": [
+    {
+      "id": "feelings-and-routines",
+      "file": "activities/feelings-and-routines.json",
+      "level": 1,
+      "tags": ["sel", "emotions", "breathing", "bedtime-routine"]
+    }
+  ]
+}

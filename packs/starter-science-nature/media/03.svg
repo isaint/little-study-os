@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560">
+  <defs>
+    <linearGradient id="lawnSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E8F5E9"/>
+      <stop offset="100%" stop-color="#C8E6C9"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="560" fill="url(#lawnSky)"/>
+  <!-- Warm sunlit ground -->
+  <rect x="0" y="230" width="800" height="330" fill="#AED581"/>
+  <ellipse cx="400" cy="425" rx="380" ry="135" fill="#DCEDC8" opacity="0.55"/>
+  <!-- Anthill on left -->
+  <path d="M55 430 Q140 270 235 430 Z" fill="#BCAAA4"/>
+  <ellipse cx="145" cy="428" rx="90" ry="20" fill="#A1887F"/>
+  <ellipse cx="145" cy="368" rx="22" ry="14" fill="#4E342E"/>
+  <!-- Scent trail (dotted arc) -->
+  <path d="M168 380 Q360 330 610 382" fill="none" stroke="#FFB300" stroke-width="6" stroke-dasharray="10 14" stroke-linecap="round"/>
+  <!-- Apple slice on right -->
+  <g transform="translate(650,355)">
+    <path d="M-48 18 A58 58 0 0 0 48 18 Z" fill="#EF5350"/>
+    <path d="M-38 14 A44 44 0 0 0 38 14 Z" fill="#FFF9C4"/>
+    <ellipse cx="-10" cy="24" rx="5" ry="3" fill="#5D4037"/>
+    <ellipse cx="12" cy="24" rx="5" ry="3" fill="#5D4037"/>
+  </g>
+  <!-- Ant 1 -->
+  <g transform="translate(275,356)">
+    <circle cx="-22" cy="0" r="14" fill="#4E342E"/>
+    <circle cx="0" cy="-2" r="10" fill="#5D4037"/>
+    <circle cx="18" cy="-4" r="11" fill="#4E342E"/>
+    <circle cx="22" cy="-7" r="2.5" fill="#FFFFFF"/>
+    <path d="M24 -12 Q32 -22 38 -18" fill="none" stroke="#4E342E" stroke-width="3" stroke-linecap="round"/>
+    <path d="M22 -13 Q26 -24 32 -24" fill="none" stroke="#4E342E" stroke-width="3" stroke-linecap="round"/>
+    <path d="M-8 6 L-14 20 M0 6 L0 20 M8 6 L14 20" stroke="#4E342E" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <!-- Ant 2 -->
+  <g transform="translate(405,342)">
+    <circle cx="-22" cy="0" r="14" fill="#4E342E"/>
+    <circle cx="0" cy="-2" r="10" fill="#5D4037"/>
+    <circle cx="18" cy="-4" r="11" fill="#4E342E"/>
+    <circle cx="22" cy="-7" r="2.5" fill="#FFFFFF"/>
+    <path d="M24 -12 Q32 -22 38 -18" fill="none" stroke="#4E342E" stroke-width="3" stroke-linecap="round"/>
+    <path d="M22 -13 Q26 -24 32 -24" fill="none" stroke="#4E342E" stroke-width="3" stroke-linecap="round"/>
+    <path d="M-8 6 L-14 20 M0 6 L0 20 M8 6 L14 20" stroke="#4E342E" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <!-- Ant 3 carrying a tiny crumb -->
+  <g transform="translate(532,356)">
+    <circle cx="-22" cy="0" r="14" fill="#4E342E"/>
+    <circle cx="0" cy="-2" r="10" fill="#5D4037"/>
+    <circle cx="18" cy="-4" r="11" fill="#4E342E"/>
+    <circle cx="22" cy="-7" r="2.5" fill="#FFFFFF"/>
+    <circle cx="34" cy="-6" r="7" fill="#FFF59D" stroke="#FBC02D" stroke-width="2"/>
+    <path d="M-8 6 L-14 20 M0 6 L0 20 M8 6 L14 20" stroke="#4E342E" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <!-- Grass tufts -->
+  <path d="M90 500 L82 470 M90 500 L96 468 M90 500 L105 476" stroke="#558B2F" stroke-width="5" stroke-linecap="round"/>
+  <path d="M700 495 L692 465 M700 495 L706 462 M700 495 L716 472" stroke="#558B2F" stroke-width="5" stroke-linecap="round"/>
+</svg>

@@ -1,20 +1,20 @@
 {
   "spec_version": "1.0",
   "id": "starter-math-tenframe",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "domain": "math",
   "title": {
-    "zh": "蒙氏十格阵数感启蒙（CC0 示范包）",
-    "yue": "蒙氏十格陣數感啟蒙（CC0 示範包）",
-    "en": "Montessori Ten-Frame Number Sense (CC0 Demo Pack)"
+    "zh": "蒙氏十格阵与数的分合（CC0 示范包）",
+    "yue": "蒙氏十格陣同數嘅分合（CC0 示範包）",
+    "en": "Montessori Ten-Frame & Number Bonds (CC0 Demo Pack)"
   },
   "description": {
-    "zh": "示范非绘本类学科内容包结构：通过具象圆点培养 1–5 一眼识数与数物对应。",
-    "yue": "示範非繪本類學科內容包結構：透過具象圓點培養 1–5 一眼識數同數物對應。",
-    "en": "Demonstrates non-book Content Pack Spec v1 with concrete Ten-Frame subitizing activities (1–5)."
+    "zh": "示范非绘本类学科内容包结构：通过具象十格阵与数的分合培养 1–10 数感、凑五与凑十心算基础。",
+    "yue": "示範非繪本類學科內容包結構：透過具象十格陣同數嘅分合培養 1–10 數感、湊五同湊十心算基礎。",
+    "en": "Demonstrates non-book Content Pack Spec v1 with concrete Ten-Frame counting and Number Bonds to 10."
   },
   "languages": ["yue", "zh", "en"],
-  "age_range": [4, 6],
+  "age_range": [4, 7],
   "level": 1,
   "license": "CC0-1.0",
   "attribution": {
@@ -26,7 +26,13 @@
       "id": "ten-frame-1-to-5",
       "file": "activities/ten-frame-1-to-5.json",
       "level": 1,
-      "tags": ["number-sense", "subitizing", "ten-frame"]
+      "tags": ["number-sense", "subitizing", "ten-frame", "counting-on"]
+    },
+    {
+      "id": "number-bonds-to-10",
+      "file": "activities/number-bonds-to-10.json",
+      "level": 2,
+      "tags": ["number-bonds", "make-ten", "early-addition"]
     }
   ]
 }

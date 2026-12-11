@@ -145,10 +145,11 @@
   <main class="dash-wrap">
     <div class="dash-bar">
       <div class="dash-tabs">
-        <button class="dash-tab active" data-view="stats">📊 阅读数据看板</button>
-        <button class="dash-tab" data-view="accounts">👨‍👩‍👧 账户与设备管理</button>
+        <button class="dash-tab active" data-view="stats">📊 阅读与成长看板</button>
+        <button class="dash-tab" data-view="studio">✨ 家庭绘本工坊</button>
+        <button class="dash-tab" data-view="accounts">👨‍👩‍👧 护眼、档案与设备</button>
       </div>
-      <a class="btn-ghost" id="btnExportCsv" href="/api/admin/export.csv" style="display:inline-flex;align-items:center;text-decoration:none;">⬇ 导出阅读记录 CSV</a>
+      <a class="btn-ghost" id="btnExportCsv" href="/api/admin/export.csv" style="display:inline-flex;align-items:center;text-decoration:none;">⬇ 导出成长记录 CSV</a>
     </div>
 
     <!-- 视图 1：阅读数据看板 -->
@@ -198,7 +199,15 @@
       </div>
 
       <div class="panel" style="margin-top:18px;">
-        <h2 class="panel-title">⭐ 最爱绘本排行 Top 10</h2>
+        <h2 class="panel-title">
+          <span>🧭 全领域均衡成长（绘本 · 拼读 · 数感 · 科学 · 习惯 · 创作 · 专注）</span>
+          <span id="packsMetaBadge" style="font-size:13px;font-weight:700;color:var(--ink-soft);"></span>
+        </h2>
+        <div id="domainBars" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;"></div>
+      </div>
+
+      <div class="panel" style="margin-top:18px;">
+        <h2 class="panel-title">⭐ 最爱内容排行 Top 10</h2>
         <div class="top-list" id="topStories"></div>
       </div>
 
@@ -215,8 +224,59 @@
       </div>
     </section>
 
-    <!-- 视图 2：账户与设备管理 -->
+    <!-- 视图 2：家庭绘本工坊（浏览器一键创作三语绘本） -->
+    <section id="viewStudio" class="hidden">
+      <div class="panel">
+        <h2 class="panel-title">
+          <span>✨ 家庭三语绘本工坊（Story Studio）</span>
+          <button class="btn-ghost" id="btnReloadPacksTop" type="button">🔄 重新扫描内容包</button>
+        </h2>
+        <p style="margin:0 0 14px;font-size:14px;color:var(--ink-soft);">
+          在这里直接编写属于你们家庭的原创三语绘本（如周末郊游、刷牙冒险、小动物故事）。保存后自动生成护眼矢量插画并立即上架到小朋友书架，无需写代码。
+        </p>
+        <form id="studioForm">
+          <div class="form-inline" style="margin-bottom:14px;">
+            <input class="inp" id="stTitleZh" placeholder="普通话书名（如：小狐狸逛公园）" style="flex:1;min-width:200px;" required>
+            <input class="inp" id="stTitleYue" placeholder="粤语书名（如：小狐狸行公園）" style="flex:1;min-width:200px;">
+            <input class="inp" id="stTitleEn" placeholder="English Title (e.g. Little Fox at the Park)" style="flex:1;min-width:200px;">
+            <select class="inp" id="stLevel">
+              <option value="1">L1 启蒙 (3–4岁)</option>
+              <option value="2">L2 进阶 (4–6岁)</option>
+              <option value="3">L3 自主 (6–8岁)</option>
+            </select>
+          </div>
+          <div id="studioPages"></div>
+          <div class="form-inline" style="margin-top:16px;justify-content:space-between;">
+            <button class="btn-ghost" type="button" id="btnAddStudioPage">＋ 添加一页</button>
+            <button class="btn-sm" type="submit" id="btnPublishBook">✨ 生成并立即上架书架</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 视图 3：护眼、档案与设备管理 -->
     <section id="viewAccounts" class="hidden">
+      <div class="panel">
+        <h2 class="panel-title">🦉 儿童护眼与睡前护航设置（自然断点提醒，绝不粗暴打断）</h2>
+        <form id="safetySettingsForm" class="form-inline">
+          <label style="font-size:13px;font-weight:700;">单次护眼提醒(分钟，0为关闭)
+            <input class="inp" id="setEyeRest" type="number" min="0" max="120" value="20" style="width:86px;margin-left:6px;">
+          </label>
+          <label style="font-size:13px;font-weight:700;">每日建议时长(分钟)
+            <input class="inp" id="setDailyLimit" type="number" min="0" max="240" value="45" style="width:86px;margin-left:6px;">
+          </label>
+          <label style="font-size:13px;font-weight:700;">睡前暗屏时段
+            <input class="inp" id="setBedStart" type="time" value="20:30" style="width:118px;margin-left:6px;">
+            ~
+            <input class="inp" id="setBedEnd" type="time" value="07:00" style="width:118px;">
+          </label>
+          <label style="font-size:13px;display:inline-flex;align-items:center;gap:5px;">
+            <input type="checkbox" id="setBedAudioOnly" checked> 睡前时段高亮推荐「暗屏听书」
+          </label>
+          <button class="btn-sm" type="submit">保存护眼设置</button>
+        </form>
+      </div>
+
       <div class="panel">
         <h2 class="panel-title">🧒 小朋友档案管理</h2>
         <div id="childrenList"></div>
@@ -304,9 +364,39 @@
 
       function eventText(t) {
         if (t === 'story_complete') return '🎉 读完绘本';
+        if (t === 'activity_complete') return '🧩 完成互动';
+        if (t === 'creation_save') return '🎨 保存画作';
+        if (t === 'offline_mission_done') return '🌿 现实探索';
         if (t === 'audio_complete') return '🔊 听完本页';
         if (t === 'audio_play') return '▶ 播放朗读';
         return '📖 翻页浏览';
+      }
+
+      function renderDomains(domains, summary) {
+        var meta = document.getElementById('packsMetaBadge');
+        if (meta && summary) {
+          meta.textContent = '已装 ' + (summary.packs_count || 0) + ' 套内容包 · ' + (summary.activities_count || 0) + ' 个互动活动 · ' + (summary.creations_count || 0) + ' 幅画作';
+        }
+        var box = document.getElementById('domainBars');
+        if (!box) return;
+        var defs = [
+          { k: 'book',    icon: '📚', name: '语言绘本', color: '#E86A33' },
+          { k: 'phonics', icon: '🔤', name: '自然拼读', color: '#D98A16' },
+          { k: 'math',    icon: '🧮', name: '蒙氏数感', color: '#2A8C7A' },
+          { k: 'science', icon: '🔬', name: '科学探索', color: '#3B78C4' },
+          { k: 'habit',   icon: '💛', name: '情绪习惯', color: '#D96B8C' },
+          { k: 'art',     icon: '🎨', name: '艺术创作', color: '#8A5BC4' },
+          { k: 'focus',   icon: '🧩', name: '逻辑专注', color: '#4E8C57' }
+        ];
+        box.innerHTML = defs.map(function (df) {
+          var item = (domains && domains[df.k]) || { minutes: 0, completions: 0, events: 0 };
+          return '<div style="padding:12px 14px;border-radius:16px;background:var(--bg);border:1.5px solid var(--border);">'
+            + '<div style="display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;">'
+            + '<span>' + df.icon + ' ' + df.name + '</span>'
+            + '<span style="color:' + df.color + ';">' + item.completions + ' 次完成</span></div>'
+            + '<div style="font-size:12px;color:var(--ink-soft);margin-top:4px;">' + item.minutes + ' 分钟 · ' + item.events + ' 次互动</div>'
+            + '</div>';
+        }).join('');
       }
 
       function loadDashboard() {
@@ -321,6 +411,7 @@
           renderChildPills(d.children || []);
           renderKPIs(d.summary || {});
           renderLanguages(d.languages || {});
+          renderDomains(d.domains || {}, d.summary || {});
           renderTrend(d.daily_trend || []);
           renderTopStories(d.top_stories || []);
           renderRecent(d.recent || []);
@@ -538,14 +629,140 @@
         });
       });
 
+      function loadSafetySettings() {
+        fetch('/api/family/settings').then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
+          if (!s) return;
+          document.getElementById('setEyeRest').value = s.eye_rest_min != null ? s.eye_rest_min : 20;
+          document.getElementById('setDailyLimit').value = s.daily_limit_min != null ? s.daily_limit_min : 45;
+          document.getElementById('setBedStart').value = s.bedtime_start || '20:30';
+          document.getElementById('setBedEnd').value = s.bedtime_end || '07:00';
+          document.getElementById('setBedAudioOnly').checked = s.bedtime_audio_only !== false;
+        });
+      }
+
+      var studioPageSeq = 0;
+      var studioColors = ['#FFF3E0', '#E8F5E9', '#E3F2FD', '#F3E5F5', '#FFF8E1'];
+      var studioEmojis = ['🦊', '🌳', '🌈', '🐼', '🚀', '🦋', '⭐', '🍎'];
+
+      function addStudioPageRow(preset) {
+        var box = document.getElementById('studioPages');
+        if (!box || box.children.length >= 10) return;
+        var idx = studioPageSeq++;
+        var p = preset || {};
+        var color = p.bg_color || studioColors[idx % studioColors.length];
+        var emoji = p.emoji || studioEmojis[idx % studioEmojis.length];
+        var row = document.createElement('div');
+        row.className = 'card-row studio-page-row';
+        row.style.flexDirection = 'column';
+        row.style.alignItems = 'stretch';
+        row.innerHTML = ''
+          + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">'
+          + '  <strong>第 ' + (box.children.length + 1) + ' 页</strong>'
+          + '  <div style="display:flex;gap:8px;align-items:center;">'
+          + '    <input class="inp st-emoji" value="' + esc(emoji) + '" maxlength="4" style="width:62px;text-align:center;" title="插图主角图标">'
+          + '    <input class="inp st-bg" type="color" value="' + esc(color) + '" style="width:52px;padding:4px;" title="背景底色">'
+          + '    <button class="btn-danger st-del" type="button">删页</button>'
+          + '  </div>'
+          + '</div>'
+          + '<div class="form-inline" style="margin-top:8px;">'
+          + '  <input class="inp st-zh" placeholder="普通话正文" value="' + esc(p.zh || '') + '" style="flex:1;min-width:200px;" required>'
+          + '  <input class="inp st-yue" placeholder="粤语正文（选填）" value="' + esc(p.yue || '') + '" style="flex:1;min-width:200px;">'
+          + '  <input class="inp st-en" placeholder="English text (optional)" value="' + esc(p.en || '') + '" style="flex:1;min-width:200px;">'
+          + '</div>'
+          + '<input class="inp st-tip" placeholder="💡 亲子共读小提示（选填，例如：指一指图里的小太阳）" value="' + esc(p.tip || '') + '" style="margin-top:8px;width:100%;">';
+        row.querySelector('.st-del').addEventListener('click', function () {
+          if (box.children.length <= 1) { toast('至少保留 1 页'); return; }
+          row.remove();
+        });
+        box.appendChild(row);
+      }
+
+      function initStudioForm() {
+        var box = document.getElementById('studioPages');
+        if (box && !box.children.length) {
+          addStudioPageRow({ emoji: '🦊', bg_color: '#FFF3E0', zh: '早上好！小狐狸背起小书包去公园探险。', yue: '早晨！小狐狸揹起小書包去公園探險。', en: 'Good morning! Little Fox packs a bag for the park.', tip: '问问宝贝：如果去公园，你想在书包里装什么？' });
+          addStudioPageRow({ emoji: '🌈', bg_color: '#E3F2FD', zh: '雨停了，天空出现了一道七色彩虹！', yue: '落完雨喇，天空出現咗一道七色彩虹！', en: 'The rain stops, and a bright rainbow appears in the sky!', tip: '一起数一数彩虹有哪些颜色。' });
+        }
+      }
+
+      document.getElementById('btnAddStudioPage').addEventListener('click', function () { addStudioPageRow(); });
+      document.getElementById('btnReloadPacksTop').addEventListener('click', function () {
+        fetch('/api/admin/packs/reload', { method: 'POST' })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d && d.ok) toast('已重载 ' + d.packs + ' 套内容包（' + d.books + ' 本绘本，' + d.activities + ' 个活动）');
+          });
+      });
+
+      document.getElementById('studioForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var titleZh = document.getElementById('stTitleZh').value.trim();
+        var titleYue = document.getElementById('stTitleYue').value.trim() || titleZh;
+        var titleEn = document.getElementById('stTitleEn').value.trim() || titleZh;
+        var rows = document.querySelectorAll('#studioPages .studio-page-row');
+        var pages = [];
+        rows.forEach(function (row) {
+          var zh = row.querySelector('.st-zh').value.trim();
+          var yue = row.querySelector('.st-yue').value.trim() || zh;
+          var en = row.querySelector('.st-en').value.trim() || zh;
+          var tip = row.querySelector('.st-tip').value.trim();
+          pages.push({
+            emoji: row.querySelector('.st-emoji').value.trim() || '🐼',
+            bg_color: row.querySelector('.st-bg').value || '#FFF5E6',
+            text: { zh: zh, yue: yue, en: en },
+            parent_tip: tip ? { zh: tip, yue: tip, en: tip } : {}
+          });
+        });
+        fetch('/api/admin/studio/create-book', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: { zh: titleZh, yue: titleYue, en: titleEn },
+            level: parseInt(document.getElementById('stLevel').value, 10) || 1,
+            pages: pages
+          })
+        }).then(function (r) {
+          return r.json().then(function (d) { return { ok: r.ok, data: d }; });
+        }).then(function (res) {
+          if (res.ok && res.data && res.data.ok) {
+            toast('🎉 新绘本已生成并上架书架！（ID: ' + res.data.story_id + '）');
+            document.getElementById('stTitleZh').value = '';
+            document.getElementById('stTitleYue').value = '';
+            document.getElementById('stTitleEn').value = '';
+          } else {
+            toast('生成失败：' + ((res.data && res.data.detail) || '请检查输入'));
+          }
+        });
+      });
+
+      document.getElementById('safetySettingsForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        fetch('/api/admin/settings', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            eye_rest_min: parseInt(document.getElementById('setEyeRest').value, 10) || 0,
+            daily_limit_min: parseInt(document.getElementById('setDailyLimit').value, 10) || 45,
+            bedtime_start: document.getElementById('setBedStart').value || '20:30',
+            bedtime_end: document.getElementById('setBedEnd').value || '07:00',
+            bedtime_audio_only: document.getElementById('setBedAudioOnly').checked
+          })
+        }).then(function (r) {
+          if (r.ok) toast('护眼与睡前设置已保存');
+          else toast('保存失败，请检查时间格式');
+        });
+      });
+
       document.querySelectorAll('.dash-tab').forEach(function (tab) {
         tab.addEventListener('click', function () {
           document.querySelectorAll('.dash-tab').forEach(function (t) { t.classList.remove('active'); });
           tab.classList.add('active');
           var v = tab.getAttribute('data-view');
           document.getElementById('viewStats').classList.toggle('hidden', v !== 'stats');
+          document.getElementById('viewStudio').classList.toggle('hidden', v !== 'studio');
           document.getElementById('viewAccounts').classList.toggle('hidden', v !== 'accounts');
-          if (v === 'accounts') loadAccounts();
+          if (v === 'accounts') { loadAccounts(); loadSafetySettings(); }
+          if (v === 'studio') { initStudioForm(); }
         });
       });
 

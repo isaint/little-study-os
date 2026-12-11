@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560">
+  <defs>
+    <linearGradient id="birdSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E1F5FE"/>
+      <stop offset="100%" stop-color="#FFFDE7"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="560" fill="url(#birdSky)"/>
+  <!-- Tree branch -->
+  <path d="M60 408 Q360 365 740 392" fill="none" stroke="#8D6E63" stroke-width="24" stroke-linecap="round"/>
+  <ellipse cx="165" cy="368" rx="40" ry="16" transform="rotate(-28 165 368)" fill="#81C784"/>
+  <ellipse cx="635" cy="356" rx="42" ry="16" transform="rotate(22 635 356)" fill="#66BB6A"/>
+  <ellipse cx="675" cy="405" rx="34" ry="14" transform="rotate(-15 675 405)" fill="#81C784"/>
+  <!-- Bird feet -->
+  <path d="M368 345 L368 386 M368 386 L354 392 M368 386 L382 392" stroke="#FF8F00" stroke-width="7" stroke-linecap="round"/>
+  <path d="M418 345 L418 384 M418 384 L404 390 M418 384 L432 390" stroke="#FF8F00" stroke-width="7" stroke-linecap="round"/>
+  <!-- Tail -->
+  <path d="M292 276 L210 242 L232 308 Z" fill="#29B6F6"/>
+  <!-- Body -->
+  <ellipse cx="390" cy="285" rx="110" ry="86" fill="#4FC3F7"/>
+  <!-- Warm belly -->
+  <ellipse cx="420" cy="306" rx="68" ry="52" fill="#FFF59D"/>
+  <!-- Wing -->
+  <ellipse cx="352" cy="292" rx="64" ry="40" transform="rotate(-14 352 292)" fill="#29B6F6"/>
+  <!-- Head tuft -->
+  <ellipse cx="430" cy="176" rx="18" ry="10" transform="rotate(-35 430 176)" fill="#29B6F6"/>
+  <!-- Eye & cheek -->
+  <circle cx="445" cy="242" r="14" fill="#FFFFFF"/>
+  <circle cx="449" cy="242" r="8" fill="#263238"/>
+  <circle cx="452" cy="239" r="3" fill="#FFFFFF"/>
+  <circle cx="432" cy="264" r="11" fill="#FFAB91" opacity="0.7"/>
+  <!-- Beak -->
+  <polygon points="494,254 544,268 494,282" fill="#FFB300"/>
+  <!-- Musical notes -->
+  <g fill="#7E57C2">
+    <circle cx="585" cy="180" r="11"/>
+    <rect x="593" y="135" width="6" height="45" rx="3"/>
+    <path d="M596 135 Q622 142 618 162" fill="none" stroke="#7E57C2" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="642" cy="212" r="9"/>
+    <rect x="649" y="176" width="5" height="36" rx="2.5"/>
+  </g>
+</svg>

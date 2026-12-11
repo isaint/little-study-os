@@ -1,0 +1,72 @@
+{
+  "id": "number-bonds-to-10",
+  "activity_type": "number_bonds",
+  "title": {
+    "zh": "数的分合：凑成好朋友（10 以内）",
+    "yue": "數嘅分合：湊成好朋友（10 以內）",
+    "en": "Number Bonds: Make Friendly Sums to 10"
+  },
+  "level": 2,
+  "rounds": [
+    {
+      "whole": 5,
+      "part_a": 2,
+      "choices": [2, 3, 4],
+      "token_emoji": "🍓",
+      "prompt": {
+        "yue": "一共有 5 粒士多啤梨，左邊有 2 粒，右邊應該有幾粒呢？",
+        "zh": "一共有 5 颗小草莓，左边有 2 颗，右边应该有几颗呢？",
+        "en": "We have 5 strawberries in all. If 2 are on the left, how many belong on the right?"
+      },
+      "parent_tip": {
+        "zh": "可以用 5 根手指帮忙：竖起 2 根，看看还弯着几根就是答案。",
+        "en": "Try using 5 fingers on one hand: hold up 2 and see how many are still tucked down."
+      }
+    },
+    {
+      "whole": 6,
+      "part_a": 4,
+      "choices": [1, 2, 3],
+      "token_emoji": "🍊",
+      "prompt": {
+        "yue": "一共有 6 個小柑桔，呢邊擺咗 4 個，另外嗰邊仲有幾個？",
+        "zh": "一共有 6 个小橘子，这边放了 4 个，另一边还有几个？",
+        "en": "There are 6 tangerines altogether. 4 are in one basket—how many go in the other?"
+      },
+      "parent_tip": {
+        "zh": "让孩子试着从 4 接着数到 6（5、6），数了两个数，所以另一部分是 2。",
+        "en": "Invite your child to count on from 4 to 6 ('5, 6')—two steps means the missing part is 2."
+      }
+    },
+    {
+      "whole": 8,
+      "part_a": 5,
+      "choices": [2, 3, 4],
+      "token_emoji": "⭐",
+      "prompt": {
+        "yue": "天上有 8 粒小星星，左邊閃緊 5 粒，右邊收埋咗幾粒？",
+        "zh": "天上有 8 颗小星星，左边亮着 5 颗，右边藏着几颗？",
+        "en": "8 stars shine in the sky. 5 sparkle on the left—how many hide on the right?"
+      },
+      "parent_tip": {
+        "zh": "借助『5 和几组成 8』的十格阵画面，帮孩子在脑海里稳固 5+3=8。",
+        "en": "Picture a ten-frame: one full row of 5 plus 3 in the next row makes 8."
+      }
+    },
+    {
+      "whole": 10,
+      "part_a": 6,
+      "choices": [3, 4, 5],
+      "token_emoji": "🎈",
+      "prompt": {
+        "yue": "派對要有 10 個氣球，準備好 6 個啦，仲差幾個先湊夠 10？",
+        "zh": "派对需要 10 个小气球，已经准备好 6 个啦，还差几个凑成 10？",
+        "en": "A party needs 10 balloons. We already have 6—how many more make 10?"
+      },
+      "parent_tip": {
+        "zh": "凑十法是未来心算加减的超能力！伸出双手 10 根手指，弯下 6 根，一眼看到 4。",
+        "en": "Making 10 is a mental-math superpower! Use all 10 fingers: tuck 6 down to spot 4 left."
+      }
+    }
+  ]
+}

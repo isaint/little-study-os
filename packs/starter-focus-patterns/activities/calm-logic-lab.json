@@ -1,0 +1,144 @@
+{
+  "id": "calm-logic-lab",
+  "activity_type": "focus_logic",
+  "title": {
+    "yue": "靜心邏輯實驗室：搵規律 · 搵唔同 · 記配對",
+    "zh": "静心逻辑实验室：找规律 · 找不同 · 记配对",
+    "en": "Calm Logic Lab: Patterns, Reasoning & Memory"
+  },
+  "level": 1,
+  "rounds": [
+    {
+      "kind": "pattern",
+      "sequence": ["🍎", "🍌", "🍎", "🍌", "?"],
+      "choices": ["🍎", "🍌", "🍇"],
+      "answer": "🍎",
+      "prompt": {
+        "yue": "慢慢睇清楚呢排生果嘅規律，問號位置應該擺邊個呢？",
+        "zh": "慢慢看清楚这排水果的规律，问号的位置应该放哪一个呢？",
+        "en": "Take your time to spot the fruit pattern—which one comes next where the '?' is?"
+      },
+      "parent_tip": {
+        "zh": "带孩子像唱歌一样轻声念出节奏『苹果、香蕉、苹果、香蕉……』，听觉节拍能帮孩子迅速发现 ABAB 规律。",
+        "en": "Chant the rhythm softly together ('apple, banana, apple, banana...') to feel the ABAB beat."
+      }
+    },
+    {
+      "kind": "pattern",
+      "sequence": ["⭐", "⭐", "🌙", "⭐", "⭐", "?"],
+      "choices": ["⭐", "🌙", "☀️"],
+      "answer": "🌙",
+      "prompt": {
+        "yue": "今次係夜空規律挑戰！慢慢數下星星同月亮嘅節拍，下一個係邊個？",
+        "zh": "这次是夜空规律挑战！慢慢数一数星星和月亮的节拍，下一个是谁呢？",
+        "en": "Try a night-sky pattern! Count the beat of stars and moon slowly—what comes next?"
+      },
+      "parent_tip": {
+        "zh": "试着用拍手表示规律：拍、拍、轻轻点一下（AAB），把抽象规律变成身体能记住的节奏。",
+        "en": "Try clapping the AAB beat—clap, clap, tap—to turn visual sequences into an easy pattern."
+      }
+    },
+    {
+      "kind": "odd_one_out",
+      "options": [
+        {
+          "emoji": "🍎",
+          "label": {
+            "yue": "蘋果",
+            "zh": "苹果",
+            "en": "Apple"
+          }
+        },
+        {
+          "emoji": "🍌",
+          "label": {
+            "yue": "香蕉",
+            "zh": "香蕉",
+            "en": "Banana"
+          }
+        },
+        {
+          "emoji": "🍇",
+          "label": {
+            "yue": "提子",
+            "zh": "葡萄",
+            "en": "Grapes"
+          }
+        },
+        {
+          "emoji": "🚌",
+          "label": {
+            "yue": "校巴",
+            "zh": "校车",
+            "en": "School Bus"
+          }
+        }
+      ],
+      "answer_index": 3,
+      "reason": {
+        "yue": "蘋果、香蕉同提子都係香甜嘅水果，只有校巴係載大家返學嘅交通工具！",
+        "zh": "苹果、香蕉和葡萄都是好吃的水果，只有校车是接送大家的交通工具！",
+        "en": "Apple, banana, and grapes are all tasty fruits, while the school bus is a vehicle!"
+      },
+      "prompt": {
+        "yue": "呢四個入面有一個同其他三個唔同一組，慢慢搵出佢，仲可以講下點解！",
+        "zh": "这四个里面有一个和其他三个不是同一类，慢慢找出它，再说说为什么吧！",
+        "en": "One of these four belongs to a different group. Take your time to spot it and tell why!"
+      },
+      "parent_tip": {
+        "zh": "先请孩子用自己的话解释『为什么它不一样』，训练表达归类理由比答得快更珍贵。",
+        "en": "Ask your child to explain their reasoning aloud—building category language matters far more than speed."
+      }
+    },
+    {
+      "kind": "memory_pair",
+      "pairs": [
+        {
+          "id": "panda",
+          "emoji": "🐼",
+          "label": {
+            "yue": "小熊貓",
+            "zh": "小熊猫",
+            "en": "Panda"
+          }
+        },
+        {
+          "id": "rabbit",
+          "emoji": "🐰",
+          "label": {
+            "yue": "小白兔",
+            "zh": "小白兔",
+            "en": "Rabbit"
+          }
+        },
+        {
+          "id": "fox",
+          "emoji": "🦊",
+          "label": {
+            "yue": "小狐狸",
+            "zh": "小狐狸",
+            "en": "Fox"
+          }
+        },
+        {
+          "id": "owl",
+          "emoji": "🦉",
+          "label": {
+            "yue": "貓頭鷹",
+            "zh": "猫头鹰",
+            "en": "Owl"
+          }
+        }
+      ],
+      "prompt": {
+        "yue": "溫和翻牌配對：冇倒數計時，慢慢記住小動物住喺邊個位置，幫 4 對好朋友團聚！",
+        "zh": "温和翻牌配对：没有倒计时，慢慢记住小动物住在哪里，帮 4 对好朋友团聚吧！",
+        "en": "Gentle Memory Flip: No timers here—slowly remember where each animal lives to match all 4 friendly pairs!"
+      },
+      "parent_tip": {
+        "zh": "鼓励孩子翻开卡片时轻声念出位置和名字（比如『上面左边是小熊猫』），能自然锻炼工作记忆。",
+        "en": "Saying the spot and animal name aloud ('Panda is top left!') gently strengthens working memory."
+      }
+    }
+  ]
+}

@@ -14,8 +14,7 @@ data/
 
 # Imported third-party / personal content packs (keep starter-* packs tracked)
 packs/*
-!packs/starter-little-panda/
-!packs/starter-math-tenframe/
+!packs/starter-*/
 
 # OS & Editor artifacts
 .DS_Store

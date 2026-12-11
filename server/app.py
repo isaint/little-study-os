@@ -17,11 +17,13 @@ import io
 import json
 import mimetypes
 import os
+import re
 import secrets
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
+from xml.sax.saxutils import escape as xml_escape
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, RedirectResponse, StreamingResponse
@@ -38,8 +40,108 @@ SESSION_TTL_SEC = 365 * 24 * 3600    # 365 days + automatic sliding refresh
 REFRESH_WINDOW_SEC = 358 * 24 * 3600 # Refresh whenever >7 days elapsed since last issue
 PARENT_TTL_SEC = 2 * 3600            # 2 hours for parent dashboard
 TZ_LOCAL = timezone(timedelta(hours=int(os.environ.get("SF_TZ_OFFSET_HOURS", "8"))))
+ALL_DOMAINS = ("book", "phonics", "math", "science", "habit", "art", "focus")
+MAX_IMAGE_BYTES = 600 * 1024
+_HEX_COLOR_RE = re.compile(r"^#[0-9a-fA-F]{3,8}$")
+_PNG_PREFIX = "data:image/png;base64,"
+_SVG_PREFIX = "data:image/svg+xml;base64,"
 
 mimetypes.add_type("application/manifest+json", ".webmanifest")
+
+
+def _creations_dir() -> Path:
+    return (db.DB_PATH.parent / "creations").resolve()
+
+
+def _decode_image_data_url(data_url: str, max_bytes: int = MAX_IMAGE_BYTES) -> tuple[bytes, str]:
+    if data_url.startswith(_PNG_PREFIX):
+        ext = "png"
+        b64_part = data_url[len(_PNG_PREFIX):]
+    elif data_url.startswith(_SVG_PREFIX):
+        ext = "svg"
+        b64_part = data_url[len(_SVG_PREFIX):]
+    else:
+        raise HTTPException(status_code=400, detail="仅支持 PNG 或 SVG base64 图片数据")
+
+    if len(b64_part) > int(max_bytes * 1.4) + 64:
+        raise HTTPException(status_code=400, detail="图片体积超过 600 KB 限制")
+
+    try:
+        raw = base64.b64decode(b64_part, validate=True)
+    except Exception:
+        raise HTTPException(status_code=400, detail="无效的 base64 图片数据")
+
+    if not raw or len(raw) > max_bytes:
+        raise HTTPException(status_code=400, detail="图片为空或超过 600 KB 限制")
+
+    if ext == "png" and not raw.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise HTTPException(status_code=400, detail="无效的 PNG 图片格式")
+
+    if ext == "svg":
+        try:
+            svg_text = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            raise HTTPException(status_code=400, detail="无效的 SVG 编码")
+        lower_svg = svg_text.lower()
+        if "<svg" not in lower_svg or "<script" in lower_svg or "javascript:" in lower_svg:
+            raise HTTPException(status_code=400, detail="无效或不安全的 SVG 内容")
+
+    return raw, ext
+
+
+def _generate_studio_svg(bg_color: str, emoji: str, page_num: int) -> str:
+    safe_bg = bg_color.strip() if _HEX_COLOR_RE.match((bg_color or "").strip()) else "#FFF5E6"
+    safe_emoji = xml_escape((emoji or "🐼").strip()[:16] or "🐼")
+    safe_num = xml_escape(str(page_num))
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">\n'
+        '  <defs>\n'
+        '    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">\n'
+        f'      <stop offset="0%" stop-color="{safe_bg}"/>\n'
+        '      <stop offset="100%" stop-color="#FFFFFF"/>\n'
+        '    </linearGradient>\n'
+        '    <linearGradient id="hill1" x1="0" y1="0" x2="0" y2="1">\n'
+        '      <stop offset="0%" stop-color="#C8E6C9"/>\n'
+        '      <stop offset="100%" stop-color="#A5D6A7"/>\n'
+        '    </linearGradient>\n'
+        '    <linearGradient id="hill2" x1="0" y1="0" x2="0" y2="1">\n'
+        '      <stop offset="0%" stop-color="#DCEDC8"/>\n'
+        '      <stop offset="100%" stop-color="#C5E1A5"/>\n'
+        '    </linearGradient>\n'
+        '  </defs>\n'
+        '  <rect x="0" y="0" width="800" height="600" rx="36" fill="url(#sky)"/>\n'
+        '  <circle cx="670" cy="110" r="56" fill="#FFE082" opacity="0.9"/>\n'
+        '  <circle cx="670" cy="110" r="76" fill="#FFE082" opacity="0.28"/>\n'
+        '  <g fill="#FFFFFF" opacity="0.82">\n'
+        '    <ellipse cx="170" cy="120" rx="54" ry="26"/>\n'
+        '    <ellipse cx="212" cy="114" rx="40" ry="24"/>\n'
+        '    <ellipse cx="136" cy="124" rx="34" ry="20"/>\n'
+        '  </g>\n'
+        '  <g fill="#FFD54F" opacity="0.85">\n'
+        '    <circle cx="95" cy="210" r="7"/>\n'
+        '    <circle cx="715" cy="235" r="6"/>\n'
+        '    <circle cx="560" cy="155" r="5"/>\n'
+        '    <circle cx="285" cy="95" r="5"/>\n'
+        '  </g>\n'
+        '  <path d="M0 455 Q210 375 430 445 T800 430 L800 600 L0 600 Z" fill="url(#hill2)"/>\n'
+        '  <path d="M0 495 Q250 420 510 485 T800 475 L800 600 L0 600 Z" fill="url(#hill1)"/>\n'
+        '  <circle cx="400" cy="300" r="136" fill="#FFFFFF" opacity="0.72"/>\n'
+        f'  <text x="400" y="348" text-anchor="middle" font-size="148" font-family="Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, sans-serif">{safe_emoji}</text>\n'
+        f'  <text x="748" y="566" text-anchor="end" font-size="22" fill="#8D6E63" opacity="0.6" font-family="sans-serif">{safe_num}</text>\n'
+        '</svg>\n'
+    )
+
+
+def _validate_hhmm(val: str, label: str) -> str:
+    hh, mm = val.split(":", 1)
+    if not (0 <= int(hh) <= 23 and 0 <= int(mm) <= 59):
+        raise HTTPException(status_code=400, detail=f"{label} 时间格式无效")
+    return val
+
+
+def _get_item_meta(item_id: str) -> dict[str, Any]:
+    return registry.stories_by_id.get(item_id) or registry.activities_by_id.get(item_id) or {}
 
 app = FastAPI(title="LittleStudy OS", docs_url=None, redoc_url=None, openapi_url=None)
 registry = PackRegistry()
@@ -243,7 +345,11 @@ class TrackEventIn(BaseModel):
     story_id: str = Field(..., min_length=1, max_length=64)
     page_index: int = Field(default=0, ge=0, le=200)
     lang: str = Field(default="yue", pattern="^[a-z]{2,3}$")
-    event_type: str = Field(..., pattern="^(page_view|audio_play|audio_complete|story_complete|activity_complete)$")
+    event_type: str = Field(
+        ...,
+        pattern="^(page_view|audio_play|audio_complete|story_complete|activity_complete|creation_save|offline_mission_done)$",
+    )
+    domain: str | None = Field(default=None, pattern="^(book|phonics|math|science|habit|art|focus)$")
     duration_sec: float = Field(default=0, ge=0, le=300)
     audio_played: int = Field(default=0, ge=0, le=1)
     ts: int | None = None
@@ -251,6 +357,37 @@ class TrackEventIn(BaseModel):
 
 class TrackBatchIn(BaseModel):
     events: list[TrackEventIn] = Field(..., max_length=200)
+
+
+class FamilySettingsIn(BaseModel):
+    eye_rest_min: int = Field(default=20, ge=0, le=120)
+    daily_limit_min: int = Field(default=45, ge=0, le=240)
+    bedtime_start: str = Field(default="20:30", pattern=r"^\d{2}:\d{2}$")
+    bedtime_end: str = Field(default="07:00", pattern=r"^\d{2}:\d{2}$")
+    bedtime_audio_only: bool = True
+
+
+class CreationIn(BaseModel):
+    child_id: str = Field(..., min_length=1, max_length=40)
+    title: str = Field(..., min_length=1, max_length=60)
+    caption: str = Field(default="", max_length=300)
+    lang: str = Field(default="yue", pattern="^[a-z]{2,3}$")
+    image_data_url: str = Field(..., min_length=20)
+
+
+class StudioPageIn(BaseModel):
+    text: dict[str, str]
+    parent_tip: dict[str, str] = Field(default_factory=dict)
+    bg_color: str = Field(default="#FFF5E6", max_length=24)
+    emoji: str = Field(default="🐼", max_length=16)
+    image_data_url: str | None = None
+
+
+class StudioBookIn(BaseModel):
+    title: dict[str, str]
+    level: int = Field(default=1, ge=1, le=5)
+    slug: str | None = Field(default=None, max_length=64)
+    pages: list[StudioPageIn] = Field(..., min_length=1, max_length=20)
 
 
 @app.get("/api/auth/status")
@@ -361,6 +498,205 @@ def list_packs(request: Request):
     return {"packs": registry.packs, "activities": list(registry.activities_by_id.values())}
 
 
+@app.get("/api/activities")
+def list_activities(request: Request, domain: str | None = None):
+    require_family_auth(request)
+    items = list(registry.activities_by_id.values())
+    if domain and domain != "all":
+        items = [a for a in items if a.get("domain") == domain]
+    items.sort(key=lambda a: (str(a.get("domain") or ""), int(a.get("level") or 1), str(a.get("id") or "")))
+    return {"activities": items}
+
+
+@app.get("/api/activities/{activity_id}")
+def get_activity(activity_id: str, request: Request):
+    require_family_auth(request)
+    act = registry.activities_by_id.get(activity_id)
+    if not act:
+        raise HTTPException(status_code=404, detail="Activity not found")
+    return act
+
+
+@app.get("/api/family/settings")
+def get_family_settings(request: Request):
+    require_family_auth(request)
+    conn = db.get_conn()
+    try:
+        return {
+            "eye_rest_min": int(db.get_setting(conn, "eye_rest_min", "20")),
+            "daily_limit_min": int(db.get_setting(conn, "daily_limit_min", "45")),
+            "bedtime_start": db.get_setting(conn, "bedtime_start", "20:30"),
+            "bedtime_end": db.get_setting(conn, "bedtime_end", "07:00"),
+            "bedtime_audio_only": db.get_setting(conn, "bedtime_audio_only", "1") == "1",
+        }
+    finally:
+        conn.close()
+
+
+@app.put("/api/admin/settings")
+def admin_update_settings(body: FamilySettingsIn, request: Request):
+    require_parent_auth(request)
+    bedtime_start = _validate_hhmm(body.bedtime_start, "bedtime_start")
+    bedtime_end = _validate_hhmm(body.bedtime_end, "bedtime_end")
+    conn = db.get_conn()
+    try:
+        db.set_setting(conn, "eye_rest_min", str(body.eye_rest_min))
+        db.set_setting(conn, "daily_limit_min", str(body.daily_limit_min))
+        db.set_setting(conn, "bedtime_start", bedtime_start)
+        db.set_setting(conn, "bedtime_end", bedtime_end)
+        db.set_setting(conn, "bedtime_audio_only", "1" if body.bedtime_audio_only else "0")
+        conn.commit()
+    finally:
+        conn.close()
+    db.schedule_sync(0)
+    return {
+        "ok": True,
+        "eye_rest_min": body.eye_rest_min,
+        "daily_limit_min": body.daily_limit_min,
+        "bedtime_start": bedtime_start,
+        "bedtime_end": bedtime_end,
+        "bedtime_audio_only": body.bedtime_audio_only,
+    }
+
+
+# ==================== Art Creations API ====================
+
+@app.get("/api/creations")
+def list_creations(request: Request, child_id: str | None = None):
+    require_family_auth(request)
+    conn = db.get_conn()
+    try:
+        if child_id and child_id != "all":
+            rows = conn.execute(
+                "SELECT id, child_id, title, caption, lang, created_at FROM creations "
+                "WHERE child_id = ? ORDER BY created_at DESC",
+                (child_id,),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                "SELECT id, child_id, title, caption, lang, created_at FROM creations "
+                "ORDER BY created_at DESC"
+            ).fetchall()
+    finally:
+        conn.close()
+    items = [
+        {
+            "id": r["id"],
+            "child_id": r["child_id"],
+            "title": r["title"],
+            "caption": r["caption"],
+            "lang": r["lang"],
+            "created_at": r["created_at"],
+            "image_url": f"/api/creations/{r['id']}/image",
+        }
+        for r in rows
+    ]
+    return {"creations": items}
+
+
+@app.post("/api/creations")
+def create_creation(body: CreationIn, request: Request):
+    require_family_auth(request)
+    title = body.title.strip()
+    if not title:
+        raise HTTPException(status_code=400, detail="作品标题不能为空")
+
+    raw_bytes, ext = _decode_image_data_url(body.image_data_url, max_bytes=MAX_IMAGE_BYTES)
+    cid = f"art-{secrets.token_hex(6)}"
+    image_rel = f"{cid}.{ext}"
+    cdir = _creations_dir()
+    cdir.mkdir(parents=True, exist_ok=True)
+    target = (cdir / image_rel).resolve()
+    if not target.is_relative_to(cdir):
+        raise HTTPException(status_code=400, detail="Invalid creation path")
+    target.write_bytes(raw_bytes)
+
+    now = int(time.time())
+    conn = db.get_conn()
+    try:
+        valid_kids = {r["id"] for r in conn.execute("SELECT id FROM children")}
+        fallback_kid = next(iter(valid_kids), "kid-1")
+        resolved_child_id = body.child_id if body.child_id in valid_kids else fallback_kid
+
+        conn.execute(
+            "INSERT INTO creations(id, child_id, title, caption, lang, image_rel, created_at) "
+            "VALUES(?, ?, ?, ?, ?, ?, ?)",
+            (cid, resolved_child_id, title, body.caption.strip(), body.lang, image_rel, now),
+        )
+        conn.execute(
+            "INSERT OR IGNORE INTO reading_events"
+            "(event_id, child_id, story_id, page_index, lang, event_type, domain, duration_sec, audio_played, ts, created_at) "
+            "VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (f"creation-{cid}", resolved_child_id, cid, 0, body.lang, "creation_save", "art", 0.0, 0, now, now),
+        )
+        conn.commit()
+    except Exception:
+        target.unlink(missing_ok=True)
+        raise
+    finally:
+        conn.close()
+
+    db.schedule_sync(2.0)
+    return {"ok": True, "id": cid, "image_url": f"/api/creations/{cid}/image"}
+
+
+@app.get("/api/creations/{creation_id}/image")
+def get_creation_image(creation_id: str, request: Request):
+    require_family_auth(request)
+    conn = db.get_conn()
+    try:
+        row = conn.execute("SELECT image_rel FROM creations WHERE id = ?", (creation_id,)).fetchone()
+    finally:
+        conn.close()
+    if not row:
+        raise HTTPException(status_code=404, detail="Creation not found")
+
+    rel = row["image_rel"]
+    parts = Path(rel).parts
+    if not parts or any(p in ("..", "") or p.startswith(".") for p in parts):
+        raise HTTPException(status_code=404, detail="Creation image not found")
+
+    cdir = _creations_dir()
+    target = (cdir / rel).resolve()
+    if not target.is_relative_to(cdir) or not target.is_file():
+        raise HTTPException(status_code=404, detail="Creation image not found")
+
+    media_type = "image/svg+xml" if target.suffix.lower() == ".svg" else "image/png"
+    return FileResponse(
+        target,
+        media_type=media_type,
+        headers={
+            "Cache-Control": "public, max-age=86400",
+            "X-Robots-Tag": "noindex, nofollow",
+        },
+    )
+
+
+@app.delete("/api/creations/{creation_id}")
+def delete_creation(creation_id: str, request: Request):
+    require_family_auth(request)
+    conn = db.get_conn()
+    try:
+        row = conn.execute("SELECT image_rel FROM creations WHERE id = ?", (creation_id,)).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Creation not found")
+        image_rel = row["image_rel"]
+        conn.execute("DELETE FROM creations WHERE id = ?", (creation_id,))
+        conn.commit()
+    finally:
+        conn.close()
+
+    parts = Path(image_rel).parts
+    if parts and not any(p in ("..", "") or p.startswith(".") for p in parts):
+        cdir = _creations_dir()
+        target = (cdir / image_rel).resolve()
+        if target.is_relative_to(cdir):
+            target.unlink(missing_ok=True)
+
+    db.schedule_sync(2.0)
+    return {"ok": True}
+
+
 @app.get("/data/catalog.json")
 def dynamic_catalog(request: Request):
     require_family_auth(request)
@@ -415,10 +751,11 @@ def track_batch(body: TrackBatchIn, request: Request, response: Response):
         for ev in body.events:
             cid = ev.child_id if ev.child_id in valid_kids else fallback_kid
             ev_ts = ev.ts if (ev.ts and 1_600_000_000 < ev.ts < now + 86400) else now
+            ev_domain = ev.domain or registry.get_domain_for_item(ev.story_id)
             conn.execute(
                 "INSERT OR IGNORE INTO reading_events"
-                "(event_id, child_id, story_id, page_index, lang, event_type, duration_sec, audio_played, ts, created_at) "
-                "VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "(event_id, child_id, story_id, page_index, lang, event_type, domain, duration_sec, audio_played, ts, created_at) "
+                "VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (
                     ev.event_id,
                     cid,
@@ -426,6 +763,7 @@ def track_batch(body: TrackBatchIn, request: Request, response: Response):
                     ev.page_index,
                     ev.lang,
                     ev.event_type,
+                    ev_domain,
                     round(min(ev.duration_sec, 180.0), 1),
                     ev.audio_played,
                     ev_ts,
@@ -586,7 +924,139 @@ def admin_change_pin(body: PinChangeIn, request: Request):
 def admin_reload_packs(request: Request):
     require_parent_auth(request)
     registry.reload()
-    return {"ok": True, "packs": len(registry.packs), "books": len(registry.stories_catalog)}
+    return {
+        "ok": True,
+        "packs": len(registry.packs),
+        "books": len(registry.stories_catalog),
+        "activities": len(registry.activities_by_id),
+    }
+
+
+# ==================== Parent Browser Story Studio API ====================
+
+@app.post("/api/admin/studio/create-book")
+def admin_studio_create_book(body: StudioBookIn, request: Request):
+    require_parent_auth(request)
+
+    clean_title = {
+        k: v.strip()[:120]
+        for k, v in (body.title or {}).items()
+        if k in ("zh", "yue", "en") and isinstance(v, str) and v.strip()
+    }
+    if not clean_title:
+        raise HTTPException(status_code=400, detail="绘本标题至少需要填写中文、粤语或英文中的一种")
+
+    raw_slug = (body.slug or "").strip().lower()
+    sanitized = re.sub(r"[^a-z0-9-]+", "-", raw_slug).strip("-")[:48]
+    story_id = sanitized or f"family-{secrets.token_hex(3)}"
+
+    # Pre-validate all page images before writing files to disk
+    prepared_media: list[tuple[bytes, str]] = []
+    for idx, page in enumerate(body.pages, start=1):
+        if page.image_data_url:
+            raw_bytes, ext = _decode_image_data_url(page.image_data_url, max_bytes=MAX_IMAGE_BYTES)
+            prepared_media.append((raw_bytes, ext))
+        else:
+            svg_str = _generate_studio_svg(page.bg_color, page.emoji, idx)
+            prepared_media.append((svg_str.encode("utf-8"), "svg"))
+
+    pack_id = "family-custom"
+    pack_dir = (registry.packs_dir / pack_id).resolve()
+    if not pack_dir.is_relative_to(registry.packs_dir):
+        raise HTTPException(status_code=400, detail="Invalid pack directory")
+    media_dir = pack_dir / "media"
+    stories_dir = pack_dir / "stories"
+    media_dir.mkdir(parents=True, exist_ok=True)
+    stories_dir.mkdir(parents=True, exist_ok=True)
+
+    built_pages: list[dict[str, Any]] = []
+    for idx, (page, (raw_bytes, ext)) in enumerate(zip(body.pages, prepared_media), start=1):
+        fname = f"{story_id}-p{idx:02d}.{ext}"
+        (media_dir / fname).write_bytes(raw_bytes)
+        img_rel = f"media/{fname}"
+        clean_text = {
+            k: v.strip()[:500]
+            for k, v in (page.text or {}).items()
+            if isinstance(v, str) and v.strip()
+        }
+        clean_tip = {
+            k: v.strip()[:300]
+            for k, v in (page.parent_tip or {}).items()
+            if isinstance(v, str) and v.strip()
+        }
+        page_obj: dict[str, Any] = {
+            "image": img_rel,
+            "text": clean_text,
+        }
+        if clean_tip:
+            page_obj["parent_tip"] = clean_tip
+        built_pages.append(page_obj)
+
+    cover_rel = built_pages[0]["image"]
+    story_data = {
+        "id": story_id,
+        "title": clean_title,
+        "level": body.level,
+        "age_range": [3, 8],
+        "tags": ["family-custom", "studio"],
+        "cover": cover_rel,
+        "attribution": {
+            "author": "Family Studio",
+            "license": "CC0-1.0",
+        },
+        "pages": built_pages,
+    }
+    story_file = stories_dir / f"{story_id}.json"
+    story_file.write_text(json.dumps(story_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    manifest_path = pack_dir / "pack.json"
+    if manifest_path.is_file():
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except Exception:
+            manifest = {}
+    else:
+        manifest = {}
+
+    manifest.setdefault("title", {"zh": "家庭原创绘本", "yue": "家庭原創繪本", "en": "Family Custom Books"})
+    manifest.setdefault(
+        "description",
+        {
+            "zh": "家长在家庭工坊创作的专属故事绘本。",
+            "yue": "家長喺家庭工坊創作嘅專屬故事繪本。",
+            "en": "Custom picture books created in the Family Studio.",
+        },
+    )
+    manifest.setdefault("languages", ["yue", "zh", "en"])
+    manifest.setdefault("age_range", [3, 8])
+    manifest.setdefault("level", 1)
+    manifest["spec_version"] = "1.0"
+    manifest["id"] = pack_id
+    manifest["version"] = manifest.get("version", "1.0.0")
+    manifest["domain"] = "book"
+    manifest["license"] = "CC0-1.0"
+    manifest["attribution"] = {"author": "Family Studio"}
+
+    items = [it for it in manifest.get("items", []) if isinstance(it, dict) and it.get("id") != story_id]
+    items.append(
+        {
+            "id": story_id,
+            "file": f"stories/{story_id}.json",
+            "cover": cover_rel,
+            "level": body.level,
+            "tags": ["family-custom", "studio"],
+        }
+    )
+    manifest["items"] = items
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    registry.reload()
+    return {
+        "ok": True,
+        "story_id": story_id,
+        "pack_id": pack_id,
+        "page_count": len(built_pages),
+    }
 
 
 # ==================== Parent Analytics Dashboard API ====================
@@ -620,6 +1090,13 @@ def admin_dashboard(request: Request, child_id: str = "all", days: int = 14):
         streak_where = "1=1" if child_id == "all" else "child_id = ?"
         streak_params = [] if child_id == "all" else [child_id]
         all_ts_rows = conn.execute(f"SELECT ts FROM reading_events WHERE {streak_where}", streak_params).fetchall()
+
+        if child_id == "all":
+            creations_count = conn.execute("SELECT COUNT(*) AS c FROM creations").fetchone()["c"]
+        else:
+            creations_count = conn.execute(
+                "SELECT COUNT(*) AS c FROM creations WHERE child_id = ?", (child_id,)
+            ).fetchone()["c"]
     finally:
         conn.close()
 
@@ -635,6 +1112,7 @@ def admin_dashboard(request: Request, child_id: str = "all", days: int = 14):
     lang_sec = {"yue": 0.0, "zh": 0.0, "en": 0.0}
     lang_pages = {"yue": 0, "zh": 0, "en": 0}
     daily_sec = {(start_dt + timedelta(days=i)).strftime("%Y-%m-%d"): 0.0 for i in range(days)}
+    domain_stats = {d: {"sec": 0.0, "completions": 0, "events": 0} for d in ALL_DOMAINS}
 
     story_stats: dict[str, dict] = {}
     today_sec = 0.0
@@ -646,6 +1124,11 @@ def admin_dashboard(request: Request, child_id: str = "all", days: int = 14):
         dur = float(ev["duration_sec"] or 0)
         lang = ev["lang"] if ev["lang"] in lang_sec else "yue"
         day_key = datetime.fromtimestamp(ev["ts"], TZ_LOCAL).strftime("%Y-%m-%d")
+        ev_domain = ev.get("domain") or registry.get_domain_for_item(ev["story_id"])
+        if ev_domain not in domain_stats:
+            ev_domain = registry.get_domain_for_item(ev["story_id"])
+            if ev_domain not in domain_stats:
+                ev_domain = "book"
 
         total_sec += dur
         if day_key == today_str:
@@ -660,9 +1143,15 @@ def admin_dashboard(request: Request, child_id: str = "all", days: int = 14):
             total_completions += 1
             completed_story_ids.add(ev["story_id"])
 
+        ds = domain_stats[ev_domain]
+        ds["sec"] += dur
+        ds["events"] += 1
+        if ev["event_type"] in ("story_complete", "activity_complete", "creation_save", "offline_mission_done"):
+            ds["completions"] += 1
+
         sid = ev["story_id"]
         if sid not in story_stats:
-            meta = registry.stories_by_id.get(sid, {})
+            meta = _get_item_meta(sid)
             titles = meta.get("title") or {}
             story_stats[sid] = {
                 "story_id": sid,
@@ -670,6 +1159,7 @@ def admin_dashboard(request: Request, child_id: str = "all", days: int = 14):
                 "title_en": titles.get("en") or "",
                 "cover": meta.get("cover", ""),
                 "level": meta.get("level", 1),
+                "domain": ev_domain,
                 "duration_sec": 0.0,
                 "pages_read": 0,
                 "completions": 0,
@@ -680,7 +1170,7 @@ def admin_dashboard(request: Request, child_id: str = "all", days: int = 14):
         ss["duration_sec"] += dur
         if ev["event_type"] in ("page_view", "audio_complete"):
             ss["pages_read"] += 1
-        if ev["event_type"] == "story_complete":
+        if ev["event_type"] in ("story_complete", "activity_complete"):
             ss["completions"] += 1
         ss["langs"].add(lang)
         ss["last_ts"] = max(ss["last_ts"], ev["ts"])
@@ -692,9 +1182,10 @@ def admin_dashboard(request: Request, child_id: str = "all", days: int = 14):
 
     recent = []
     for ev in events[:40]:
-        meta = registry.stories_by_id.get(ev["story_id"], {})
+        meta = _get_item_meta(ev["story_id"])
         titles = meta.get("title") or {}
         kid = kid_map.get(ev["child_id"], {"name": "宝贝", "avatar": "🐼"})
+        ev_domain = ev.get("domain") or registry.get_domain_for_item(ev["story_id"])
         recent.append(
             {
                 "ts": ev["ts"],
@@ -703,6 +1194,7 @@ def admin_dashboard(request: Request, child_id: str = "all", days: int = 14):
                 "child_avatar": kid["avatar"],
                 "story_id": ev["story_id"],
                 "story_title": titles.get("zh") or titles.get("yue") or titles.get("en") or ev["story_id"],
+                "domain": ev_domain,
                 "page_index": ev["page_index"],
                 "lang": ev["lang"],
                 "event_type": ev["event_type"],
@@ -720,6 +1212,17 @@ def admin_dashboard(request: Request, child_id: str = "all", days: int = 14):
             "total_completions": total_completions,
             "unique_books_touched": len(story_stats),
             "total_events": len(events),
+            "creations_count": creations_count,
+            "packs_count": len(registry.packs),
+            "activities_count": len(registry.activities_by_id),
+        },
+        "domains": {
+            d: {
+                "minutes": round(domain_stats[d]["sec"] / 60.0, 1),
+                "completions": domain_stats[d]["completions"],
+                "events": domain_stats[d]["events"],
+            }
+            for d in ALL_DOMAINS
         },
         "languages": {
             lang: {
@@ -756,8 +1259,9 @@ def admin_export_csv(request: Request, child_id: str = "all"):
     writer = csv.writer(buf)
     writer.writerow(["时间", "小朋友", "绘本ID", "绘本名称", "页码", "语言", "事件", "时长(秒)"])
     for r in rows:
-        meta = registry.stories_by_id.get(r["story_id"], {})
-        title = (meta.get("title") or {}).get("zh") or r["story_id"]
+        meta = _get_item_meta(r["story_id"])
+        titles = meta.get("title") or {}
+        title = titles.get("zh") or titles.get("yue") or titles.get("en") or r["story_id"]
         tstr = datetime.fromtimestamp(r["ts"], TZ_LOCAL).strftime("%Y-%m-%d %H:%M:%S")
         writer.writerow([tstr, kids.get(r["child_id"], r["child_id"]), r["story_id"], title, r["page_index"], r["lang"], r["event_type"], r["duration_sec"]])
 

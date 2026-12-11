@@ -1,0 +1,189 @@
+{
+  "id": "wonder-questions",
+  "activity_type": "science_explorer",
+  "title": {
+    "yue": "大自然好奇實驗室：點解會咁呢？",
+    "zh": "大自然好奇实验室：为什么会这样？",
+    "en": "Nature Curiosity Lab: Wonder Questions"
+  },
+  "level": 1,
+  "rounds": [
+    {
+      "question": {
+        "yue": "雲朵點解會落雨呢？",
+        "zh": "云朵为什么会下雨呢？",
+        "en": "Why do clouds make rain?"
+      },
+      "emoji": "🌦️",
+      "image": "media/01.svg",
+      "steps": [
+        {
+          "emoji": "☀️",
+          "title": {
+            "yue": "第一步：水仔變輕飛上天",
+            "zh": "第一步：小水滴变轻飞上天",
+            "en": "Step 1: Warm Sun Lifts Tiny Vapor"
+          },
+          "text": {
+            "yue": "太陽曬暖河流同大海，水變成睇唔見嘅水蒸氣，輕飄飄咁飛上高空。",
+            "zh": "太阳晒暖河流和大海，水变成看不见的水蒸气，轻飘飘地飞到高空。",
+            "en": "The warm sun heats rivers and seas, turning water into invisible vapor that floats upward."
+          }
+        },
+        {
+          "emoji": "☁️",
+          "title": {
+            "yue": "第二步：高空凍凍，抱埋一齊變雲朵",
+            "zh": "第二步：高空凉凉的，抱成一团变云朵",
+            "en": "Step 2: Cool Air Forms a Cloud"
+          },
+          "text": {
+            "yue": "高空好涼爽，水蒸氣變返好多好細嘅小水珠，攬埋一齊就變成軟綿綿嘅白雲。",
+            "zh": "高空很凉爽，水蒸气又变回无数微小的水珠，抱在一起就成了软绵绵的云朵。",
+            "en": "High in the cool sky, vapor turns back into millions of tiny droplets huddled together as a cloud."
+          }
+        },
+        {
+          "emoji": "🌧️",
+          "title": {
+            "yue": "第三步：越撞越重，跌落嚟變雨點",
+            "zh": "第三步：越碰越重，落下来变成雨",
+            "en": "Step 3: Heavy Drops Fall as Rain"
+          },
+          "text": {
+            "yue": "小水珠喺雲入面撞埋一齊越嚟越大、越嚟越重，空氣托唔住佢哋，就變成雨點落返大地啦！",
+            "zh": "小水珠在云里碰在一起越来越大、越来越重，空气托不住时，就变成雨点落回大地啦！",
+            "en": "Droplets bump and merge until they grow too heavy for the air to hold—then down falls the rain!"
+          }
+        }
+      ],
+      "offline_mission": {
+        "yue": "離開螢幕小實驗：搵塊乾淨海綿浸滿清水，輕輕舉起睇下水係點一滴一滴跌落嚟，同雲朵落雨係咪好似呢？",
+        "zh": "离开屏幕小实验：拿一块干净海绵吸满水，像云朵一样举起来，看看水满到托不住时是不是像下雨一样滴落！",
+        "en": "Screen-to-Real Experiment: Dip a clean sponge in a bowl of water, lift it high like a cloud, and watch drops fall once it gets too heavy!"
+      },
+      "parent_tip": {
+        "zh": "煮水或洗热水澡时，也可以带孩子观察锅盖或镜子上的小水珠，感受『热气遇冷变水珠』。",
+        "en": "Point out steam turning into droplets on a cool bathroom mirror or pot lid to see condensation in real life."
+      }
+    },
+    {
+      "question": {
+        "yue": "秋天嘅樹葉點解會變黃呢？",
+        "zh": "秋天的树叶为什么会变黄呢？",
+        "en": "Why do leaves turn yellow in autumn?"
+      },
+      "emoji": "🍂",
+      "image": "media/02.svg",
+      "steps": [
+        {
+          "emoji": "🍃",
+          "title": {
+            "yue": "第一步：夏天係綠色小廚房",
+            "zh": "第一步：夏天是绿色小厨房",
+            "en": "Step 1: Summer's Green Food Kitchen"
+          },
+          "text": {
+            "yue": "春夏陽光好充足，樹葉入面有好多綠色嘅葉綠素，幫大樹用陽光整食物。",
+            "zh": "春夏阳光充足，树叶里有很多绿色的叶绿素，帮大树把阳光变成营养食物。",
+            "en": "In sunny spring and summer, green chlorophyll fills every leaf and helps the tree make food from sunlight."
+          }
+        },
+        {
+          "emoji": "🌤️",
+          "title": {
+            "yue": "第二步：日頭變短，綠色慢慢收工",
+            "zh": "第二步：白天变短，绿色慢慢下班",
+            "en": "Step 2: Shorter Days Give Green a Rest"
+          },
+          "text": {
+            "yue": "秋天一到，天氣涼咗、陽光少咗，大樹準備過冬休息，葉綠素就慢慢退場啦。",
+            "zh": "秋天到来后天气转凉、日照变短，大树准备过冬休眠，绿色的叶绿素就慢慢退场了。",
+            "en": "As autumn brings cooler breezes and shorter days, the tree rests for winter and the green pigment fades."
+          }
+        },
+        {
+          "emoji": "🍁",
+          "title": {
+            "yue": "第三步：藏喺入面嘅黃色同橙色露面",
+            "zh": "第三步：藏在里面的黄色和橙色现身",
+            "en": "Step 3: Hidden Yellow and Gold Peek Out"
+          },
+          "text": {
+            "yue": "其實黃色同橙色色素一早就藏喺葉仔入面，綠色一走開，秋葉就換上金黃色新衫！",
+            "zh": "其实黄色和橙色早就悄悄藏在叶片里啦！绿色退去后，美丽的金黄和橘红就显露出来了。",
+            "en": "Golden yellow and orange colors were hiding inside the leaf all along—now they finally shine through!"
+          }
+        }
+      ],
+      "offline_mission": {
+        "yue": "離開螢幕小任務：去公園或者樓下執 3 塊唔同顏色或者形狀嘅落葉，摸下葉脈，比較下佢哋邊度一樣、邊度唔同。",
+        "zh": "离开屏幕小任务：去公园或楼下捡 3 片不同颜色或形状的落叶，摸摸叶脉，比比它们哪里一样、哪里不同。",
+        "en": "Screen-to-Real Walk: Collect 3 fallen leaves of different colors or shapes outdoors and trace their tiny veins with your finger."
+      },
+      "parent_tip": {
+        "zh": "把捡回来的落叶夹在白纸下用蜡笔轻轻拓印，就能把秋天的纹理变成一幅科学小画作。",
+        "en": "Place a fallen leaf under paper and rub gently with a crayon to reveal its vein pattern!"
+      }
+    },
+    {
+      "question": {
+        "yue": "小螞蟻係點樣搵到食物嘅呢？",
+        "zh": "小蚂蚁是怎么找到食物的呢？",
+        "en": "How do ants find food?"
+      },
+      "emoji": "🐜",
+      "image": "media/03.svg",
+      "steps": [
+        {
+          "emoji": "🔍",
+          "title": {
+            "yue": "第一步：偵察兵出動四圍嗅",
+            "zh": "第一步：侦察兵出发到处闻",
+            "en": "Step 1: Scout Ants Sniff Around"
+          },
+          "text": {
+            "yue": "幾隻勇敢嘅小螞蟻先出發搵嘢食，佢哋頭上嘅兩條觸角就好似超靈敏嘅小鼻子。",
+            "zh": "几只勇敢的侦察蚂蚁先出门探路，头上的两根触角就像超级灵敏的小鼻子。",
+            "en": "A few brave scout ants explore first, using their two wiggly antennae like super-sensitive noses."
+          }
+        },
+        {
+          "emoji": "✨",
+          "title": {
+            "yue": "第二步：沿路留下『氣味小腳印』",
+            "zh": "第二步：沿路留下『气味小路标』",
+            "en": "Step 2: Leaving an Invisible Scent Trail"
+          },
+          "text": {
+            "yue": "搵到甜品或者餅乾碎之後，偵察螞蟻行返屋企時會留下一條人睇唔到嘅氣味路線。",
+            "zh": "发现甜果子或饼干碎后，侦察蚂蚁回家时会沿路点下人类看不见的气味路标（信息素）。",
+            "en": "Once a scout finds a tasty crumb, it walks home leaving an invisible trail of scent markers behind."
+          }
+        },
+        {
+          "emoji": "🤝",
+          "title": {
+            "yue": "第三步：排隊合作搬返屋企",
+            "zh": "第三步：排队合作搬回家",
+            "en": "Step 3: Teamwork in a Neat Line"
+          },
+          "text": {
+            "yue": "其他螞蟻跟住氣味線排成整齊嘅長隊，一齊搬食物返蟻竇分享，越行越多味道越濃！",
+            "zh": "伙伴们顺着气味线排成整齐的队伍，一起把食物搬回洞里分享，真是一支团结的小团队！",
+            "en": "Teammates follow the scent path in a tidy line to carry food home together—true tiny teamwork!"
+          }
+        }
+      ],
+      "offline_mission": {
+        "yue": "離開螢幕觀察：下次喺公園見到螞蟻排隊時，蹲低靜靜觀察 1 分鐘（唔好打擾佢哋），睇下佢哋遇見朋友時會唔會『碰觸角打招呼』！",
+        "zh": "离开屏幕观察：下次在公园看到蚂蚁排队时，蹲下来安静观察 1 分钟（不打扰它们），看看两只蚂蚁相遇时会不会碰触角打招呼！",
+        "en": "Screen-to-Real Observation: Next time you spot ants on a sidewalk, crouch quietly for one minute without disturbing them and see if they tap antennae to say hello!"
+      },
+      "parent_tip": {
+        "zh": "借机和孩子聊聊『友善观察小动物』：用眼睛看、不踩不抓，尊重自然里每一个小生命。",
+        "en": "Practice gentle nature observation together: look closely with curious eyes while keeping tiny creatures safe."
+      }
+    }
+  ]
+}

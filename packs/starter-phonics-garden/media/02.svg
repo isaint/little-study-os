@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560">
+  <defs>
+    <linearGradient id="rainSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#CFE8FC"/>
+      <stop offset="100%" stop-color="#EDF7FE"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="560" fill="url(#rainSky)"/>
+  <!-- Meadow & puddle -->
+  <ellipse cx="400" cy="520" rx="460" ry="115" fill="#A5D6A7"/>
+  <ellipse cx="400" cy="482" rx="185" ry="34" fill="#81D4FA" opacity="0.75"/>
+  <ellipse cx="400" cy="482" rx="125" ry="19" fill="none" stroke="#FFFFFF" stroke-width="4" opacity="0.8"/>
+  <!-- Cheerful rain cloud -->
+  <g>
+    <circle cx="290" cy="180" r="64" fill="#FFFFFF" stroke="#90CAF9" stroke-width="5"/>
+    <circle cx="375" cy="145" r="82" fill="#FFFFFF" stroke="#90CAF9" stroke-width="5"/>
+    <circle cx="470" cy="162" r="70" fill="#FFFFFF" stroke="#90CAF9" stroke-width="5"/>
+    <circle cx="530" cy="196" r="52" fill="#FFFFFF" stroke="#90CAF9" stroke-width="5"/>
+    <rect x="275" y="176" width="262" height="72" rx="36" fill="#FFFFFF"/>
+    <!-- Cloud smile -->
+    <circle cx="372" cy="186" r="7" fill="#455A64"/>
+    <circle cx="436" cy="186" r="7" fill="#455A64"/>
+    <circle cx="352" cy="202" r="9" fill="#FFAB91" opacity="0.6"/>
+    <circle cx="456" cy="202" r="9" fill="#FFAB91" opacity="0.6"/>
+    <path d="M388 206 Q404 222 420 206" fill="none" stroke="#455A64" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <!-- Raindrops -->
+  <g fill="#4FC3F7" stroke="#29B6F6" stroke-width="3">
+    <path d="M295 290 C295 290 278 318 278 330 A17 17 0 0 0 312 330 C312 318 295 290 295 290 Z"/>
+    <path d="M365 325 C365 325 348 353 348 365 A17 17 0 0 0 382 365 C382 353 365 325 365 325 Z"/>
+    <path d="M435 288 C435 288 418 316 418 328 A17 17 0 0 0 452 328 C452 316 435 288 435 288 Z"/>
+    <path d="M505 330 C505 330 488 358 488 370 A17 17 0 0 0 522 370 C522 358 505 330 505 330 Z"/>
+    <path d="M325 390 C325 390 310 414 310 424 A15 15 0 0 0 340 424 C340 414 325 390 325 390 Z"/>
+    <path d="M468 395 C468 395 453 419 453 429 A15 15 0 0 0 483 429 C483 419 468 395 468 395 Z"/>
+  </g>
+  <!-- Little sprout -->
+  <path d="M625 468 Q625 432 625 415" fill="none" stroke="#43A047" stroke-width="7" stroke-linecap="round"/>
+  <ellipse cx="604" cy="418" rx="22" ry="11" transform="rotate(-24 604 418)" fill="#66BB6A"/>
+  <ellipse cx="646" cy="414" rx="22" ry="11" transform="rotate(24 646 414)" fill="#81C784"/>
+</svg>

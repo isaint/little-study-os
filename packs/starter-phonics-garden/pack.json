@@ -1,0 +1,34 @@
+{
+  "spec_version": "1.0",
+  "id": "starter-phonics-garden",
+  "version": "1.0.0",
+  "domain": "phonics",
+  "title": {
+    "zh": "自然拼读小花园（CC0 示范包）",
+    "yue": "自然拼讀小花園（CC0 示範包）",
+    "en": "Phonics Nature Garden (CC0 Demo Pack)"
+  },
+  "description": {
+    "zh": "三语自然拼读与识字点读卡片：配合英语自然拼读音素、普通话拼音、粤语粤拼与原创矢量插画，轻松开启语言启蒙。",
+    "yue": "三語自然拼讀同識字點讀卡片：配合英語自然拼讀音素、普通話拼音、粵語粵拼同原創插畫，輕鬆開啟語言啟蒙。",
+    "en": "Trilingual tap-to-learn phonics cards pairing English phonemes, Mandarin Pinyin, Cantonese Jyutping, and original CC0 SVG art."
+  },
+  "languages": ["yue", "zh", "en"],
+  "age_range": [3, 7],
+  "level": 1,
+  "license": "CC0-1.0",
+  "attribution": {
+    "author": "LittleStudy OS Contributors",
+    "illustrator": "LittleStudy OS Contributors",
+    "notes": "100% original public domain phonics and trilingual vocabulary starter pack."
+  },
+  "items": [
+    {
+      "id": "phonics-nature-words",
+      "file": "activities/phonics-nature-words.json",
+      "cover": "media/01.svg",
+      "level": 1,
+      "tags": ["phonics", "nature", "trilingual", "vocabulary"]
+    }
+  ]
+}

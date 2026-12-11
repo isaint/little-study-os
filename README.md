@@ -85,12 +85,16 @@ uvicorn app:app --app-dir server --host 0.0.0.0 --port 8000
 
 ## Included Starter Content Packs / 内置原创示范包（100% CC0）
 
-To keep the repository fast, clean, and legally spotless, **no large third-party media dumps are committed to Git**. Two lightweight `CC0-1.0` starter packs are bundled so everything works immediately on first boot:
+To keep the repository fast, clean, and legally spotless, **no large third-party media dumps are committed to Git**. Six lightweight `CC0-1.0` starter packs covering all major early-learning domains are bundled so every module works immediately on first boot:
 
 | Pack ID | Domain | Ages | Languages | License | Description |
 | --- | --- | --- | --- | --- | --- |
 | `starter-little-panda` | `book` | 3–6 | `yue`, `zh`, `en` | `CC0-1.0` | 5-page original SVG picture book *Little Panda's Day* with parent co-viewing prompts |
-| `starter-math-tenframe` | `math` | 4–6 | `yue`, `zh`, `en` | `CC0-1.0` | Sample Montessori Ten-Frame number sense activity pack demonstrating non-book Spec v1 |
+| `starter-phonics-garden` | `phonics` | 3–7 | `yue`, `zh`, `en` | `CC0-1.0` | 6 illustrated Tap-to-Learn trilingual phonics & vocabulary cards with tappable syllables, Jyutping, Pinyin & phonemes |
+| `starter-math-tenframe` | `math` | 4–6 | `yue`, `zh`, `en` | `CC0-1.0` | Interactive Montessori Ten-Frame counting & Number Bonds to 10 playground |
+| `starter-science-nature` | `science` | 4–8 | `yue`, `zh`, `en` | `CC0-1.0` | 3 illustrated curiosity explorations with Screen-to-Real offline family missions |
+| `starter-habits-feelings` | `habit` | 3–7 | `yue`, `zh`, `en` | `CC0-1.0` | SEL Feelings Weather Station, Bubble Breathing guide, and daily visual routine checklist |
+| `starter-focus-patterns` | `focus` | 4–9 | `yue`, `zh`, `en` | `CC0-1.0` | Timer-free executive-function lab: visual patterns, odd-one-out reasoning, and animal memory pairs |
 
 Validate any content pack before publishing or importing:
 
@@ -104,10 +108,14 @@ python3 packages/pack-spec/validate_pack.py packs/*
 
 Full pedagogical blueprint: [docs/PEDAGOGY.md](docs/PEDAGOGY.md)
 
-- **v0.5 (Current MVP)**: Decoupled Content Pack Spec v1 + validator, offline trilingual picture-book PWA, 6-digit passcode + 365-day sliding kid-device sessions, Parent PIN analytics dashboard, Docker self-hosting, CC0 starter packs.
-- **v1.0 (Core Early Learning)**: Tap-to-learn word & Phonics cards (reusing word-boundary JSON), Montessori Ten-Frame math & pattern playground, bedtime screen-off audio mode, natural stopping-point eye-rest lock.
-- **v1.5 (Family AI Studio)**: Web UI to turn a child's drawing or family outing photo into a multilingual narrated book, plus parent voice recording.
-- **v2.0 (Community Pack Registry)**: Open GitHub-based Content Pack directory covering Science discovery cards, SEL/daily habits, and primary-school chapter readers.
+- **v1.0 (Current Release)**:
+  - Decoupled Content Pack Spec v1 (`pack.schema.json`, `book.schema.json`, `activity.schema.json`, zero-dep `validate_pack.py`) + 6 original CC0-1.0 starter packs
+  - Interactive 6-domain offline PWA: Trilingual Picture Books, Tap-to-Learn Phonics, Montessori Ten-Frame & Number Bonds, Science Explorer + Offline Missions, SEL Feelings & Breathing & Routines, Kid Drawing Canvas + Family Art Gallery, and Calm Focus/Logic Lab
+  - Child-safe guardrails: Bedtime dark starry audio-only mode, natural stopping-point eye-rest reminders (never interrupts mid-page), 6-digit family passcode + 365-day sliding kid-device sessions
+  - Parent Center (`/dashboard`): 7-domain growth balance analytics, trilingual input ratio, CSV export, eye-rest/bedtime settings, and **Browser Story Studio** (create & hot-publish trilingual family books directly in the browser)
+  - BYO-AI CLI (`studio/ai_story_gen.py`): generate validated trilingual books via OpenAI / Azure OpenAI / Ollama or offline SVG template mode
+- **v1.5 (Voice & Drawing-to-Story)**: Parent microphone recording directly inside Browser Story Studio, child drawing-to-book converter, and batch StoryWeaver CC-BY importer CLI.
+- **v2.0 (Community Pack Registry)**: Open GitHub-based Content Pack directory for primary-school readers (ages 6–10), math word problems, and bilingual audiobooks.
 
 ---
 

@@ -105,6 +105,7 @@ def init_db() -> None:
                     page_index INTEGER NOT NULL DEFAULT 0,
                     lang TEXT NOT NULL DEFAULT 'yue',
                     event_type TEXT NOT NULL,
+                    domain TEXT NOT NULL DEFAULT 'book',
                     duration_sec REAL NOT NULL DEFAULT 0,
                     audio_played INTEGER NOT NULL DEFAULT 0,
                     ts INTEGER NOT NULL,
@@ -113,12 +114,26 @@ def init_db() -> None:
                 CREATE INDEX IF NOT EXISTS idx_events_child_ts ON reading_events(child_id, ts);
                 CREATE INDEX IF NOT EXISTS idx_events_story_ts ON reading_events(story_id, ts);
                 CREATE INDEX IF NOT EXISTS idx_events_ts ON reading_events(ts);
+                CREATE TABLE IF NOT EXISTS creations (
+                    id TEXT PRIMARY KEY,
+                    child_id TEXT NOT NULL,
+                    title TEXT NOT NULL,
+                    caption TEXT NOT NULL DEFAULT '',
+                    lang TEXT NOT NULL DEFAULT 'yue',
+                    image_rel TEXT NOT NULL,
+                    created_at INTEGER NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_creations_child ON creations(child_id, created_at DESC);
                 """
             )
 
             cols = {r["name"] for r in conn.execute("PRAGMA table_info(sessions)")}
             if "is_kid_device" not in cols:
                 conn.execute("ALTER TABLE sessions ADD COLUMN is_kid_device INTEGER NOT NULL DEFAULT 0")
+
+            event_cols = {r["name"] for r in conn.execute("PRAGMA table_info(reading_events)")}
+            if "domain" not in event_cols:
+                conn.execute("ALTER TABLE reading_events ADD COLUMN domain TEXT NOT NULL DEFAULT 'book'")
 
             changed = False
             if not get_setting(conn, "session_secret"):
@@ -135,6 +150,18 @@ def init_db() -> None:
                 init_pin = os.environ.get("SF_INITIAL_PIN", "0000")
                 set_setting(conn, "parent_pin_hash", hash_secret(init_pin))
                 changed = True
+
+            default_child_safe_settings = {
+                "eye_rest_min": "20",
+                "daily_limit_min": "45",
+                "bedtime_start": "20:30",
+                "bedtime_end": "07:00",
+                "bedtime_audio_only": "1",
+            }
+            for s_key, s_val in default_child_safe_settings.items():
+                if get_setting(conn, s_key) == "":
+                    set_setting(conn, s_key, s_val)
+                    changed = True
 
             kid_cnt = conn.execute("SELECT COUNT(*) AS c FROM children").fetchone()["c"]
             if kid_cnt == 0:

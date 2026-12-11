@@ -1,0 +1,176 @@
+{
+  "id": "feelings-and-routines",
+  "activity_type": "habit_routine",
+  "title": {
+    "yue": "情緒天氣站同睡前好習慣",
+    "zh": "情绪天气站与睡前好习惯",
+    "en": "Feelings Weather Station & Bedtime Routine"
+  },
+  "level": 1,
+  "rounds": [
+    {
+      "kind": "feelings",
+      "prompt": {
+        "yue": "歡迎嚟到情緒天氣站！你心入面依家係邊一種天氣呢？點一下話我知吖。",
+        "zh": "欢迎来到情绪天气站！你心里现在是哪一种天气呢？点一点告诉我吧。",
+        "en": "Welcome to the Feelings Weather Station! Which weather matches your heart right now?"
+      },
+      "emotions": [
+        {
+          "id": "happy",
+          "emoji": "☀️",
+          "label": {
+            "yue": "晴天 · 好開心",
+            "zh": "晴天 · 好开心",
+            "en": "Sunny · Happy"
+          },
+          "tip": {
+            "yue": "心入面暖笠笠！可以同爸爸媽媽分享一件令你笑嘅小事。",
+            "zh": "心里暖洋洋的！和爸爸妈妈分享一件让你开心的小事吧。",
+            "en": "Your heart feels bright and warm! Share one joyful thing with a grown-up."
+          }
+        },
+        {
+          "id": "sad",
+          "emoji": "🌧️",
+          "label": {
+            "yue": "雨天 · 有啲難過",
+            "zh": "雨天 · 有点难过",
+            "en": "Rainy · Sad"
+          },
+          "tip": {
+            "yue": "想喊都冇關係㗎，畀自己一個大大嘅擁抱，雨後一定會天晴。",
+            "zh": "想流眼泪也没关系，要一个大大的拥抱吧，下完雨就会放晴。",
+            "en": "It is okay to feel rainy. Ask for a cozy hug—the clouds will gently pass."
+          }
+        },
+        {
+          "id": "angry",
+          "emoji": "⛈️",
+          "label": {
+            "yue": "雷雨 · 好嬲嬲",
+            "zh": "雷雨 · 好生气",
+            "en": "Stormy · Angry"
+          },
+          "tip": {
+            "yue": "感覺似行雷咁大聲嗰陣，先停一停手仔，一齊去下一頁吹泡泡深呼吸。",
+            "zh": "感觉像打雷一样着急生气时，先停住小手，一起去下一页做泡泡深呼吸。",
+            "en": "When thunder rumbles inside, pause your hands and try slow bubble breathing next."
+          }
+        },
+        {
+          "id": "shy",
+          "emoji": "☁️",
+          "label": {
+            "yue": "多雲 · 怕醜緊張",
+            "zh": "多云 · 害羞紧张",
+            "en": "Cloudy · Shy"
+          },
+          "tip": {
+            "yue": "慢慢嚟就得啦，唔使急住講嘢，先微笑點點頭已經好叻。",
+            "zh": "慢慢来就好，不用着急说话，先轻轻微笑点点头就已经很棒啦。",
+            "en": "Take your time—even a small smile or gentle wave is a brave first step."
+          }
+        },
+        {
+          "id": "proud",
+          "emoji": "🌈",
+          "label": {
+            "yue": "彩虹 · 好有成就感",
+            "zh": "彩虹 · 好自豪",
+            "en": "Rainbow · Proud"
+          },
+          "tip": {
+            "yue": "哇，你努力做到咗！輕輕拍拍自己心口講聲：我做得好好！",
+            "zh": "哇，你用心完成了！轻轻拍拍自己的胸口说一声：我真棒！",
+            "en": "You worked hard and did it! Give yourself a proud pat on the shoulder."
+          }
+        }
+      ],
+      "parent_tip": {
+        "zh": "接纳每一种情绪天气，先说『我看到你现在是雨天/雷雨』，再一起找办法，不急着评判。",
+        "en": "Validate every weather feeling first ('I see you feel stormy right now') before problem-solving."
+      }
+    },
+    {
+      "kind": "breathing",
+      "prompt": {
+        "yue": "泡泡呼吸平靜站：想像手上有支泡泡棒，跟我哋一齊慢慢吸氣、停一停、輕輕吹出大泡泡！",
+        "zh": "泡泡呼吸平静站：想象手里拿着泡泡棒，跟着节奏慢慢吸气、停一停、轻轻吹出大泡泡！",
+        "en": "Bubble Breathing Calm-Down: Imagine holding a bubble wand—breathe in softly, pause, and blow a giant floating bubble!"
+      },
+      "inhale_sec": 4,
+      "hold_sec": 2,
+      "exhale_sec": 4,
+      "cycles": 3,
+      "cue": {
+        "yue": "慢慢聞花香（4秒）→ 輕輕停一停（2秒）→ 溫柔吹出大泡泡（4秒）",
+        "zh": "慢慢闻花香（4秒）→ 轻轻停一停（2秒）→ 温柔吹出大泡泡（4秒）",
+        "en": "Smell the flower (4s) -> Pause softly (2s) -> Blow a giant bubble (4s)"
+      },
+      "parent_tip": {
+        "zh": "家长一起同步做 3 轮深呼吸，孩子通过模仿呼吸节奏更容易把心跳和情绪稳下来。",
+        "en": "Breathe along for all 3 cycles—co-regulating with your calm pace helps kids settle naturally."
+      }
+    },
+    {
+      "kind": "routine",
+      "prompt": {
+        "yue": "睡前小清單：完成一項就輕輕剔一下，準備好就可以舒服瞓覺啦！",
+        "zh": "睡前小清单：每完成一项就轻轻打个勾，全部完成就可以舒舒服服睡觉啦！",
+        "en": "Bedtime Routine Checklist: Tap each step as you finish it to get cozy for sleep!"
+      },
+      "items": [
+        {
+          "id": "brush-teeth",
+          "emoji": "🪥",
+          "label": {
+            "yue": "刷牙仔（上面下面都刷乾淨）",
+            "zh": "认真刷牙（上上下下亮晶晶）",
+            "en": "Brush Teeth"
+          }
+        },
+        {
+          "id": "wash-face",
+          "emoji": "🫧",
+          "label": {
+            "yue": "洗白白（洗面洗手抹乾爽）",
+            "zh": "洗脸洗手（清清爽爽）",
+            "en": "Wash Face"
+          }
+        },
+        {
+          "id": "pajamas",
+          "emoji": "👕",
+          "label": {
+            "yue": "換上軟綿綿睡衣",
+            "zh": "换上软绵绵的睡衣",
+            "en": "Put On Pajamas"
+          }
+        },
+        {
+          "id": "read-story",
+          "emoji": "📖",
+          "label": {
+            "yue": "親子共讀 1 個故事",
+            "zh": "亲子共读 1 个绘本故事",
+            "en": "Read 1 Story"
+          }
+        },
+        {
+          "id": "lights-out",
+          "emoji": "🌙",
+          "label": {
+            "yue": "熄燈講晚安，準備發好夢",
+            "zh": "关灯道晚安，准备做好梦",
+            "en": "Lights Out & Good Night"
+          }
+        }
+      ],
+      "parent_tip": {
+        "zh": "把睡前流程变成可视化的 5 步小清单，能减少催促摩擦，让孩子在自主勾选里建立好习惯。",
+        "en": "A predictable visual checklist replaces bedtime reminders with calm child-led ownership."
+      }
+    }
+  ]
+}

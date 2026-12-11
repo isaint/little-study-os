@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560">
+  <defs>
+    <linearGradient id="cycleSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D6EEFF"/>
+      <stop offset="100%" stop-color="#F1FAFF"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="560" fill="url(#cycleSky)"/>
+  <!-- Sun on left -->
+  <circle cx="120" cy="110" r="56" fill="#FFD54F"/>
+  <circle cx="120" cy="110" r="76" fill="#FFE082" opacity="0.35"/>
+  <!-- Lake & green hills -->
+  <rect x="0" y="425" width="440" height="135" fill="#4FC3F7"/>
+  <path d="M25 462 Q75 450 125 462 T225 462 T325 462" fill="none" stroke="#B3E5FC" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="600" cy="510" rx="290" ry="135" fill="#81C784"/>
+  <ellipse cx="730" cy="525" rx="180" ry="105" fill="#66BB6A"/>
+  <!-- Rising vapor waves -->
+  <g fill="none" stroke="#90CAF9" stroke-width="6" stroke-linecap="round" stroke-dasharray="10 10">
+    <path d="M165 405 Q148 355 170 305 T165 215"/>
+    <path d="M235 405 Q218 355 240 305 T235 215"/>
+  </g>
+  <polygon points="165,202 154,222 176,222" fill="#64B5F6"/>
+  <polygon points="235,202 224,222 246,222" fill="#64B5F6"/>
+  <!-- Light cloud merging to rain cloud -->
+  <g fill="#FFFFFF" stroke="#B3E5FC" stroke-width="4">
+    <circle cx="245" cy="145" r="40"/>
+    <circle cx="290" cy="130" r="48"/>
+    <circle cx="338" cy="145" r="38"/>
+    <rect x="242" y="146" width="98" height="36" rx="18" stroke="none"/>
+  </g>
+  <!-- Curved arrow between clouds -->
+  <path d="M392 145 Q430 125 466 145" fill="none" stroke="#78909C" stroke-width="5" stroke-linecap="round"/>
+  <polygon points="476,148 458,136 462,157" fill="#78909C"/>
+  <!-- Full rain cloud on right -->
+  <g fill="#CFD8DC" stroke="#90A4AE" stroke-width="4">
+    <circle cx="535" cy="160" r="48"/>
+    <circle cx="595" cy="135" r="60"/>
+    <circle cx="660" cy="155" r="48"/>
+    <rect x="525" y="156" width="142" height="48" rx="24" stroke="none"/>
+  </g>
+  <!-- Raindrops onto hill -->
+  <g fill="#29B6F6">
+    <path d="M540 245 C540 245 529 266 529 274 A11 11 0 0 0 551 274 C551 266 540 245 540 245 Z"/>
+    <path d="M595 270 C595 270 584 291 584 299 A11 11 0 0 0 606 299 C606 291 595 270 595 270 Z"/>
+    <path d="M648 242 C648 242 637 263 637 271 A11 11 0 0 0 659 271 C659 263 648 242 648 242 Z"/>
+    <path d="M568 330 C568 330 558 349 558 356 A10 10 0 0 0 578 356 C578 349 568 330 568 330 Z"/>
+    <path d="M626 338 C626 338 616 357 616 364 A10 10 0 0 0 636 364 C636 357 626 338 626 338 Z"/>
+  </g>
+</svg>

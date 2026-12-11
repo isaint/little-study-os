@@ -2,16 +2,29 @@
   "id": "ten-frame-1-to-5",
   "activity_type": "ten_frame_count",
   "title": {
-    "zh": "数一数：1 到 5 颗小竹笋",
-    "yue": "數一數：1 到 5 棵小竹筍",
-    "en": "Count Together: 1 to 5 Bamboo Shoots"
+    "zh": "数一数：十格阵竹笋大冒险",
+    "yue": "數一數：十格陣竹筍大冒險",
+    "en": "Count Together: Ten-Frame Bamboo Adventure"
   },
   "level": 1,
   "rounds": [
     {
       "prompt": {
+        "yue": "先輕鬆熱身！請幫小熊貓放 2 棵小竹筍入十格陣！",
+        "zh": "先轻松热身！请帮小熊猫放进 2 颗小竹笋！",
+        "en": "Warm up gently! Place 2 bamboo shoots in the Ten-Frame for Little Panda!"
+      },
+      "target_count": 2,
+      "token_emoji": "🎋",
+      "parent_tip": {
+        "zh": "和孩子一起用手指点一点 1、2，感受数量 2 可以一眼看出来，不用数也能认得。",
+        "en": "Tap 1, 2 together and notice how 2 can be recognized at a glance (subitizing)."
+      }
+    },
+    {
+      "prompt": {
+        "yue": "今次幫小熊貓放 3 棵小竹筍入去啦！",
         "zh": "请帮小熊猫放进 3 颗小竹笋！",
-        "yue": "請幫小熊貓放 3 棵小竹筍入去！",
         "en": "Place 3 bamboo shoots in the Ten-Frame for Little Panda!"
       },
       "target_count": 3,
@@ -23,8 +36,8 @@
     },
     {
       "prompt": {
-        "zh": "现在凑满上面一整排：5 颗小竹笋！",
         "yue": "依家放滿上面成排：5 棵小竹筍！",
+        "zh": "现在凑满上面一整排：5 颗小竹笋！",
         "en": "Fill the entire top row: 5 bamboo shoots!"
       },
       "target_count": 5,
@@ -32,6 +45,34 @@
       "parent_tip": {
         "zh": "十格阵的第一排刚好是 5，帮孩子建立『满一排就是 5』的视觉锚点。",
         "en": "A full top row always equals 5—a foundational visual anchor for mental math."
+      }
+    },
+    {
+      "prompt": {
+        "yue": "入面已經有 2 棵小竹筍啦，仲要加多幾棵先湊到 5 棵呢？",
+        "zh": "里面已经有 2 颗小竹笋啦，还要再放几颗才能凑满 5 颗？",
+        "en": "There are already 2 bamboo shoots. Add more to make 5!"
+      },
+      "preset_count": 2,
+      "target_count": 5,
+      "token_emoji": "🎋",
+      "parent_tip": {
+        "zh": "引导孩子看看第一排还空着几个格子，体会『2 加 3 等于 5』的凑五思路。",
+        "en": "Point to the empty boxes in the top row to discover that 2 and 3 make 5."
+      }
+    },
+    {
+      "prompt": {
+        "yue": "上面成排已經放滿 5 棵啦，再喺下面放多啲，一齊變做 7 棵小竹筍！",
+        "zh": "上面一整排已经放满 5 颗啦，再往下加，一起凑出 7 颗小竹笋！",
+        "en": "The top row already has 5! Add more below to reach 7 bamboo shoots!"
+      },
+      "preset_count": 5,
+      "target_count": 7,
+      "token_emoji": "🎋",
+      "parent_tip": {
+        "zh": "鼓励孩子直接从 5 接着往后数『6、7』，不用从头数 1 到 5，这就是『接着数』策略。",
+        "en": "Encourage counting on from 5 ('6, 7') instead of recounting from 1—a key early addition strategy."
       }
     }
   ]

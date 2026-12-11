@@ -6,6 +6,7 @@ pack-relative media paths into safe `/packs/<pack_id>/...` URLs.
 
 from __future__ import annotations
 
+import copy
 import json
 import logging
 import os
@@ -153,13 +154,55 @@ class PackRegistry:
             }
         )
 
+    def _rewrite_relative_asset(self, pack_id: str, val: Any) -> Any:
+        if isinstance(val, str) and val and not val.startswith(("http://", "https://", "data:")):
+            return self._rewrite_asset(pack_id, val)
+        return val
+
     def _register_activity(self, pack_id: str, manifest: dict, item: dict, raw: dict) -> None:
         aid = str(raw.get("id", item["id"]))
-        act = dict(raw)
+        act = copy.deepcopy(raw)
+        act["id"] = aid
         act["pack_id"] = pack_id
-        act["domain"] = manifest.get("domain")
-        act["license"] = manifest.get("license", "CC0-1.0")
+        act["domain"] = manifest.get("domain") or raw.get("domain") or "book"
+        act["license"] = raw.get("license") or manifest.get("license", "CC0-1.0")
+        act["attribution"] = raw.get("attribution") or manifest.get("attribution", {})
+        act["age_range"] = raw.get("age_range") or item.get("age_range") or manifest.get("age_range", [3, 8])
+        act["level"] = raw.get("level", item.get("level", manifest.get("level", 1)))
+
+        if "image" in act and act["image"]:
+            act["image"] = self._rewrite_relative_asset(pack_id, act["image"])
+        if "cover" in act and act["cover"]:
+            act["cover"] = self._rewrite_relative_asset(pack_id, act["cover"])
+        elif item.get("cover"):
+            act["cover"] = self._rewrite_relative_asset(pack_id, item["cover"])
+
+        rounds = act.get("rounds")
+        if isinstance(rounds, list):
+            for rnd in rounds:
+                if not isinstance(rnd, dict):
+                    continue
+                if "image" in rnd and rnd["image"]:
+                    rnd["image"] = self._rewrite_relative_asset(pack_id, rnd["image"])
+                if "cover" in rnd and rnd["cover"]:
+                    rnd["cover"] = self._rewrite_relative_asset(pack_id, rnd["cover"])
+                if isinstance(rnd.get("audio"), dict):
+                    new_audio = {}
+                    for lang, apath in rnd["audio"].items():
+                        new_audio[lang] = self._rewrite_relative_asset(pack_id, apath) if apath else apath
+                    rnd["audio"] = new_audio
+
         self.activities_by_id[aid] = act
+
+    def get_domain_for_item(self, item_id: str) -> str:
+        if item_id in self.stories_by_id:
+            return "book"
+        act = self.activities_by_id.get(item_id)
+        if act:
+            return str(act.get("domain") or "book")
+        if item_id.startswith("art-"):
+            return "art"
+        return "book"
 
     def resolve_pack_asset(self, pack_id: str, rel_path: str) -> Path | None:
         base = self.pack_dirs.get(pack_id)
@@ -169,6 +212,6 @@ class PackRegistry:
         if not parts or any(p in ("..", "") or p.startswith(".") for p in parts):
             return None
         target = (base / rel_path).resolve()
-        if not str(target).startswith(str(base)) or not target.is_file():
+        if not target.is_relative_to(base) or not target.is_file():
             return None
         return target

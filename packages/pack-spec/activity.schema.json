@@ -1,0 +1,318 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://littlestudy.org/schemas/activity.v1.schema.json",
+  "title": "LittleStudy OS Interactive Activity v1",
+  "description": "Schema for non-book Content Pack v1 interactive activities covering Math, Phonics, Science, Habits/SEL, Focus/Logic, and custom x-* extensions.",
+  "type": "object",
+  "required": ["id", "activity_type", "title", "level", "rounds"],
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "audioMap": {
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        {
+          "type": "object",
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        }
+      ]
+    },
+    "tenFrameRound": {
+      "type": "object",
+      "required": ["prompt", "target_count"],
+      "properties": {
+        "prompt": { "$ref": "#/$defs/localizedText" },
+        "target_count": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "preset_count": { "type": "integer", "minimum": 0, "maximum": 9 },
+        "token_emoji": { "type": "string", "minLength": 1 },
+        "image": { "type": "string", "minLength": 1 },
+        "audio": { "$ref": "#/$defs/audioMap" },
+        "parent_tip": { "$ref": "#/$defs/localizedText" }
+      }
+    },
+    "numberBondsRound": {
+      "type": "object",
+      "required": ["whole", "part_a", "choices", "prompt"],
+      "properties": {
+        "whole": { "type": "integer", "minimum": 2, "maximum": 20 },
+        "part_a": { "type": "integer", "minimum": 0, "maximum": 20 },
+        "choices": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "type": "integer", "minimum": 0 }
+        },
+        "token_emoji": { "type": "string", "minLength": 1 },
+        "prompt": { "$ref": "#/$defs/localizedText" },
+        "image": { "type": "string", "minLength": 1 },
+        "audio": { "$ref": "#/$defs/audioMap" },
+        "parent_tip": { "$ref": "#/$defs/localizedText" }
+      }
+    },
+    "phonicsCardRound": {
+      "type": "object",
+      "required": ["word", "phonetic", "syllables", "sentence"],
+      "properties": {
+        "word": { "$ref": "#/$defs/localizedText" },
+        "phonetic": { "$ref": "#/$defs/localizedText" },
+        "syllables": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        },
+        "emoji": { "type": "string" },
+        "image": { "type": "string", "minLength": 1 },
+        "audio": { "$ref": "#/$defs/audioMap" },
+        "sentence": { "$ref": "#/$defs/localizedText" },
+        "parent_tip": { "$ref": "#/$defs/localizedText" }
+      }
+    },
+    "scienceExplorerRound": {
+      "type": "object",
+      "required": ["question", "steps", "offline_mission"],
+      "properties": {
+        "question": { "$ref": "#/$defs/localizedText" },
+        "emoji": { "type": "string" },
+        "image": { "type": "string", "minLength": 1 },
+        "audio": { "$ref": "#/$defs/audioMap" },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["title", "text"],
+            "properties": {
+              "emoji": { "type": "string" },
+              "title": { "$ref": "#/$defs/localizedText" },
+              "text": { "$ref": "#/$defs/localizedText" }
+            }
+          }
+        },
+        "offline_mission": { "$ref": "#/$defs/localizedText" },
+        "parent_tip": { "$ref": "#/$defs/localizedText" }
+      }
+    },
+    "habitRoutineRound": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "prompt", "emotions"],
+          "properties": {
+            "kind": { "const": "feelings" },
+            "prompt": { "$ref": "#/$defs/localizedText" },
+            "emotions": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "object",
+                "required": ["id", "emoji", "label", "tip"],
+                "properties": {
+                  "id": { "type": "string", "minLength": 1 },
+                  "emoji": { "type": "string", "minLength": 1 },
+                  "label": { "$ref": "#/$defs/localizedText" },
+                  "tip": { "$ref": "#/$defs/localizedText" }
+                }
+              }
+            },
+            "image": { "type": "string", "minLength": 1 },
+            "audio": { "$ref": "#/$defs/audioMap" },
+            "parent_tip": { "$ref": "#/$defs/localizedText" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "prompt", "inhale_sec", "hold_sec", "exhale_sec", "cycles", "cue"],
+          "properties": {
+            "kind": { "const": "breathing" },
+            "prompt": { "$ref": "#/$defs/localizedText" },
+            "inhale_sec": { "type": "integer", "minimum": 1, "maximum": 12 },
+            "hold_sec": { "type": "integer", "minimum": 0, "maximum": 12 },
+            "exhale_sec": { "type": "integer", "minimum": 1, "maximum": 12 },
+            "cycles": { "type": "integer", "minimum": 1, "maximum": 10 },
+            "cue": { "$ref": "#/$defs/localizedText" },
+            "image": { "type": "string", "minLength": 1 },
+            "audio": { "$ref": "#/$defs/audioMap" },
+            "parent_tip": { "$ref": "#/$defs/localizedText" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "prompt", "items"],
+          "properties": {
+            "kind": { "const": "routine" },
+            "prompt": { "$ref": "#/$defs/localizedText" },
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["id", "emoji", "label"],
+                "properties": {
+                  "id": { "type": "string", "minLength": 1 },
+                  "emoji": { "type": "string", "minLength": 1 },
+                  "label": { "$ref": "#/$defs/localizedText" }
+                }
+              }
+            },
+            "image": { "type": "string", "minLength": 1 },
+            "audio": { "$ref": "#/$defs/audioMap" },
+            "parent_tip": { "$ref": "#/$defs/localizedText" }
+          }
+        }
+      ]
+    },
+    "focusLogicRound": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "sequence", "choices", "answer", "prompt"],
+          "properties": {
+            "kind": { "const": "pattern" },
+            "sequence": {
+              "type": "array",
+              "minItems": 3,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "choices": {
+              "type": "array",
+              "minItems": 2,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "answer": { "type": "string", "minLength": 1 },
+            "prompt": { "$ref": "#/$defs/localizedText" },
+            "image": { "type": "string", "minLength": 1 },
+            "audio": { "$ref": "#/$defs/audioMap" },
+            "parent_tip": { "$ref": "#/$defs/localizedText" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "options", "answer_index", "reason", "prompt"],
+          "properties": {
+            "kind": { "const": "odd_one_out" },
+            "options": {
+              "type": "array",
+              "minItems": 3,
+              "items": {
+                "type": "object",
+                "required": ["emoji", "label"],
+                "properties": {
+                  "emoji": { "type": "string", "minLength": 1 },
+                  "label": { "$ref": "#/$defs/localizedText" }
+                }
+              }
+            },
+            "answer_index": { "type": "integer", "minimum": 0 },
+            "reason": { "$ref": "#/$defs/localizedText" },
+            "prompt": { "$ref": "#/$defs/localizedText" },
+            "image": { "type": "string", "minLength": 1 },
+            "audio": { "$ref": "#/$defs/audioMap" },
+            "parent_tip": { "$ref": "#/$defs/localizedText" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "pairs", "prompt"],
+          "properties": {
+            "kind": { "const": "memory_pair" },
+            "pairs": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "object",
+                "required": ["id", "emoji", "label"],
+                "properties": {
+                  "id": { "type": "string", "minLength": 1 },
+                  "emoji": { "type": "string", "minLength": 1 },
+                  "label": { "$ref": "#/$defs/localizedText" }
+                }
+              }
+            },
+            "prompt": { "$ref": "#/$defs/localizedText" },
+            "image": { "type": "string", "minLength": 1 },
+            "audio": { "$ref": "#/$defs/audioMap" },
+            "parent_tip": { "$ref": "#/$defs/localizedText" }
+          }
+        }
+      ]
+    }
+  },
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-_]{2,63}$" },
+    "activity_type": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "ten_frame_count",
+            "number_bonds",
+            "phonics_cards",
+            "science_explorer",
+            "habit_routine",
+            "focus_logic"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^x-[a-z0-9][a-z0-9_-]{1,61}$"
+        }
+      ]
+    },
+    "title": { "$ref": "#/$defs/localizedText" },
+    "level": { "type": "integer", "minimum": 1, "maximum": 5 },
+    "age_range": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": { "type": "integer", "minimum": 1, "maximum": 14 }
+    },
+    "tags": { "type": "array", "items": { "type": "string" } },
+    "cover": { "type": "string", "minLength": 1 },
+    "attribution": {
+      "type": "object",
+      "properties": {
+        "author": { "type": "string" },
+        "illustrator": { "type": "string" },
+        "license": { "type": "string" },
+        "source_url": { "type": "string" }
+      }
+    },
+    "rounds": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "object" }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "activity_type": { "const": "ten_frame_count" } } },
+      "then": { "properties": { "rounds": { "items": { "$ref": "#/$defs/tenFrameRound" } } } }
+    },
+    {
+      "if": { "properties": { "activity_type": { "const": "number_bonds" } } },
+      "then": { "properties": { "rounds": { "items": { "$ref": "#/$defs/numberBondsRound" } } } }
+    },
+    {
+      "if": { "properties": { "activity_type": { "const": "phonics_cards" } } },
+      "then": { "properties": { "rounds": { "items": { "$ref": "#/$defs/phonicsCardRound" } } } }
+    },
+    {
+      "if": { "properties": { "activity_type": { "const": "science_explorer" } } },
+      "then": { "properties": { "rounds": { "items": { "$ref": "#/$defs/scienceExplorerRound" } } } }
+    },
+    {
+      "if": { "properties": { "activity_type": { "const": "habit_routine" } } },
+      "then": { "properties": { "rounds": { "items": { "$ref": "#/$defs/habitRoutineRound" } } } }
+    },
+    {
+      "if": { "properties": { "activity_type": { "const": "focus_logic" } } },
+      "then": { "properties": { "rounds": { "items": { "$ref": "#/$defs/focusLogicRound" } } } }
+    }
+  ]
+}

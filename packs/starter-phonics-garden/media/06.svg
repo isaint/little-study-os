@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560">
+  <defs>
+    <linearGradient id="nightGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#283593"/>
+      <stop offset="100%" stop-color="#5C6BC0"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="560" fill="url(#nightGrad)"/>
+  <!-- Crescent moon -->
+  <circle cx="650" cy="118" r="44" fill="#FFF9C4"/>
+  <circle cx="670" cy="108" r="38" fill="#32409E"/>
+  <!-- Tiny background stars -->
+  <circle cx="135" cy="108" r="5" fill="#FFF59D"/>
+  <circle cx="220" cy="185" r="4" fill="#FFFFFF" opacity="0.85"/>
+  <circle cx="615" cy="260" r="5" fill="#FFF59D"/>
+  <circle cx="170" cy="360" r="6" fill="#FFF59D"/>
+  <circle cx="690" cy="355" r="4" fill="#FFFFFF" opacity="0.8"/>
+  <!-- Soft glow behind main star -->
+  <circle cx="400" cy="265" r="158" fill="#FFE082" opacity="0.18"/>
+  <!-- Big golden star -->
+  <polygon points="400,108 442,202 544,212 466,280 489,380 400,328 311,380 334,280 256,212 358,202"
+           fill="#FFD54F" stroke="#FFB300" stroke-width="8" stroke-linejoin="round"/>
+  <!-- Smiling face -->
+  <circle cx="372" cy="252" r="9" fill="#4E342E"/>
+  <circle cx="428" cy="252" r="9" fill="#4E342E"/>
+  <circle cx="375" cy="249" r="3" fill="#FFFFFF"/>
+  <circle cx="431" cy="249" r="3" fill="#FFFFFF"/>
+  <circle cx="354" cy="270" r="10" fill="#FF8A65" opacity="0.55"/>
+  <circle cx="446" cy="270" r="10" fill="#FF8A65" opacity="0.55"/>
+  <path d="M380 278 Q400 298 420 278" fill="none" stroke="#4E342E" stroke-width="6" stroke-linecap="round"/>
+  <!-- Soft night hills -->
+  <ellipse cx="400" cy="545" rx="470" ry="105" fill="#3949AB"/>
+</svg>

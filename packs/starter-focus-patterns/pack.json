@@ -1,0 +1,32 @@
+{
+  "spec_version": "1.0",
+  "id": "starter-focus-patterns",
+  "version": "1.0.0",
+  "domain": "focus",
+  "title": {
+    "zh": "静心规律与逻辑实验室（CC0 示范包）",
+    "yue": "靜心規律同邏輯實驗室（CC0 示範包）",
+    "en": "Calm Focus & Pattern Logic Lab (CC0 Demo Pack)"
+  },
+  "description": {
+    "zh": "零倒计时、无焦虑压力的视觉规律推演、分类找不同与温和翻牌配对，培养孩子专注力与逻辑思维。",
+    "yue": "零倒數計時、冇壓力嘅視覺規律推演、分類搵唔同同溫和翻牌配對，培養小朋友專注力同邏輯思維。",
+    "en": "Zero-timer, pressure-free visual patterns, odd-one-out reasoning, and gentle memory matching for calm focus."
+  },
+  "languages": ["yue", "zh", "en"],
+  "age_range": [4, 9],
+  "level": 1,
+  "license": "CC0-1.0",
+  "attribution": {
+    "author": "LittleStudy OS Contributors",
+    "notes": "100% original public domain calm focus and logic starter pack (zero countdown timers)."
+  },
+  "items": [
+    {
+      "id": "calm-logic-lab",
+      "file": "activities/calm-logic-lab.json",
+      "level": 1,
+      "tags": ["focus", "patterns", "logic", "memory", "calm"]
+    }
+  ]
+}

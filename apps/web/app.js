@@ -7,7 +7,9 @@
 
   var state = {
     catalog: [],
-    filter: 'all', // all | kids4 | fav | <pack_id>
+    activities: [],
+    activeDomain: 'book', // book | phonics | math | science | habit | art | focus
+    filter: 'all', // all | kids4 | fav
     lang: 'yue',     // yue | zh | en
     dual: false,     // 双语对照
     jyutping: true,  // 粤语页显示粤拼
@@ -86,7 +88,13 @@
     var q = loadTrackQueue();
     q.push(ev);
     saveTrackQueue(q);
-    if (q.length >= 4 || ev.event_type === 'story_complete') {
+    if (
+      q.length >= 4 ||
+      ev.event_type === 'story_complete' ||
+      ev.event_type === 'activity_complete' ||
+      ev.event_type === 'offline_mission_done' ||
+      ev.event_type === 'creation_save'
+    ) {
       flushTrackQueue(false);
     }
   }
@@ -176,13 +184,134 @@
     savePrefs();
     renderChildChip();
     showToast('已切换为 ' + next.avatar + ' ' + next.name);
+    if (state.activeDomain === 'art') {
+      renderActiveDomain();
+    }
+  }
+
+  // ==================== 互动模块共享上下文 ====================
+  function speakText(text, lang) {
+    if (!text || !window.speechSynthesis) return;
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+    var l = lang || state.lang || 'yue';
+    var utter = new SpeechSynthesisUtterance(String(text));
+    utter.lang = l === 'yue' ? 'zh-HK' : (l === 'zh' ? 'zh-CN' : 'en-US');
+    utter.rate = 0.88;
+    try { window.speechSynthesis.speak(utter); } catch (e) {}
+  }
+
+  var moduleCtx = {
+    getLang: function () { return state.lang; },
+    getChildId: function () { return state.activeChildId || 'kid-1'; },
+    t: function (obj, fallback) {
+      if (!obj) return fallback || '';
+      if (typeof obj === 'string') return obj;
+      return obj[state.lang] || obj.zh || obj.yue || obj.en || fallback || '';
+    },
+    speak: speakText,
+    track: function (itemId, eventType, durationSec, domain) {
+      enqueueTrackEvent({
+        event_id: genEventId(),
+        child_id: state.activeChildId || 'kid-1',
+        story_id: String(itemId || 'activity'),
+        page_index: 0,
+        lang: state.lang,
+        event_type: eventType || 'activity_complete',
+        domain: domain || state.activeDomain || 'book',
+        duration_sec: Math.min(Math.max(Number(durationSec) || 0, 0), 180),
+        audio_played: 0,
+        ts: Math.floor(Date.now() / 1000)
+      });
+    },
+    toast: showToast,
+    onNaturalStopPoint: function () {
+      if (window.LSModules && window.LSModules.Safety && window.LSModules.Safety.notifyActivityComplete) {
+        window.LSModules.Safety.notifyActivityComplete();
+      }
+    }
+  };
+
+  function filterActivitiesByDomain(domain) {
+    return state.activities.filter(function (a) {
+      return a && a.domain === domain;
+    });
+  }
+
+  function renderActiveDomain() {
+    var dom = state.activeDomain || 'book';
+    var btns = document.querySelectorAll('.domain-btn');
+    for (var i = 0; i < btns.length; i++) {
+      var isAct = btns[i].getAttribute('data-domain') === dom;
+      btns[i].classList.toggle('active', isAct);
+      btns[i].setAttribute('aria-selected', isAct ? 'true' : 'false');
+    }
+
+    if (dom === 'book') {
+      if (els.bookSection) els.bookSection.classList.remove('hidden');
+      if (els.moduleStage) els.moduleStage.classList.add('hidden');
+      renderShelf();
+      return;
+    }
+
+    if (els.bookSection) els.bookSection.classList.add('hidden');
+    if (els.moduleStage) els.moduleStage.classList.remove('hidden');
+
+    var mods = window.LSModules || {};
+    if (dom === 'phonics' && mods.renderPhonics) {
+      mods.renderPhonics(els.moduleStage, filterActivitiesByDomain('phonics'), moduleCtx);
+    } else if (dom === 'math' && mods.renderMath) {
+      mods.renderMath(els.moduleStage, filterActivitiesByDomain('math'), moduleCtx);
+    } else if ((dom === 'science' || dom === 'habit' || dom === 'focus') && mods.renderExplore) {
+      mods.renderExplore(els.moduleStage, dom, filterActivitiesByDomain(dom), moduleCtx);
+    } else if (dom === 'art' && mods.renderArt) {
+      mods.renderArt(els.moduleStage, moduleCtx);
+    } else if (els.moduleStage) {
+      els.moduleStage.innerHTML = '<div style="text-align:center;padding:60px 20px;color:#6E6256;">模块加载中...</div>';
+    }
+  }
+
+  function switchDomain(domain) {
+    if (!domain) return;
+    stopAudio();
+    state.activeDomain = domain;
+    renderActiveDomain();
+  }
+
+  function openBedtimeForStory(storyObj) {
+    var safety = window.LSModules && window.LSModules.Safety;
+    if (!safety || !safety.openBedtimeMode) {
+      showToast('睡前听书模块加载中');
+      return;
+    }
+    stopAudio();
+    if (storyObj && storyObj.pages) {
+      safety.openBedtimeMode(storyObj, state.lang, moduleCtx);
+      return;
+    }
+    if (!state.catalog.length) {
+      showToast('书架还没有可播放的绘本');
+      return;
+    }
+    var firstId = state.catalog[0].id;
+    fetch('./data/stories/' + encodeURIComponent(firstId) + '.json')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (story) {
+        if (story) safety.openBedtimeMode(story, state.lang, moduleCtx);
+      })
+      .catch(function () {
+        showToast('故事加载失败');
+      });
   }
 
   // ==================== DOM 引用 ====================
   var els = {};
   function bindEls() {
+    els.bookSection = document.getElementById('bookSection');
+    els.moduleStage = document.getElementById('moduleStage');
     els.bookGrid = document.getElementById('bookGrid');
     els.shelfStats = document.getElementById('shelfStats');
+    els.btnBedtimeHeader = document.getElementById('btnBedtimeHeader');
+    els.btnBedtimeReader = document.getElementById('btnBedtimeReader');
     els.readerOverlay = document.getElementById('readerOverlay');
     els.readerBookTitle = document.getElementById('readerBookTitle');
     els.artPane = document.getElementById('artPane');
@@ -302,7 +431,7 @@
         + '    <h3 class="book-title">' + escHtml(mainTitle) + '</h3>'
         + '    <p class="book-subtitle">' + escHtml(subTitle) + '</p>'
         + '    <div class="book-meta-row">'
-        + '      <span class="source-tag">' + escHtml(s.source_label) + ' · ' + s.page_count + '页</span>'
+        + '      <span class="source-tag">' + escHtml(s.source_label || s.pack_id || 'LittleStudy') + ' · ' + s.page_count + '页</span>'
         + '      <div class="lang-dots">' + dots + '</div>'
         + '    </div>'
         + '  </div>'
@@ -465,6 +594,7 @@
         if (state.autoplay) playCurrentPage();
       });
       document.getElementById('btnBackShelfEnd').addEventListener('click', closeReader);
+      moduleCtx.onNaturalStopPoint();
       return;
     }
 
@@ -665,6 +795,8 @@
       if (wasPlaying && state.pageIndex < state.currentStory.pages.length) {
         playCurrentPage();
       }
+    } else if (state.activeDomain !== 'book') {
+      renderActiveDomain();
     } else {
       renderShelf();
     }
@@ -704,6 +836,12 @@
       var langBtn = e.target.closest('.lang-pill');
       if (langBtn) {
         setLang(langBtn.getAttribute('data-lang'));
+        return;
+      }
+
+      var domBtn = e.target.closest('.domain-btn');
+      if (domBtn) {
+        switchDomain(domBtn.getAttribute('data-domain'));
         return;
       }
 
@@ -753,6 +891,14 @@
 
     if (els.btnChildSwitch) {
       els.btnChildSwitch.addEventListener('click', cycleChildProfile);
+    }
+    if (els.btnBedtimeHeader) {
+      els.btnBedtimeHeader.addEventListener('click', function () { openBedtimeForStory(null); });
+    }
+    if (els.btnBedtimeReader) {
+      els.btnBedtimeReader.addEventListener('click', function () {
+        if (state.currentStory) openBedtimeForStory(state.currentStory);
+      });
     }
 
     document.getElementById('btnCloseReader').addEventListener('click', closeReader);
@@ -841,6 +987,22 @@
         state.children = st.children || [];
         renderChildChip();
         flushTrackQueue(false);
+        if (window.LSModules && window.LSModules.Safety) {
+          Promise.resolve(window.LSModules.Safety.init(moduleCtx)).then(function () {
+            if (els.btnBedtimeHeader && window.LSModules.Safety.isBedtimeWindow && window.LSModules.Safety.isBedtimeWindow()) {
+              els.btnBedtimeHeader.classList.add('bedtime-active');
+            }
+          });
+        }
+        fetch('/api/activities')
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (d && d.activities) {
+              state.activities = d.activities;
+              if (state.activeDomain !== 'book') renderActiveDomain();
+            }
+          })
+          .catch(function () {});
       })
       .catch(function () {});
 

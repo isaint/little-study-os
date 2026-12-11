@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560">
+  <defs>
+    <linearGradient id="sunSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF3C4"/>
+      <stop offset="100%" stop-color="#E3F2FD"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="560" fill="url(#sunSky)"/>
+  <!-- Fluffy clouds -->
+  <g fill="#FFFFFF" opacity="0.92">
+    <circle cx="155" cy="145" r="34"/>
+    <circle cx="195" cy="135" r="42"/>
+    <circle cx="235" cy="148" r="30"/>
+    <rect x="148" y="148" width="95" height="30" rx="15"/>
+    <circle cx="595" cy="185" r="28"/>
+    <circle cx="630" cy="175" r="36"/>
+    <circle cx="665" cy="188" r="26"/>
+    <rect x="590" y="188" width="80" height="24" rx="12"/>
+  </g>
+  <!-- Sun rays -->
+  <g stroke="#FFB74D" stroke-width="14" stroke-linecap="round">
+    <line x1="400" y1="68" x2="400" y2="108"/>
+    <line x1="400" y1="362" x2="400" y2="402"/>
+    <line x1="233" y1="235" x2="273" y2="235"/>
+    <line x1="527" y1="235" x2="567" y2="235"/>
+    <line x1="282" y1="117" x2="310" y2="145"/>
+    <line x1="490" y1="325" x2="518" y2="353"/>
+    <line x1="518" y1="117" x2="490" y2="145"/>
+    <line x1="310" y1="325" x2="282" y2="353"/>
+  </g>
+  <!-- Sun halo and body -->
+  <circle cx="400" cy="235" r="128" fill="#FFE082" opacity="0.38"/>
+  <circle cx="400" cy="235" r="102" fill="#FFD54F" stroke="#FFB300" stroke-width="6"/>
+  <!-- Smiling face -->
+  <circle cx="364" cy="222" r="10" fill="#5D4037"/>
+  <circle cx="436" cy="222" r="10" fill="#5D4037"/>
+  <circle cx="367" cy="219" r="3.5" fill="#FFFFFF"/>
+  <circle cx="439" cy="219" r="3.5" fill="#FFFFFF"/>
+  <circle cx="342" cy="244" r="13" fill="#FF8A65" opacity="0.55"/>
+  <circle cx="458" cy="244" r="13" fill="#FF8A65" opacity="0.55"/>
+  <path d="M372 256 Q400 284 428 256" fill="none" stroke="#5D4037" stroke-width="7" stroke-linecap="round"/>
+  <!-- Soft green hills -->
+  <ellipse cx="220" cy="540" rx="340" ry="110" fill="#AED581"/>
+  <ellipse cx="590" cy="545" rx="330" ry="105" fill="#81C784"/>
+</svg>

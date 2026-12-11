@@ -1,0 +1,34 @@
+{
+  "spec_version": "1.0",
+  "id": "starter-science-nature",
+  "version": "1.0.0",
+  "domain": "science",
+  "title": {
+    "zh": "自然十万个为什么（CC0 示范包）",
+    "yue": "自然十萬個點解（CC0 示範包）",
+    "en": "Nature Wonder Explorer (CC0 Demo Pack)"
+  },
+  "description": {
+    "zh": "三语自然科普小探索：用三个生活里的好奇心问题配原创插画与『离开屏幕去做』小实验，点燃观察力。",
+    "yue": "三語自然科普小探索：用三個生活入面嘅好奇心問題配原創插畫同『離開螢幕去做』小實驗，點燃觀察力。",
+    "en": "Trilingual curiosity explorations with original CC0 SVG art and Screen-to-Real hands-on nature missions."
+  },
+  "languages": ["yue", "zh", "en"],
+  "age_range": [4, 8],
+  "level": 1,
+  "license": "CC0-1.0",
+  "attribution": {
+    "author": "LittleStudy OS Contributors",
+    "illustrator": "LittleStudy OS Contributors",
+    "notes": "100% original public domain science exploration starter pack."
+  },
+  "items": [
+    {
+      "id": "wonder-questions",
+      "file": "activities/wonder-questions.json",
+      "cover": "media/01.svg",
+      "level": 1,
+      "tags": ["science", "nature", "curiosity", "screen-to-real"]
+    }
+  ]
+}
