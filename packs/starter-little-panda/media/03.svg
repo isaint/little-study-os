@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560">
+  <rect width="800" height="560" fill="#E8F5E9"/>
+  <ellipse cx="400" cy="500" rx="460" ry="135" fill="#81C784"/>
+  <!-- Bamboo stalks -->
+  <rect x="82" y="40" width="22" height="440" rx="10" fill="#43A047"/>
+  <rect x="690" y="60" width="22" height="420" rx="10" fill="#43A047"/>
+  <!-- Three counted bamboo leaves -->
+  <ellipse cx="360" cy="180" rx="44" ry="16" transform="rotate(-20 360 180)" fill="#2E7D32"/>
+  <ellipse cx="415" cy="148" rx="44" ry="16" transform="rotate(8 415 148)" fill="#388E3C"/>
+  <ellipse cx="465" cy="186" rx="44" ry="16" transform="rotate(24 465 186)" fill="#43A047"/>
+  <!-- Panda left -->
+  <circle cx="242" cy="270" r="28" fill="#37474F"/>
+  <circle cx="348" cy="270" r="28" fill="#37474F"/>
+  <ellipse cx="295" cy="400" rx="72" ry="66" fill="#FFFFFF"/>
+  <circle cx="295" cy="318" r="66" fill="#FFFFFF" stroke="#CFD8DC" stroke-width="4"/>
+  <ellipse cx="270" cy="316" rx="16" ry="20" fill="#37474F"/>
+  <ellipse cx="320" cy="316" rx="16" ry="20" fill="#37474F"/>
+  <circle cx="272" cy="312" r="5" fill="#FFFFFF"/>
+  <circle cx="318" cy="312" r="5" fill="#FFFFFF"/>
+  <path d="M282 344 Q295 356 308 344" fill="none" stroke="#37474F" stroke-width="4" stroke-linecap="round"/>
+  <!-- Little Rabbit right -->
+  <ellipse cx="505" cy="238" rx="16" ry="48" transform="rotate(-8 505 238)" fill="#FFF8E1" stroke="#E0C9A6" stroke-width="4"/>
+  <ellipse cx="545" cy="238" rx="16" ry="48" transform="rotate(8 545 238)" fill="#FFF8E1" stroke="#E0C9A6" stroke-width="4"/>
+  <ellipse cx="525" cy="406" rx="58" ry="56" fill="#FFF8E1"/>
+  <circle cx="525" cy="330" r="56" fill="#FFF8E1" stroke="#E0C9A6" stroke-width="4"/>
+  <circle cx="506" cy="326" r="6" fill="#4E342E"/>
+  <circle cx="544" cy="326" r="6" fill="#4E342E"/>
+  <circle cx="525" cy="338" r="6" fill="#F48FB1"/>
+  <path d="M514 352 Q525 362 536 352" fill="none" stroke="#4E342E" stroke-width="4" stroke-linecap="round"/>
+</svg>

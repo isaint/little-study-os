@@ -1,0 +1,115 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate bundled Content Packs (Spec v1)
+        run: python3 packages/pack-spec/validate_pack.py packs/*
+
+      - name: Syntax check Python modules
+        run: python3 -m py_compile server/*.py packages/pack-spec/*.py studio/*.py
+
+      - name: Install server dependencies
+        run: pip install -r server/requirements.txt
+
+      - name: Run FastAPI E2E smoke test
+        env:
+          SF_DB_PATH: /tmp/littlestudy_ci.db
+          SF_PACKS_DIR: ${{ github.workspace }}/packs
+          SF_WEB_DIR: ${{ github.workspace }}/apps/web
+        run: |
+          python3 - <<'PY'
+          import sys, time, threading, urllib.request, urllib.error, http.cookiejar, json, socket
+          sys.path.insert(0, "server")
+          import uvicorn
+          import app as srv_app
+
+          s = socket.socket()
+          s.bind(("127.0.0.1", 0))
+          port = s.getsockname()[1]
+          s.close()
+
+          config = uvicorn.Config(srv_app.app, host="127.0.0.1", port=port, log_level="error")
+          server = uvicorn.Server(config)
+          t = threading.Thread(target=server.run, daemon=True)
+          t.start()
+
+          base = f"http://127.0.0.1:{port}"
+          for _ in range(40):
+              try:
+                  with urllib.request.urlopen(f"{base}/healthz", timeout=1) as r:
+                      health = json.loads(r.read())
+                      break
+              except Exception:
+                  time.sleep(0.1)
+          else:
+              raise RuntimeError("Server failed to start")
+
+          assert health["status"] == "ok" and health["packs"] >= 2 and health["books"] >= 1, health
+
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          no_redir = urllib.request.build_opener(NoRedirect)
+          try:
+              no_redir.open(f"{base}/")
+              raise AssertionError("Expected 302 redirect on /")
+          except urllib.error.HTTPError as e:
+              assert e.code == 302 and e.headers["Location"] == "/login"
+
+          cj = http.cookiejar.CookieJar()
+          opener = urllib.request.build_opener(urllib.request.HTTPRedirectHandler(), urllib.request.HTTPCookieProcessor(cj))
+
+          def req_json(path, payload=None, method=None):
+              data = json.dumps(payload).encode() if payload is not None else None
+              headers = {"Content-Type": "application/json"} if data else {}
+              req = urllib.request.Request(f"{base}{path}", data=data, headers=headers, method=method)
+              with opener.open(req, timeout=5) as r:
+                  hdrs = {k.lower(): v for k, v in r.headers.items()}
+                  return r.status, hdrs, json.loads(r.read())
+
+          st, hdrs, body = req_json("/api/auth/login", {"password": "123456", "device_label": "CI Tablet", "is_kid_device": True})
+          assert st == 200 and body["ok"] and body["is_kid_device"] is True
+          assert "Max-Age=31536000" in hdrs.get("set-cookie", "")
+
+          st, _, cat = req_json("/data/catalog.json")
+          assert st == 200 and len(cat["stories"]) >= 1
+
+          st, _, story = req_json("/data/stories/cc0-little-panda-day.json")
+          assert st == 200 and len(story["pages"]) == 5 and "parent_tip" in story["pages"][0]
+
+          with opener.open(f"{base}/packs/starter-little-panda/media/01.svg", timeout=5) as r:
+              assert r.status == 200 and b"<svg" in r.read()
+
+          st, _, packs = req_json("/api/packs")
+          assert st == 200 and len(packs["packs"]) >= 2
+
+          st, _, tr = req_json("/api/track/batch", {"events": [{
+              "event_id": "ci-001", "child_id": "kid-1", "story_id": "cc0-little-panda-day",
+              "page_index": 4, "lang": "yue", "event_type": "story_complete", "duration_sec": 60
+          }]})
+          assert st == 200 and tr["accepted"] == 1
+
+          st, _, _ = req_json("/api/auth/parent-unlock", {"pin": "0000"})
+          assert st == 200
+          st, _, dash = req_json("/api/admin/dashboard?days=14")
+          assert st == 200 and dash["summary"]["completed_books"] == 1
+
+          server.should_exit = True
+          t.join(timeout=3)
+          print("CI E2E smoke tests passed!")
+          PY

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#E86A33">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>LittleStudy · 小书屋</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- 顶部导航 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img class="brand-icon" src="./icon.svg" alt="小书屋">
+        <div>
+          <h1 class="brand-title">LittleStudy · 小书屋</h1>
+          <p class="brand-sub">粤语 · 普通话 · 英语 互动学习与绘本</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="lang-pills" role="group" aria-label="选择语言">
+          <button class="lang-pill active" data-lang="yue">粵語</button>
+          <button class="lang-pill" data-lang="zh">普通话</button>
+          <button class="lang-pill" data-lang="en">EN</button>
+        </div>
+
+        <button class="child-chip hidden" id="btnChildSwitch" title="切换小朋友档案">🐼 宝贝</button>
+        <a class="parent-entry" id="btnParentDash" href="./dashboard" title="家长阅读看板与账户管理">📊 家长</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 绘本书架 -->
+  <main class="shelf-wrap">
+    <div class="filter-bar">
+      <div class="filter-tabs" role="tablist">
+        <button class="filter-tab active" data-filter="kids4">🌟 启蒙推荐 (L1–L2)</button>
+        <button class="filter-tab" data-filter="all">📚 全部绘本</button>
+        <button class="filter-tab" data-filter="fav">⭐ 收藏</button>
+      </div>
+      <div class="shelf-stats" id="shelfStats">正在加载书架...</div>
+    </div>
+
+    <section class="book-grid" id="bookGrid" aria-label="绘本列表"></section>
+  </main>
+
+  <!-- 沉浸式绘本阅读器 -->
+  <div class="reader-overlay hidden" id="readerOverlay" role="dialog" aria-modal="true">
+    <div class="reader-header">
+      <div class="reader-left">
+        <button class="btn-back" id="btnCloseReader">❮ 书架</button>
+        <span class="reader-book-title" id="readerBookTitle"></span>
+      </div>
+
+      <div class="lang-pills" role="group" aria-label="切换朗读语言">
+        <button class="lang-pill" data-lang="yue">粵</button>
+        <button class="lang-pill" data-lang="zh">普</button>
+        <button class="lang-pill" data-lang="en">EN</button>
+      </div>
+
+      <div class="reader-tools">
+        <button class="tool-chip" id="btnJyutping" title="显示或隐藏粤语拼音">粤拼</button>
+        <button class="tool-chip" id="btnDual" title="显示第二种语言对照">双语</button>
+        <button class="tool-chip" id="btnAutoplay" title="朗读完自动翻下一页">连播</button>
+        <button class="tool-chip" id="btnCacheStory" title="缓存这本绘本离线观看">离线存</button>
+      </div>
+    </div>
+
+    <div class="reader-stage">
+      <div class="art-pane" id="artPane">
+        <img class="art-img" id="artImg" src="" alt="绘本插图">
+        <span class="page-counter-badge" id="pageCounter">封面</span>
+      </div>
+
+      <div class="text-pane">
+        <div class="story-text-area" id="storyTextArea"></div>
+      </div>
+    </div>
+
+    <footer class="reader-footer">
+      <div class="reader-controls">
+        <button class="nav-btn" id="btnPrev">❮ 上一页</button>
+        <div class="play-cluster">
+          <button class="play-btn" id="btnPlay">▶ 朗读</button>
+        </div>
+        <button class="nav-btn" id="btnNext">下一页 ❯</button>
+      </div>
+      <div class="progress-dots" id="progressDots"></div>
+    </footer>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

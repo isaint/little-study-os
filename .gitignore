@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local runtime state & secrets
+.env
+.deploy_state.json
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Imported third-party / personal content packs (keep starter-* packs tracked)
+packs/*
+!packs/starter-little-panda/
+!packs/starter-math-tenframe/
+
+# OS & Editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.playwright-mcp/

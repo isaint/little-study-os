@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#E86A33">
+  <title>家长中心与阅读看板 · 小书屋</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <style>
+    .dash-wrap { max-width: 1120px; margin: 0 auto; padding: 20px 18px 64px; }
+    .dash-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 20px;
+    }
+    .dash-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .dash-tab {
+      height: 42px; padding: 0 18px; border-radius: 999px;
+      background: var(--surface); border: 2px solid var(--border);
+      font-size: 15px; font-weight: 800; color: var(--ink-soft);
+    }
+    .dash-tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .filter-row {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 18px;
+    }
+    .pill-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .mini-pill {
+      height: 36px; padding: 0 14px; border-radius: 999px;
+      background: var(--surface); border: 1.5px solid var(--border);
+      font-size: 13px; font-weight: 700; color: var(--ink-soft);
+    }
+    .mini-pill.active { background: var(--yue); color: #fff; border-color: var(--yue); }
+
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px; margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--surface); border: 2px solid var(--border);
+      border-radius: 20px; padding: 18px 20px; box-shadow: var(--shadow-sm);
+    }
+    .kpi-label { font-size: 13px; color: var(--ink-soft); font-weight: 700; }
+    .kpi-val { font-size: 32px; font-weight: 900; margin: 6px 0 2px; color: var(--ink); }
+    .kpi-sub { font-size: 12px; color: var(--ink-soft); }
+
+    .panel-grid {
+      display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; margin-bottom: 20px;
+    }
+    @media (max-width: 820px) { .panel-grid { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--surface); border: 2px solid var(--border);
+      border-radius: 22px; padding: 20px; box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+    .panel-title {
+      margin: 0 0 14px; font-size: 17px; font-weight: 900;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+
+    .lang-bar-row { margin-bottom: 14px; }
+    .lang-bar-head { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; margin-bottom: 5px; }
+    .lang-track { height: 14px; background: var(--surface-soft); border-radius: 999px; overflow: hidden; }
+    .lang-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+    .lang-fill.yue { background: var(--yue); }
+    .lang-fill.zh  { background: var(--zh); }
+    .lang-fill.en  { background: var(--en); }
+
+    .trend-svg { width: 100%; height: 190px; display: block; }
+    .top-list { display: flex; flex-direction: column; gap: 10px; }
+    .top-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 8px 10px; border-radius: 14px; background: var(--bg);
+    }
+    .top-thumb { width: 56px; height: 42px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+    .top-info { flex: 1; min-width: 0; }
+    .top-name { font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-meta { font-size: 12px; color: var(--ink-soft); }
+
+    .log-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .log-table th, .log-table td {
+      padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border);
+    }
+    .log-table th { color: var(--ink-soft); font-weight: 700; }
+
+    .card-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 14px; border-radius: 16px; background: var(--bg); margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .form-inline { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+    .inp {
+      height: 42px; border-radius: 12px; border: 2px solid var(--border);
+      background: var(--bg); padding: 0 12px; font-size: 14px; font-family: inherit;
+    }
+    .btn-sm {
+      height: 40px; padding: 0 16px; border-radius: 999px;
+      background: var(--yue); color: #fff; font-size: 14px; font-weight: 800;
+    }
+    .btn-ghost {
+      height: 38px; padding: 0 14px; border-radius: 999px;
+      background: var(--surface-soft); border: 1.5px solid var(--border);
+      font-size: 13px; font-weight: 700; color: var(--ink);
+    }
+    .btn-danger {
+      height: 34px; padding: 0 12px; border-radius: 999px;
+      background: #FFEBEE; color: #C62828; font-size: 12px; font-weight: 800;
+    }
+
+    .pin-gate {
+      position: fixed; inset: 0; z-index: 300;
+      background: rgba(44, 38, 32, 0.55); backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .pin-box {
+      width: 100%; max-width: 360px; background: var(--surface);
+      border-radius: 26px; padding: 28px 24px; text-align: center;
+      border: 2px solid var(--border); box-shadow: var(--shadow);
+    }
+    .pin-input {
+      width: 180px; height: 54px; text-align: center; letter-spacing: 10px;
+      font-size: 26px; font-weight: 900; border-radius: 14px;
+      border: 2px solid var(--border); background: var(--bg); margin: 14px 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img class="brand-icon" src="./icon.svg" alt="小书屋">
+        <div>
+          <h1 class="brand-title">家长中心 · 阅读看板</h1>
+          <p class="brand-sub">三语输入统计 · 家庭档案与设备管理</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <a class="btn-ghost" href="/" style="display:inline-flex;align-items:center;text-decoration:none;">❮ 返回书架</a>
+        <button class="btn-ghost" id="btnLockParent">🔒 锁定家长模式</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="dash-wrap">
+    <div class="dash-bar">
+      <div class="dash-tabs">
+        <button class="dash-tab active" data-view="stats">📊 阅读数据看板</button>
+        <button class="dash-tab" data-view="accounts">👨‍👩‍👧 账户与设备管理</button>
+      </div>
+      <a class="btn-ghost" id="btnExportCsv" href="/api/admin/export.csv" style="display:inline-flex;align-items:center;text-decoration:none;">⬇ 导出阅读记录 CSV</a>
+    </div>
+
+    <!-- 视图 1：阅读数据看板 -->
+    <section id="viewStats">
+      <div class="filter-row">
+        <div class="pill-group" id="childFilterGroup"></div>
+        <div class="pill-group" id="rangeFilterGroup">
+          <button class="mini-pill" data-days="1">今天</button>
+          <button class="mini-pill" data-days="7">近 7 天</button>
+          <button class="mini-pill active" data-days="14">近 14 天</button>
+          <button class="mini-pill" data-days="30">近 30 天</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">今日听读时长</div>
+          <div class="kpi-val" id="kpiToday">--</div>
+          <div class="kpi-sub">分钟</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">时段累计时长</div>
+          <div class="kpi-val" id="kpiTotal">--</div>
+          <div class="kpi-sub" id="kpiTotalSub">分钟</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">连续阅读打卡</div>
+          <div class="kpi-val" id="kpiStreak">--</div>
+          <div class="kpi-sub">天</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">读完绘本数</div>
+          <div class="kpi-val" id="kpiDone">--</div>
+          <div class="kpi-sub" id="kpiDoneSub">本</div>
+        </div>
+      </div>
+
+      <div class="panel-grid">
+        <div class="panel" style="margin-bottom:0;">
+          <h2 class="panel-title">📈 每日听读趋势（分钟）</h2>
+          <div id="trendChart"></div>
+        </div>
+        <div class="panel" style="margin-bottom:0;">
+          <h2 class="panel-title">🗣️ 三语输入占比</h2>
+          <div id="langBars"></div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:18px;">
+        <h2 class="panel-title">⭐ 最爱绘本排行 Top 10</h2>
+        <div class="top-list" id="topStories"></div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">🕒 最近阅读流水</h2>
+        <div style="overflow-x:auto;">
+          <table class="log-table">
+            <thead>
+              <tr><th>时间</th><th>小朋友</th><th>绘本</th><th>页码</th><th>语言</th><th>动作</th><th>时长</th></tr>
+            </thead>
+            <tbody id="recentBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 视图 2：账户与设备管理 -->
+    <section id="viewAccounts" class="hidden">
+      <div class="panel">
+        <h2 class="panel-title">🧒 小朋友档案管理</h2>
+        <div id="childrenList"></div>
+        <form class="form-inline" id="addChildForm">
+          <select class="inp" id="newAvatar">
+            <option value="🐼">🐼 熊猫</option>
+            <option value="🦊">🦊 小狐狸</option>
+            <option value="🐰">🐰 小兔</option>
+            <option value="🐻">🐻 小熊</option>
+            <option value="🦁">🦁 小狮</option>
+            <option value="🐨">🐨 考拉</option>
+            <option value="🦖">🦖 小恐龙</option>
+          </select>
+          <input class="inp" id="newName" placeholder="小朋友昵称" maxlength="20" required>
+          <input class="inp" id="newYear" type="number" value="2022" min="2015" max="2026" style="width:96px;">
+          <select class="inp" id="newLang">
+            <option value="yue">默认粤语</option>
+            <option value="zh">默认普通话</option>
+            <option value="en">默认英语</option>
+          </select>
+          <button class="btn-sm" type="submit">＋ 添加档案</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">🔐 6 位数字家庭口令与家长 PIN 码</h2>
+        <form class="form-inline" id="pwForm">
+          <input class="inp" id="newPw" type="password" inputmode="numeric" pattern="\d{6}" maxlength="6" placeholder="新家庭口令（6位数字）" required>
+          <label style="font-size:13px;display:inline-flex;align-items:center;gap:5px;">
+            <input type="checkbox" id="logoutOthers"> 同时踢出其他普通设备（保留⭐小孩长期设备）
+          </label>
+          <button class="btn-sm" type="submit">更新家庭口令</button>
+        </form>
+        <form class="form-inline" id="pinForm" style="margin-top:16px;">
+          <input class="inp" id="newPin" type="password" inputmode="numeric" pattern="\d{4,6}" placeholder="新家长 PIN（4-6位数字）" required>
+          <button class="btn-sm" type="submit">更新家长 PIN</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">📱 已登录设备列表</h2>
+        <div id="sessionsList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 家长 PIN 解锁弹层 -->
+  <div class="pin-gate hidden" id="pinGate">
+    <form class="pin-box" id="pinUnlockForm">
+      <div style="font-size:38px;">🔒</div>
+      <h2 style="margin:6px 0 4px;">请输入家长 PIN 码</h2>
+      <p style="margin:0;font-size:13px;color:var(--ink-soft);">防止小朋友误入设置与统计页面</p>
+      <input class="pin-input" id="pinUnlockInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••" required>
+      <div id="pinErr" style="color:#C62828;font-size:13px;font-weight:700;min-height:20px;margin-bottom:8px;"></div>
+      <div style="display:flex;gap:10px;justify-content:center;">
+        <a class="btn-ghost" href="/" style="display:inline-flex;align-items:center;text-decoration:none;">回书架</a>
+        <button class="btn-sm" type="submit">解锁进入</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script>
+    (function () {
+      var curChild = 'all';
+      var curDays = 14;
+
+      function esc(s) {
+        return String(s || '').replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+
+      function toast(msg) {
+        var el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        setTimeout(function () { el.classList.add('hidden'); }, 2200);
+      }
+
+      function langText(l) {
+        return l === 'yue' ? '粵語' : (l === 'zh' ? '普通话' : '英语');
+      }
+
+      function eventText(t) {
+        if (t === 'story_complete') return '🎉 读完绘本';
+        if (t === 'audio_complete') return '🔊 听完本页';
+        if (t === 'audio_play') return '▶ 播放朗读';
+        return '📖 翻页浏览';
+      }
+
+      function loadDashboard() {
+        var url = '/api/admin/dashboard?child_id=' + encodeURIComponent(curChild) + '&days=' + curDays;
+        document.getElementById('btnExportCsv').href = '/api/admin/export.csv?child_id=' + encodeURIComponent(curChild);
+        fetch(url).then(function (r) {
+          if (r.status === 401) { window.location.href = '/login?next=/dashboard'; return null; }
+          if (r.status === 403) { showPinGate(); return null; }
+          return r.json();
+        }).then(function (d) {
+          if (!d) return;
+          renderChildPills(d.children || []);
+          renderKPIs(d.summary || {});
+          renderLanguages(d.languages || {});
+          renderTrend(d.daily_trend || []);
+          renderTopStories(d.top_stories || []);
+          renderRecent(d.recent || []);
+        });
+      }
+
+      function renderChildPills(kids) {
+        var html = '<button class="mini-pill' + (curChild === 'all' ? ' active' : '') + '" data-cid="all">全部小朋友</button>';
+        kids.forEach(function (k) {
+          html += '<button class="mini-pill' + (curChild === k.id ? ' active' : '') + '" data-cid="' + esc(k.id) + '">' + esc(k.avatar + ' ' + k.name) + '</button>';
+        });
+        var grp = document.getElementById('childFilterGroup');
+        grp.innerHTML = html;
+        grp.querySelectorAll('.mini-pill').forEach(function (b) {
+          b.addEventListener('click', function () {
+            curChild = b.getAttribute('data-cid');
+            loadDashboard();
+          });
+        });
+      }
+
+      function renderKPIs(s) {
+        document.getElementById('kpiToday').textContent = s.today_min || 0;
+        document.getElementById('kpiTotal').textContent = s.total_min || 0;
+        document.getElementById('kpiTotalSub').textContent = '分钟（共翻阅 ' + (s.unique_books_touched || 0) + ' 本）';
+        document.getElementById('kpiStreak').textContent = s.streak_days || 0;
+        document.getElementById('kpiDone').textContent = s.completed_books || 0;
+        document.getElementById('kpiDoneSub').textContent = '本（累计读完 ' + (s.total_completions || 0) + ' 遍）';
+      }
+
+      function renderLanguages(langs) {
+        var order = [
+          { k: 'yue', label: '🟠 粤语 (Cantonese)' },
+          { k: 'zh',  label: '🟡 普通话 (Mandarin)' },
+          { k: 'en',  label: '🟢 英语 (English)' }
+        ];
+        var html = '';
+        order.forEach(function (o) {
+          var item = langs[o.k] || { minutes: 0, pages: 0, pct: 0 };
+          html += '<div class="lang-bar-row">'
+            + '<div class="lang-bar-head"><span>' + o.label + '</span><span>' + item.minutes + ' 分钟 · ' + item.pages + ' 页 (' + item.pct + '%)</span></div>'
+            + '<div class="lang-track"><div class="lang-fill ' + o.k + '" style="width:' + Math.max(item.pct, item.minutes > 0 ? 4 : 0) + '%"></div></div>'
+            + '</div>';
+        });
+        document.getElementById('langBars').innerHTML = html;
+      }
+
+      function renderTrend(days) {
+        if (!days.length) {
+          document.getElementById('trendChart').innerHTML = '<p style="color:var(--ink-soft);">暂无阅读数据</p>';
+          return;
+        }
+        var maxV = 5;
+        days.forEach(function (d) { if (d.minutes > maxV) maxV = d.minutes; });
+        var W = 560, H = 180, padL = 24, padB = 28, padT = 20;
+        var plotW = W - padL - 12;
+        var plotH = H - padT - padB;
+        var step = plotW / days.length;
+        var bw = Math.max(8, Math.min(28, step * 0.62));
+        var bars = '';
+        var showEvery = days.length > 16 ? 4 : (days.length > 10 ? 2 : 1);
+
+        days.forEach(function (d, i) {
+          var h = Math.round((d.minutes / maxV) * plotH);
+          var x = padL + i * step + (step - bw) / 2;
+          var y = padT + plotH - h;
+          bars += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(h, 2) + '" rx="5" fill="' + (d.minutes > 0 ? '#E86A33' : '#EFE5D6') + '"><title>' + d.date + ': ' + d.minutes + ' 分钟</title></rect>';
+          if (d.minutes > 0 && days.length <= 16) {
+            bars += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (y - 4).toFixed(1) + '" text-anchor="middle" font-size="10" fill="#6E6256">' + d.minutes + '</text>';
+          }
+          if (i % showEvery === 0 || i === days.length - 1) {
+            bars += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" fill="#6E6256">' + d.label + '</text>';
+          }
+        });
+        document.getElementById('trendChart').innerHTML =
+          '<svg class="trend-svg" viewBox="0 0 ' + W + ' ' + H + '">'
+          + '<line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - 10) + '" y2="' + (padT + plotH) + '" stroke="#EFE5D6" stroke-width="1.5"/>'
+          + bars + '</svg>';
+      }
+
+      function renderTopStories(list) {
+        var box = document.getElementById('topStories');
+        if (!list.length) {
+          box.innerHTML = '<div style="color:var(--ink-soft);font-size:14px;">小朋友还没开始阅读，快回书架打开一本绘本吧！</div>';
+          return;
+        }
+        box.innerHTML = list.map(function (s, idx) {
+          return '<div class="top-item">'
+            + '<div style="font-weight:900;width:24px;color:var(--yue);">#' + (idx + 1) + '</div>'
+            + (s.cover ? '<img class="top-thumb" src="/' + esc(s.cover) + '" alt="">' : '')
+            + '<div class="top-info"><div class="top-name">' + esc(s.title) + '</div>'
+            + '<div class="top-meta">L' + s.level + ' · ' + s.pages_read + ' 页 · 读完 ' + s.completions + ' 遍 · 语言: ' + s.langs.map(langText).join('/') + '</div></div>'
+            + '<div style="font-weight:900;color:var(--ink);">' + s.duration_min + ' 分钟</div>'
+            + '</div>';
+        }).join('');
+      }
+
+      function renderRecent(list) {
+        var tb = document.getElementById('recentBody');
+        if (!list.length) {
+          tb.innerHTML = '<tr><td colspan="7" style="color:var(--ink-soft);">暂无记录</td></tr>';
+          return;
+        }
+        tb.innerHTML = list.map(function (r) {
+          return '<tr><td>' + esc(r.time_str) + '</td><td>' + esc(r.child_avatar + ' ' + r.child_name) + '</td>'
+            + '<td>' + esc(r.story_title) + '</td><td>P' + (r.page_index + 1) + '</td>'
+            + '<td>' + langText(r.lang) + '</td><td>' + eventText(r.event_type) + '</td>'
+            + '<td>' + (r.duration_sec > 0 ? r.duration_sec + 's' : '-') + '</td></tr>';
+        }).join('');
+      }
+
+      function loadAccounts() {
+        fetch('/api/admin/children').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+          if (!d) return;
+          var box = document.getElementById('childrenList');
+          box.innerHTML = (d.children || []).map(function (k) {
+            return '<div class="card-row">'
+              + '<div><strong>' + esc(k.avatar + ' ' + k.name) + '</strong> <span style="color:var(--ink-soft);font-size:13px;">(' + k.birth_year + '年生 · 默认' + langText(k.preferred_lang) + ')</span></div>'
+              + '<div style="display:flex;gap:8px;">'
+              + '<button class="btn-ghost" data-rename="' + esc(k.id) + '" data-cur="' + esc(k.name) + '" data-av="' + esc(k.avatar) + '" data-yr="' + k.birth_year + '" data-lg="' + esc(k.preferred_lang) + '">改名</button>'
+              + ((d.children.length > 1) ? '<button class="btn-danger" data-delkid="' + esc(k.id) + '">删除</button>' : '')
+              + '</div></div>';
+          }).join('');
+
+          box.querySelectorAll('[data-rename]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              var nn = prompt('输入新的小朋友昵称：', btn.getAttribute('data-cur'));
+              if (!nn || !nn.trim()) return;
+              fetch('/api/admin/children/' + encodeURIComponent(btn.getAttribute('data-rename')), {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  name: nn.trim(),
+                  avatar: btn.getAttribute('data-av'),
+                  birth_year: parseInt(btn.getAttribute('data-yr'), 10) || 2022,
+                  preferred_lang: btn.getAttribute('data-lg') || 'yue'
+                })
+              }).then(function (r) { if (r.ok) { toast('已更新昵称'); loadAccounts(); } });
+            });
+          });
+
+          box.querySelectorAll('[data-delkid]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              if (!confirm('确认删除这个小朋友档案？')) return;
+              fetch('/api/admin/children/' + encodeURIComponent(btn.getAttribute('data-delkid')), { method: 'DELETE' })
+                .then(function (r) { if (r.ok) { toast('已删除档案'); loadAccounts(); } });
+            });
+          });
+        });
+
+        fetch('/api/admin/sessions').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+          if (!d) return;
+          var box = document.getElementById('sessionsList');
+          box.innerHTML = (d.sessions || []).map(function (s) {
+            var dt = new Date(s.last_seen * 1000).toLocaleString('zh-CN');
+            var badge = s.is_kid_device
+              ? '<span style="display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#FFF3E0;color:#E65100;font-size:12px;font-weight:800;">⭐ 小孩长期设备（自动续期）</span>'
+              : '<span style="display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#F1ECE4;color:#6E6256;font-size:12px;font-weight:700;">普通设备（自动续期）</span>';
+            return '<div class="card-row">'
+              + '<div><strong>' + esc(s.device_label) + (s.is_current ? '（当前设备）' : '') + '</strong>' + badge
+              + '<div style="font-size:12px;color:var(--ink-soft);margin-top:3px;">最近活跃：' + esc(dt) + '</div></div>'
+              + '<div style="display:flex;gap:8px;align-items:center;">'
+              + '<button class="btn-ghost" data-togglekid="' + esc(s.id) + '" data-next="' + (s.is_kid_device ? '0' : '1') + '">' + (s.is_kid_device ? '取消长期保护' : '设为小孩长期设备') + '</button>'
+              + (s.is_current ? '' : '<button class="btn-danger" data-revoke="' + esc(s.id) + '">踢下线</button>')
+              + '</div></div>';
+          }).join('');
+          box.querySelectorAll('[data-togglekid]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              var nextVal = btn.getAttribute('data-next') === '1';
+              fetch('/api/admin/sessions/' + encodeURIComponent(btn.getAttribute('data-togglekid')) + '/kid-device', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ is_kid_device: nextVal })
+              }).then(function (r) { if (r.ok) { toast(nextVal ? '已设为小孩长期设备' : '已取消长期保护'); loadAccounts(); } });
+            });
+          });
+          box.querySelectorAll('[data-revoke]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              fetch('/api/admin/sessions/' + encodeURIComponent(btn.getAttribute('data-revoke')), { method: 'DELETE' })
+                .then(function (r) { if (r.ok) { toast('设备已下线'); loadAccounts(); } });
+            });
+          });
+        });
+      }
+
+      function showPinGate() {
+        document.getElementById('pinGate').classList.remove('hidden');
+        document.getElementById('pinUnlockInput').focus();
+      }
+
+      document.getElementById('pinUnlockForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var pin = document.getElementById('pinUnlockInput').value;
+        fetch('/api/auth/parent-unlock', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pin: pin })
+        }).then(function (r) {
+          return r.json().then(function (d) { return { ok: r.ok, data: d }; });
+        }).then(function (res) {
+          if (!res.ok) {
+            document.getElementById('pinErr').textContent = (res.data && res.data.detail) || 'PIN 码错误';
+            document.getElementById('pinUnlockInput').value = '';
+            return;
+          }
+          document.getElementById('pinGate').classList.add('hidden');
+          loadDashboard();
+          loadAccounts();
+        });
+      });
+
+      document.getElementById('btnLockParent').addEventListener('click', function () {
+        fetch('/api/auth/parent-lock', { method: 'POST' }).then(function () {
+          window.location.href = '/';
+        });
+      });
+
+      document.querySelectorAll('.dash-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          document.querySelectorAll('.dash-tab').forEach(function (t) { t.classList.remove('active'); });
+          tab.classList.add('active');
+          var v = tab.getAttribute('data-view');
+          document.getElementById('viewStats').classList.toggle('hidden', v !== 'stats');
+          document.getElementById('viewAccounts').classList.toggle('hidden', v !== 'accounts');
+          if (v === 'accounts') loadAccounts();
+        });
+      });
+
+      document.querySelectorAll('#rangeFilterGroup .mini-pill').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('#rangeFilterGroup .mini-pill').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          curDays = parseInt(btn.getAttribute('data-days'), 10) || 14;
+          loadDashboard();
+        });
+      });
+
+      document.getElementById('addChildForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        fetch('/api/admin/children', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            avatar: document.getElementById('newAvatar').value,
+            name: document.getElementById('newName').value,
+            birth_year: parseInt(document.getElementById('newYear').value, 10) || 2022,
+            preferred_lang: document.getElementById('newLang').value
+          })
+        }).then(function (r) {
+          if (r.ok) {
+            document.getElementById('newName').value = '';
+            toast('已添加小朋友档案');
+            loadAccounts();
+          }
+        });
+      });
+
+      document.getElementById('pwForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        fetch('/api/admin/security/password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            new_password: document.getElementById('newPw').value,
+            logout_other_devices: document.getElementById('logoutOthers').checked
+          })
+        }).then(function (r) {
+          if (r.ok) {
+            document.getElementById('newPw').value = '';
+            toast('6 位数字家庭口令已更新');
+            loadAccounts();
+          } else {
+            toast('请输入 6 位纯数字口令');
+          }
+        });
+      });
+
+      document.getElementById('pinForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        fetch('/api/admin/security/pin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ new_pin: document.getElementById('newPin').value })
+        }).then(function (r) {
+          if (r.ok) {
+            document.getElementById('newPin').value = '';
+            toast('家长 PIN 码已更新');
+          }
+        });
+      });
+
+      // Init check
+      fetch('/api/auth/status').then(function (r) { return r.json(); }).then(function (st) {
+        if (!st.authenticated) {
+          window.location.href = '/login?next=/dashboard';
+          return;
+        }
+        if (!st.parent_unlocked) {
+          showPinGate();
+        } else {
+          loadDashboard();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

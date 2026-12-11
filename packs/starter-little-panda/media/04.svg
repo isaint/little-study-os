@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560">
+  <rect width="800" height="560" fill="#E1F5FE"/>
+  <!-- Rainbow -->
+  <path d="M110 420 A290 290 0 0 1 690 420" fill="none" stroke="#EF5350" stroke-width="24"/>
+  <path d="M134 420 A266 266 0 0 1 666 420" fill="none" stroke="#FFA726" stroke-width="24"/>
+  <path d="M158 420 A242 242 0 0 1 642 420" fill="none" stroke="#FFEE58" stroke-width="24"/>
+  <path d="M182 420 A218 218 0 0 1 618 420" fill="none" stroke="#66BB6A" stroke-width="24"/>
+  <path d="M206 420 A194 194 0 0 1 594 420" fill="none" stroke="#42A5F5" stroke-width="24"/>
+  <path d="M230 420 A170 170 0 0 1 570 420" fill="none" stroke="#AB47BC" stroke-width="24"/>
+  <!-- Clouds -->
+  <g fill="#FFFFFF">
+    <circle cx="150" cy="400" r="44"/>
+    <circle cx="195" cy="390" r="52"/>
+    <circle cx="242" cy="404" r="40"/>
+    <circle cx="562" cy="404" r="40"/>
+    <circle cx="608" cy="390" r="52"/>
+    <circle cx="654" cy="400" r="44"/>
+  </g>
+  <ellipse cx="400" cy="510" rx="460" ry="125" fill="#A5D6A7"/>
+  <!-- Panda looking up -->
+  <circle cx="352" cy="340" r="24" fill="#37474F"/>
+  <circle cx="448" cy="340" r="24" fill="#37474F"/>
+  <circle cx="400" cy="382" r="56" fill="#FFFFFF" stroke="#CFD8DC" stroke-width="4"/>
+  <ellipse cx="378" cy="376" rx="14" ry="18" fill="#37474F"/>
+  <ellipse cx="422" cy="376" rx="14" ry="18" fill="#37474F"/>
+  <circle cx="380" cy="370" r="5" fill="#FFFFFF"/>
+  <circle cx="420" cy="370" r="5" fill="#FFFFFF"/>
+  <path d="M388 402 Q400 414 412 402" fill="none" stroke="#37474F" stroke-width="4" stroke-linecap="round"/>
+</svg>

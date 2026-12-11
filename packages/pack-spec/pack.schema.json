@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://littlestudy.org/schemas/pack.v1.schema.json",
+  "title": "LittleStudy OS Content Pack Manifest v1",
+  "type": "object",
+  "required": [
+    "spec_version",
+    "id",
+    "version",
+    "domain",
+    "title",
+    "languages",
+    "age_range",
+    "level",
+    "license",
+    "attribution",
+    "items"
+  ],
+  "properties": {
+    "spec_version": { "const": "1.0" },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{2,63}$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[a-zA-Z0-9.-]+)?$"
+    },
+    "domain": {
+      "type": "string",
+      "enum": ["book", "phonics", "math", "science", "habit", "art", "focus"]
+    },
+    "title": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "description": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "languages": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]+)?$" }
+    },
+    "age_range": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": { "type": "integer", "minimum": 1, "maximum": 14 }
+    },
+    "level": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "license": {
+      "type": "string",
+      "enum": [
+        "CC0-1.0",
+        "CC-BY-4.0",
+        "CC-BY-SA-4.0",
+        "CC-BY-NC-4.0",
+        "CC-BY-NC-SA-4.0"
+      ]
+    },
+    "attribution": {
+      "type": "object",
+      "required": ["author"],
+      "properties": {
+        "author": { "type": "string", "minLength": 1 },
+        "illustrator": { "type": "string" },
+        "translator": { "type": "string" },
+        "source_url": { "type": "string" },
+        "notes": { "type": "string" }
+      }
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "file"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-_]{2,63}$" },
+          "file": { "type": "string", "minLength": 1 },
+          "cover": { "type": "string" },
+          "level": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "tags": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

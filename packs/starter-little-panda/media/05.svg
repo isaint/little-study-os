@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560">
+  <defs>
+    <linearGradient id="night5" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#283593"/>
+      <stop offset="100%" stop-color="#3F51B5"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="560" fill="url(#night5)"/>
+  <!-- Moon & stars -->
+  <circle cx="620" cy="115" r="52" fill="#FFF59D"/>
+  <circle cx="642" cy="103" r="46" fill="#283593"/>
+  <g fill="#FFF59D">
+    <circle cx="150" cy="96" r="5"/>
+    <circle cx="240" cy="142" r="4"/>
+    <circle cx="340" cy="84" r="6"/>
+    <circle cx="465" cy="118" r="4"/>
+    <circle cx="520" cy="70" r="5"/>
+    <circle cx="710" cy="190" r="4"/>
+  </g>
+  <!-- Cozy bed -->
+  <rect x="150" y="340" width="500" height="150" rx="34" fill="#FFCC80"/>
+  <ellipse cx="290" cy="340" rx="95" ry="38" fill="#FFF8E1"/>
+  <!-- Sleeping Panda -->
+  <circle cx="245" cy="272" r="26" fill="#37474F"/>
+  <circle cx="345" cy="272" r="26" fill="#37474F"/>
+  <circle cx="295" cy="316" r="62" fill="#FFFFFF"/>
+  <ellipse cx="272" cy="316" rx="16" ry="18" fill="#37474F"/>
+  <ellipse cx="318" cy="316" rx="16" ry="18" fill="#37474F"/>
+  <path d="M262 318 Q272 325 282 318" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+  <path d="M308 318 Q318 325 328 318" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+  <path d="M284 344 Q295 352 306 344" fill="none" stroke="#37474F" stroke-width="4" stroke-linecap="round"/>
+  <!-- Blanket -->
+  <path d="M165 362 Q400 326 635 362 L635 478 Q400 495 165 478 Z" fill="#FF8A65"/>
+  <circle cx="385" cy="410" r="14" fill="#FFF59D" opacity="0.75"/>
+  <circle cx="485" cy="422" r="12" fill="#FFF59D" opacity="0.75"/>
+  <circle cx="560" cy="396" r="10" fill="#FFF59D" opacity="0.75"/>
+</svg>

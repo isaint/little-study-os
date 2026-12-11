@@ -1,0 +1,38 @@
+{
+  "id": "ten-frame-1-to-5",
+  "activity_type": "ten_frame_count",
+  "title": {
+    "zh": "数一数：1 到 5 颗小竹笋",
+    "yue": "數一數：1 到 5 棵小竹筍",
+    "en": "Count Together: 1 to 5 Bamboo Shoots"
+  },
+  "level": 1,
+  "rounds": [
+    {
+      "prompt": {
+        "zh": "请帮小熊猫放进 3 颗小竹笋！",
+        "yue": "請幫小熊貓放 3 棵小竹筍入去！",
+        "en": "Place 3 bamboo shoots in the Ten-Frame for Little Panda!"
+      },
+      "target_count": 3,
+      "token_emoji": "🎋",
+      "parent_tip": {
+        "zh": "鼓励孩子一边放一边轻声点数，感受 3 就是 2 再多 1。",
+        "en": "Encourage counting aloud one by one to feel that 3 is 2 and 1 more."
+      }
+    },
+    {
+      "prompt": {
+        "zh": "现在凑满上面一整排：5 颗小竹笋！",
+        "yue": "依家放滿上面成排：5 棵小竹筍！",
+        "en": "Fill the entire top row: 5 bamboo shoots!"
+      },
+      "target_count": 5,
+      "token_emoji": "🎋",
+      "parent_tip": {
+        "zh": "十格阵的第一排刚好是 5，帮孩子建立『满一排就是 5』的视觉锚点。",
+        "en": "A full top row always equals 5—a foundational visual anchor for mental math."
+      }
+    }
+  ]
+}

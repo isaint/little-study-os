@@ -1,0 +1,874 @@
+/* 小书屋 · 三语绘本互动阅读器（兼容旧版 Android WebView） */
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'littlestudy_prefs_v1';
+  var TRACK_QUEUE_KEY = 'littlestudy_track_queue_v1';
+
+  var state = {
+    catalog: [],
+    filter: 'all', // all | kids4 | fav | <pack_id>
+    lang: 'yue',     // yue | zh | en
+    dual: false,     // 双语对照
+    jyutping: true,  // 粤语页显示粤拼
+    autoplay: true,  // 翻页自动播 + 读完自动翻页
+    favorites: {},
+    completed: {},
+    children: [],
+    activeChildId: 'kid-1',
+    backendOnline: false,
+    currentStory: null,
+    pageIndex: 0,    // 0..pages.length (pages.length = 封底庆祝页)
+    isPlaying: false,
+    autoTimer: null,
+    speechFallbackActive: false,
+    pageStartMs: 0,
+    pageAudioPlayed: false
+  };
+
+  var audio = new Audio();
+  audio.preload = 'auto';
+
+  // ==================== 本地偏好 ====================
+  function loadPrefs() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      var saved = JSON.parse(raw);
+      if (saved.lang) state.lang = saved.lang;
+      if (typeof saved.dual === 'boolean') state.dual = saved.dual;
+      if (typeof saved.jyutping === 'boolean') state.jyutping = saved.jyutping;
+      if (typeof saved.autoplay === 'boolean') state.autoplay = saved.autoplay;
+      if (saved.favorites) state.favorites = saved.favorites;
+      if (saved.completed) state.completed = saved.completed;
+      if (saved.activeChildId) state.activeChildId = saved.activeChildId;
+    } catch (e) {
+      // ignore storage errors
+    }
+  }
+
+  function savePrefs() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        lang: state.lang,
+        dual: state.dual,
+        jyutping: state.jyutping,
+        autoplay: state.autoplay,
+        favorites: state.favorites,
+        completed: state.completed,
+        activeChildId: state.activeChildId
+      }));
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  // ==================== 阅读追踪（离线队列 + 自动补传） ====================
+  function genEventId() {
+    return 'ev-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
+  }
+
+  function loadTrackQueue() {
+    try {
+      return JSON.parse(localStorage.getItem(TRACK_QUEUE_KEY) || '[]');
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveTrackQueue(q) {
+    try {
+      localStorage.setItem(TRACK_QUEUE_KEY, JSON.stringify(q.slice(-300)));
+    } catch (e) {}
+  }
+
+  function enqueueTrackEvent(ev) {
+    var q = loadTrackQueue();
+    q.push(ev);
+    saveTrackQueue(q);
+    if (q.length >= 4 || ev.event_type === 'story_complete') {
+      flushTrackQueue(false);
+    }
+  }
+
+  function flushPageDwell() {
+    if (!state.currentStory || !state.pageStartMs) return;
+    if (state.pageIndex >= state.currentStory.pages.length) {
+      state.pageStartMs = 0;
+      return;
+    }
+    var elapsed = (Date.now() - state.pageStartMs) / 1000;
+    state.pageStartMs = 0;
+    if (elapsed < 1.0 && !state.pageAudioPlayed) return;
+    enqueueTrackEvent({
+      event_id: genEventId(),
+      child_id: state.activeChildId || 'kid-1',
+      story_id: state.currentStory.id,
+      page_index: state.pageIndex,
+      lang: state.lang,
+      event_type: 'page_view',
+      duration_sec: Math.min(Math.round(elapsed * 10) / 10, 180),
+      audio_played: state.pageAudioPlayed ? 1 : 0,
+      ts: Math.floor(Date.now() / 1000)
+    });
+    state.pageAudioPlayed = false;
+  }
+
+  function markPageEnter() {
+    state.pageStartMs = Date.now();
+    state.pageAudioPlayed = false;
+  }
+
+  var flushingTrack = false;
+  function flushTrackQueue(useKeepalive) {
+    if (!state.backendOnline || flushingTrack) return;
+    var q = loadTrackQueue();
+    if (!q.length) return;
+    var batch = q.slice(0, 50);
+    flushingTrack = true;
+    fetch('/api/track/batch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ events: batch }),
+      keepalive: !!useKeepalive
+    }).then(function (r) {
+      if (!r.ok) return null;
+      return r.json();
+    }).then(function (res) {
+      if (res && res.accepted_ids && res.accepted_ids.length) {
+        var doneSet = {};
+        for (var i = 0; i < res.accepted_ids.length; i++) doneSet[res.accepted_ids[i]] = true;
+        var rest = loadTrackQueue().filter(function (item) { return !doneSet[item.event_id]; });
+        saveTrackQueue(rest);
+      }
+    }).catch(function () {
+      // keep queued offline
+    }).finally(function () {
+      flushingTrack = false;
+    });
+  }
+
+  function renderChildChip() {
+    if (!els.btnChildSwitch || !state.children.length) return;
+    var cur = null;
+    for (var i = 0; i < state.children.length; i++) {
+      if (state.children[i].id === state.activeChildId) { cur = state.children[i]; break; }
+    }
+    if (!cur) {
+      cur = state.children[0];
+      state.activeChildId = cur.id;
+    }
+    els.btnChildSwitch.textContent = cur.avatar + ' ' + cur.name + (state.children.length > 1 ? ' ▾' : '');
+    els.btnChildSwitch.classList.remove('hidden');
+  }
+
+  function cycleChildProfile() {
+    if (state.children.length <= 1) {
+      showToast('可在「📊 家长」里修改昵称或添加多个小朋友档案');
+      return;
+    }
+    var idx = 0;
+    for (var i = 0; i < state.children.length; i++) {
+      if (state.children[i].id === state.activeChildId) { idx = i; break; }
+    }
+    var next = state.children[(idx + 1) % state.children.length];
+    state.activeChildId = next.id;
+    savePrefs();
+    renderChildChip();
+    showToast('已切换为 ' + next.avatar + ' ' + next.name);
+  }
+
+  // ==================== DOM 引用 ====================
+  var els = {};
+  function bindEls() {
+    els.bookGrid = document.getElementById('bookGrid');
+    els.shelfStats = document.getElementById('shelfStats');
+    els.readerOverlay = document.getElementById('readerOverlay');
+    els.readerBookTitle = document.getElementById('readerBookTitle');
+    els.artPane = document.getElementById('artPane');
+    els.artImg = document.getElementById('artImg');
+    els.pageCounter = document.getElementById('pageCounter');
+    els.storyTextArea = document.getElementById('storyTextArea');
+    els.btnPrev = document.getElementById('btnPrev');
+    els.btnNext = document.getElementById('btnNext');
+    els.btnPlay = document.getElementById('btnPlay');
+    els.progressDots = document.getElementById('progressDots');
+    els.btnDual = document.getElementById('btnDual');
+    els.btnJyutping = document.getElementById('btnJyutping');
+    els.btnAutoplay = document.getElementById('btnAutoplay');
+    els.btnCacheStory = document.getElementById('btnCacheStory');
+    els.btnChildSwitch = document.getElementById('btnChildSwitch');
+    els.toast = document.getElementById('toast');
+  }
+
+  function showToast(msg) {
+    els.toast.textContent = msg;
+    els.toast.classList.remove('hidden');
+    clearTimeout(els.toast._t);
+    els.toast._t = setTimeout(function () {
+      els.toast.classList.add('hidden');
+    }, 2400);
+  }
+
+  function escHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function langName(code) {
+    if (code === 'yue') return '粵語';
+    if (code === 'zh') return '普通话';
+    return 'English';
+  }
+
+  function secondaryLang(primary) {
+    if (primary === 'yue') return 'en';
+    if (primary === 'en') return 'yue';
+    return 'en';
+  }
+
+  // ==================== 书架渲染 ====================
+  function syncLangPills() {
+    var pills = document.querySelectorAll('.lang-pill');
+    for (var i = 0; i < pills.length; i++) {
+      var p = pills[i];
+      if (p.getAttribute('data-lang') === state.lang) {
+        p.classList.add('active');
+      } else {
+        p.classList.remove('active');
+      }
+    }
+  }
+
+  function getFilteredStories() {
+    return state.catalog.filter(function (s) {
+      if (state.filter === 'kids4') return s.level <= 2;
+      if (state.filter === 'sbhk') return s.source === 'sbhk';
+      if (state.filter === 'hbl') return s.source === 'hbl';
+      if (state.filter === 'fav') return !!state.favorites[s.id];
+      return true;
+    });
+  }
+
+  function renderShelf() {
+    syncLangPills();
+    var list = getFilteredStories();
+    var readCount = Object.keys(state.completed).length;
+    els.shelfStats.textContent = '共 ' + list.length + ' 本绘本 · 已读完 ' + readCount + ' 本';
+
+    if (!list.length) {
+      els.bookGrid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:60px 20px;color:#6E6256;font-size:18px;">这里还没有绘本，点上面的标签看看全部故事吧！</div>';
+      return;
+    }
+
+    var html = '';
+    for (var i = 0; i < list.length; i++) {
+      var s = list[i];
+      var mainTitle = (s.title && s.title[state.lang]) || s.title.yue || s.id;
+      var subLang = secondaryLang(state.lang);
+      var subTitle = (s.title && s.title[subLang]) || '';
+      if (subTitle === mainTitle) subTitle = s.title.zh || '';
+      var isFav = !!state.favorites[s.id];
+      var isDone = !!state.completed[s.id];
+      var lvText = s.level === 1 ? 'L1 启蒙' : (s.level === 2 ? 'L2 进阶' : 'L' + s.level);
+      var lvCls = s.level <= 2 ? 'lv' + s.level : '';
+
+      var dots = '';
+      var langs = ['yue', 'zh', 'en'];
+      for (var j = 0; j < langs.length; j++) {
+        var lg = langs[j];
+        var hasAud = s.audio_langs && s.audio_langs.indexOf(lg) !== -1;
+        var hasTxt = s.text_langs && s.text_langs.indexOf(lg) !== -1;
+        if (hasAud || hasTxt) {
+          var lbl = lg === 'yue' ? '粵' : (lg === 'zh' ? '普' : 'EN');
+          dots += '<span class="lang-dot ' + lg + '" title="' + (hasAud ? '含真人/语音朗读' : '含对照文本') + '">' + lbl + (hasAud ? '' : '·文') + '</span>';
+        }
+      }
+
+      html += ''
+        + '<div class="book-card" data-story-id="' + escHtml(s.id) + '" role="button" tabindex="0">'
+        + '  <div class="book-cover-box">'
+        + '    <img class="book-cover" loading="lazy" src="./' + escHtml(s.cover) + '" alt="' + escHtml(mainTitle) + '">'
+        + '    <div class="book-badges-top">'
+        + '      <span class="lv-badge ' + lvCls + '">' + lvText + '</span>'
+        + '      <button class="fav-btn" data-fav-id="' + escHtml(s.id) + '" aria-label="收藏">' + (isFav ? '⭐' : '☆') + '</button>'
+        + '    </div>'
+        + (isDone ? '<span class="book-done-ribbon">★ 已读</span>' : '')
+        + '  </div>'
+        + '  <div class="book-body">'
+        + '    <h3 class="book-title">' + escHtml(mainTitle) + '</h3>'
+        + '    <p class="book-subtitle">' + escHtml(subTitle) + '</p>'
+        + '    <div class="book-meta-row">'
+        + '      <span class="source-tag">' + escHtml(s.source_label) + ' · ' + s.page_count + '页</span>'
+        + '      <div class="lang-dots">' + dots + '</div>'
+        + '    </div>'
+        + '  </div>'
+        + '</div>';
+    }
+    els.bookGrid.innerHTML = html;
+  }
+
+  // ==================== 阅读器控制 ====================
+  function stopAudio() {
+    clearTimeout(state.autoTimer);
+    state.autoTimer = null;
+    try {
+      audio.pause();
+      audio.currentTime = 0;
+    } catch (e) {}
+    if (window.speechSynthesis) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+    state.isPlaying = false;
+    state.speechFallbackActive = false;
+    updatePlayUI();
+  }
+
+  function updatePlayUI() {
+    els.artPane.classList.toggle('playing', state.isPlaying);
+    var pt = document.getElementById('primaryText');
+    if (pt) pt.classList.toggle('speaking', state.isPlaying);
+
+    els.btnPlay.classList.remove('lang-yue', 'lang-zh', 'lang-en');
+    els.btnPlay.classList.add('lang-' + state.lang);
+    els.btnPlay.textContent = state.isPlaying ? '⏸ 暂停' : '▶ 朗读';
+  }
+
+  function openStory(storyId) {
+    stopAudio();
+    fetch('./data/stories/' + encodeURIComponent(storyId) + '.json')
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (story) {
+        state.currentStory = story;
+        state.pageIndex = 0;
+        els.readerOverlay.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        renderReader();
+        if (state.autoplay) {
+          playCurrentPage();
+        }
+      })
+      .catch(function (err) {
+        showToast('故事加载失败：' + err.message);
+      });
+  }
+
+  function closeReader() {
+    flushPageDwell();
+    flushTrackQueue(false);
+    stopAudio();
+    state.currentStory = null;
+    els.readerOverlay.classList.add('hidden');
+    document.body.style.overflow = '';
+    renderShelf();
+  }
+
+  function renderJyutpingHtml(tokens) {
+    var out = '';
+    for (var i = 0; i < tokens.length; i++) {
+      var tk = tokens[i];
+      if (tk.jp) {
+        out += '<ruby>' + escHtml(tk.t) + '<rt>' + escHtml(tk.jp) + '</rt></ruby>';
+      } else {
+        out += escHtml(tk.t);
+      }
+    }
+    return out;
+  }
+
+  function renderWordsHtml(words) {
+    var out = '';
+    for (var i = 0; i < words.length; i++) {
+      if (words[i].start < 0) {
+        out += escHtml(words[i].t);
+      } else {
+        out += '<span class="word-span" data-wi="' + i + '">' + escHtml(words[i].t) + '</span>';
+      }
+    }
+    return out;
+  }
+
+  function renderReader() {
+    var st = state.currentStory;
+    if (!st) return;
+
+    syncLangPills();
+    els.btnDual.classList.toggle('active', state.dual);
+    els.btnJyutping.classList.toggle('active', state.jyutping);
+    els.btnJyutping.classList.toggle('hidden', state.lang !== 'yue');
+    els.btnAutoplay.classList.toggle('active', state.autoplay);
+
+    var title = (st.title && st.title[state.lang]) || st.title.yue;
+    els.readerBookTitle.textContent = title;
+
+    var totalPages = st.pages.length;
+    var isEndPage = state.pageIndex >= totalPages;
+
+    // 进度小圆点
+    var dotsHtml = '';
+    for (var i = 0; i <= totalPages; i++) {
+      dotsHtml += '<button class="p-dot' + (i === state.pageIndex ? ' active' : '') + '" data-goto="' + i + '" aria-label="第' + (i + 1) + '页"></button>';
+    }
+    els.progressDots.innerHTML = dotsHtml;
+
+    els.btnPrev.disabled = state.pageIndex <= 0;
+    els.btnNext.disabled = isEndPage;
+    els.btnNext.textContent = (state.pageIndex === totalPages - 1) ? '读完啦 ★' : '下一页 ❯';
+
+    if (isEndPage) {
+      state.completed[st.id] = true;
+      savePrefs();
+      enqueueTrackEvent({
+        event_id: genEventId(),
+        child_id: state.activeChildId || 'kid-1',
+        story_id: st.id,
+        page_index: totalPages - 1,
+        lang: state.lang,
+        event_type: 'story_complete',
+        duration_sec: 0,
+        audio_played: 1,
+        ts: Math.floor(Date.now() / 1000)
+      });
+      els.artImg.src = './' + st.cover;
+      els.pageCounter.textContent = '封底 · 读完啦';
+      els.btnPlay.disabled = true;
+
+      var cr = st.credits || {};
+      var creditLines = [];
+      if (cr.source_name) creditLines.push('来源：' + cr.source_name);
+      if (cr.author) creditLines.push('作者：' + cr.author);
+      if (cr.illustrator) creditLines.push('插图：' + cr.illustrator);
+      if (cr.reader_yue) creditLines.push('粤语配音：' + cr.reader_yue);
+      if (cr.license) creditLines.push('开源协议：' + cr.license);
+
+      els.storyTextArea.innerHTML = ''
+        + '<div class="end-card">'
+        + '  <div class="end-star">🌟🎉🌟</div>'
+        + '  <div class="end-heading">太棒啦！读完一本故事！</div>'
+        + '  <div style="color:#6E6256;font-size:16px;">换一种语言再听一遍，记得更牢哦</div>'
+        + '  <div class="end-actions">'
+        + '    <button class="btn-primary-big" id="btnReplayStory">🔁 再读一遍</button>'
+        + '    <button class="btn-secondary-big" id="btnBackShelfEnd">📚 回书架选下一本</button>'
+        + '  </div>'
+        + '  <div class="credits-box">' + creditLines.map(escHtml).join('<br>') + '</div>'
+        + '</div>';
+
+      document.getElementById('btnReplayStory').addEventListener('click', function () {
+        state.pageIndex = 0;
+        renderReader();
+        if (state.autoplay) playCurrentPage();
+      });
+      document.getElementById('btnBackShelfEnd').addEventListener('click', closeReader);
+      return;
+    }
+
+    els.btnPlay.disabled = false;
+    markPageEnter();
+    var pg = st.pages[state.pageIndex];
+    els.artImg.src = './' + pg.image;
+    els.pageCounter.textContent = (pg.is_cover ? '封面' : ('第 ' + state.pageIndex + ' / ' + (totalPages - 1) + ' 页'));
+
+    var primaryText = (pg.text && pg.text[state.lang]) || '';
+    var fallbackNote = '';
+    if (!primaryText) {
+      primaryText = (pg.text && pg.text.yue) || '';
+      fallbackNote = '此页暂未补充' + langName(state.lang) + '翻译，当前显示粤语原文。';
+    }
+
+    var primaryInner = '';
+    var words = pg.words && pg.words[state.lang];
+    if (words && words.length && !(state.lang === 'yue' && state.jyutping)) {
+      primaryInner = renderWordsHtml(words);
+    } else if (state.lang === 'yue' && state.jyutping && pg.jyutping && pg.jyutping.length) {
+      primaryInner = renderJyutpingHtml(pg.jyutping);
+    } else {
+      primaryInner = escHtml(primaryText);
+    }
+
+    var subHtml = '';
+    if (state.dual) {
+      var sLang = secondaryLang(state.lang);
+      var sText = (pg.text && pg.text[sLang]) || '';
+      if (sText && sText !== primaryText) {
+        subHtml = '<div class="secondary-text"><strong>' + langName(sLang) + '：</strong>' + escHtml(sText) + '</div>';
+      }
+    }
+
+    var hasMp3 = !!(pg.audio && pg.audio[state.lang]);
+    if (!hasMp3 && !fallbackNote && primaryText) {
+      fallbackNote = '当前使用浏览器语音朗读；可在内容包中配置预制语音或使用 studio/ 生成神经语音。';
+    }
+    var tipHtml = '';
+    if (pg.parent_tip) {
+      var tipText = pg.parent_tip[state.lang] || pg.parent_tip.zh || pg.parent_tip.en || '';
+      if (tipText) {
+        tipHtml = '<div class="audio-note" style="color:#6E6256;">👨‍👩‍👧 亲子共读提示：' + escHtml(tipText) + '</div>';
+      }
+    }
+
+    els.storyTextArea.innerHTML = ''
+      + '<div class="primary-text" id="primaryText">' + primaryInner + '</div>'
+      + subHtml
+      + tipHtml
+      + (fallbackNote ? '<div class="audio-note">💡 ' + escHtml(fallbackNote) + '</div>' : '');
+
+    // 点击文字直接朗读
+    document.getElementById('primaryText').addEventListener('click', function () {
+      if (state.isPlaying) {
+        stopAudio();
+      } else {
+        playCurrentPage();
+      }
+    });
+
+    updatePlayUI();
+  }
+
+  function onPageAudioEnded() {
+    state.isPlaying = false;
+    state.speechFallbackActive = false;
+    updatePlayUI();
+    clearWordHighlight();
+
+    if (state.currentStory && state.pageIndex < state.currentStory.pages.length) {
+      var dur = (audio && isFinite(audio.duration) && audio.duration > 0) ? Math.min(Math.round(audio.duration * 10) / 10, 180) : 0;
+      state.pageAudioPlayed = true;
+      enqueueTrackEvent({
+        event_id: genEventId(),
+        child_id: state.activeChildId || 'kid-1',
+        story_id: state.currentStory.id,
+        page_index: state.pageIndex,
+        lang: state.lang,
+        event_type: 'audio_complete',
+        duration_sec: dur,
+        audio_played: 1,
+        ts: Math.floor(Date.now() / 1000)
+      });
+      state.pageStartMs = Date.now();
+    }
+
+    if (state.autoplay && state.currentStory) {
+      var nextIdx = state.pageIndex + 1;
+      if (nextIdx <= state.currentStory.pages.length) {
+        state.autoTimer = setTimeout(function () {
+          flushPageDwell();
+          state.pageIndex = nextIdx;
+          renderReader();
+          if (nextIdx < state.currentStory.pages.length) {
+            playCurrentPage();
+          }
+        }, 1200);
+      }
+    }
+  }
+
+  function clearWordHighlight() {
+    var active = document.querySelectorAll('.word-span.word-active');
+    for (var i = 0; i < active.length; i++) {
+      active[i].classList.remove('word-active');
+    }
+  }
+
+  audio.addEventListener('timeupdate', function () {
+    if (!state.currentStory || state.pageIndex >= state.currentStory.pages.length) return;
+    var pg = state.currentStory.pages[state.pageIndex];
+    var words = pg.words && pg.words[state.lang];
+    if (!words || !words.length) return;
+    var ms = audio.currentTime * 1000;
+    var spans = document.querySelectorAll('.word-span');
+    for (var i = 0; i < spans.length; i++) {
+      var wi = parseInt(spans[i].getAttribute('data-wi'), 10);
+      var w = words[wi];
+      var hit = !!(w && w.start >= 0 && ms >= w.start && ms <= w.end);
+      spans[i].classList.toggle('word-active', hit);
+    }
+  });
+
+  audio.addEventListener('ended', onPageAudioEnded);
+  audio.addEventListener('error', function () {
+    state.isPlaying = false;
+    updatePlayUI();
+  });
+
+  function playCurrentPage() {
+    stopAudio();
+    var st = state.currentStory;
+    if (!st || state.pageIndex >= st.pages.length) return;
+    var pg = st.pages[state.pageIndex];
+    var mp3 = pg.audio && pg.audio[state.lang];
+
+    if (mp3) {
+      audio.src = './' + mp3;
+      state.isPlaying = true;
+      state.pageAudioPlayed = true;
+      updatePlayUI();
+      var p = audio.play();
+      if (p && p.catch) {
+        p.catch(function () {
+          // 自动播放被浏览器策略拦截时，静默恢复为待点击状态
+          state.isPlaying = false;
+          updatePlayUI();
+        });
+      }
+      return;
+    }
+
+    // 浏览器 Web Speech API 降级试读
+    var txt = (pg.text && pg.text[state.lang]) || '';
+    if (txt && window.speechSynthesis) {
+      var utter = new SpeechSynthesisUtterance(txt);
+      utter.lang = state.lang === 'yue' ? 'zh-HK' : (state.lang === 'zh' ? 'zh-CN' : 'en-US');
+      utter.rate = 0.88;
+      utter.onend = onPageAudioEnded;
+      utter.onerror = function () {
+        state.isPlaying = false;
+        updatePlayUI();
+      };
+      state.isPlaying = true;
+      state.speechFallbackActive = true;
+      updatePlayUI();
+      window.speechSynthesis.speak(utter);
+    } else {
+      showToast('此页暂无该语言音频，可切换粤语收听');
+    }
+  }
+
+  function goPage(delta) {
+    if (!state.currentStory) return;
+    var next = state.pageIndex + delta;
+    if (next < 0 || next > state.currentStory.pages.length) return;
+    flushPageDwell();
+    stopAudio();
+    state.pageIndex = next;
+    renderReader();
+    if (state.autoplay && next < state.currentStory.pages.length) {
+      playCurrentPage();
+    }
+  }
+
+  function setLang(lang) {
+    if (state.lang === lang) return;
+    if (state.currentStory) flushPageDwell();
+    state.lang = lang;
+    savePrefs();
+    syncLangPills();
+    if (state.currentStory) {
+      var wasPlaying = state.isPlaying || state.autoplay;
+      stopAudio();
+      renderReader();
+      if (wasPlaying && state.pageIndex < state.currentStory.pages.length) {
+        playCurrentPage();
+      }
+    } else {
+      renderShelf();
+    }
+  }
+
+  // 一键离线缓存当前绘本（所有图片与三语 MP3）
+  function cacheCurrentStoryOffline() {
+    var st = state.currentStory;
+    if (!st || !('caches' in window)) {
+      showToast('当前浏览器不支持离线缓存');
+      return;
+    }
+    var urls = ['./data/stories/' + st.id + '.json'];
+    for (var i = 0; i < st.pages.length; i++) {
+      var pg = st.pages[i];
+      if (pg.image) urls.push('./' + pg.image);
+      if (pg.audio) {
+        if (pg.audio.yue) urls.push('./' + pg.audio.yue);
+        if (pg.audio.zh) urls.push('./' + pg.audio.zh);
+        if (pg.audio.en) urls.push('./' + pg.audio.en);
+      }
+    }
+    showToast('正在缓存本绘本离线资源（' + urls.length + ' 项）...');
+    caches.open('littlestudy-media-v1').then(function (cache) {
+      return Promise.all(urls.map(function (u) {
+        return cache.add(u).catch(function () {});
+      }));
+    }).then(function () {
+      showToast('✅ 已缓存离线！断网也能看这本绘本');
+    });
+  }
+
+  // ==================== 事件绑定 ====================
+  function bindEvents() {
+    // 顶部 & 阅读器内三语切换按钮
+    document.addEventListener('click', function (e) {
+      var langBtn = e.target.closest('.lang-pill');
+      if (langBtn) {
+        setLang(langBtn.getAttribute('data-lang'));
+        return;
+      }
+
+      var tabBtn = e.target.closest('.filter-tab');
+      if (tabBtn) {
+        state.filter = tabBtn.getAttribute('data-filter');
+        var allTabs = document.querySelectorAll('.filter-tab');
+        for (var i = 0; i < allTabs.length; i++) {
+          allTabs[i].classList.toggle('active', allTabs[i] === tabBtn);
+        }
+        renderShelf();
+        return;
+      }
+
+      var favBtn = e.target.closest('.fav-btn');
+      if (favBtn) {
+        e.stopPropagation();
+        var fid = favBtn.getAttribute('data-fav-id');
+        if (state.favorites[fid]) {
+          delete state.favorites[fid];
+        } else {
+          state.favorites[fid] = true;
+        }
+        savePrefs();
+        renderShelf();
+        return;
+      }
+
+      var card = e.target.closest('.book-card');
+      if (card) {
+        openStory(card.getAttribute('data-story-id'));
+        return;
+      }
+
+      var dot = e.target.closest('.p-dot');
+      if (dot && state.currentStory) {
+        var target = parseInt(dot.getAttribute('data-goto'), 10);
+        flushPageDwell();
+        stopAudio();
+        state.pageIndex = target;
+        renderReader();
+        if (state.autoplay && target < state.currentStory.pages.length) {
+          playCurrentPage();
+        }
+      }
+    });
+
+    if (els.btnChildSwitch) {
+      els.btnChildSwitch.addEventListener('click', cycleChildProfile);
+    }
+
+    document.getElementById('btnCloseReader').addEventListener('click', closeReader);
+    els.btnPrev.addEventListener('click', function () { goPage(-1); });
+    els.btnNext.addEventListener('click', function () { goPage(1); });
+    els.btnPlay.addEventListener('click', function () {
+      if (state.isPlaying) {
+        stopAudio();
+      } else {
+        playCurrentPage();
+      }
+    });
+
+    els.btnDual.addEventListener('click', function () {
+      state.dual = !state.dual;
+      savePrefs();
+      renderReader();
+    });
+
+    els.btnJyutping.addEventListener('click', function () {
+      state.jyutping = !state.jyutping;
+      savePrefs();
+      renderReader();
+    });
+
+    els.btnAutoplay.addEventListener('click', function () {
+      state.autoplay = !state.autoplay;
+      savePrefs();
+      renderReader();
+      showToast(state.autoplay ? '已开启自动连播模式' : '已切换为手动翻页');
+    });
+
+    els.btnCacheStory.addEventListener('click', cacheCurrentStoryOffline);
+
+    // 触屏左右滑动翻页
+    var touchX = 0;
+    els.readerOverlay.addEventListener('touchstart', function (e) {
+      if (e.touches && e.touches.length === 1) {
+        touchX = e.touches[0].clientX;
+      }
+    }, { passive: true });
+
+    els.readerOverlay.addEventListener('touchend', function (e) {
+      if (!e.changedTouches || !e.changedTouches.length) return;
+      var dx = e.changedTouches[0].clientX - touchX;
+      if (Math.abs(dx) > 60) {
+        if (dx < 0) goPage(1);
+        else goPage(-1);
+      }
+    }, { passive: true });
+
+    // 键盘翻页与空格播放
+    document.addEventListener('keydown', function (e) {
+      if (!state.currentStory) return;
+      if (e.key === 'ArrowRight') goPage(1);
+      else if (e.key === 'ArrowLeft') goPage(-1);
+      else if (e.key === 'Escape') closeReader();
+      else if (e.key === ' ') {
+        e.preventDefault();
+        if (state.isPlaying) stopAudio();
+        else playCurrentPage();
+      }
+    });
+  }
+
+  // ==================== 启动 ====================
+  function init() {
+    loadPrefs();
+    bindEls();
+    bindEvents();
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    }
+
+    // 拉取家庭账号与小朋友档案（若纯静态离线运行则静默降级）
+    fetch('/api/auth/status')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (st) {
+        if (!st) return;
+        if (!st.authenticated) {
+          window.location.href = '/login';
+          return;
+        }
+        state.backendOnline = true;
+        state.children = st.children || [];
+        renderChildChip();
+        flushTrackQueue(false);
+      })
+      .catch(function () {});
+
+    setInterval(function () { flushTrackQueue(false); }, 15000);
+    window.addEventListener('online', function () { flushTrackQueue(false); });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        flushPageDwell();
+        flushTrackQueue(true);
+      } else if (state.currentStory && state.pageIndex < state.currentStory.pages.length) {
+        markPageEnter();
+      }
+    });
+    window.addEventListener('pagehide', function () {
+      flushPageDwell();
+      flushTrackQueue(true);
+    });
+
+    fetch('./data/catalog.json')
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        state.catalog = data.stories || [];
+        renderShelf();
+      })
+      .catch(function (err) {
+        els.bookGrid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:60px 20px;color:#B03020;">无法读取 catalog.json，请通过本地 HTTP 服务打开（不要用 file:// 直接双击）：' + escHtml(err.message) + '</div>';
+      });
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();

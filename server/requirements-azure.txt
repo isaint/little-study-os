@@ -1,0 +1,3 @@
+# Optional dependencies when SF_STORAGE_BACKEND=azure_blob
+azure-identity==1.19.0
+azure-storage-blob==12.24.0

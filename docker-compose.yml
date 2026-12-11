@@ -1,0 +1,18 @@
+services:
+  littlestudy:
+    build: .
+    container_name: littlestudy-os
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      SF_INITIAL_PASSWORD: ${SF_INITIAL_PASSWORD:-123456}
+      SF_INITIAL_PIN: ${SF_INITIAL_PIN:-0000}
+      SF_DEFAULT_CHILD: ${SF_DEFAULT_CHILD:-Little Panda}
+      SF_STORAGE_BACKEND: ${SF_STORAGE_BACKEND:-local}
+    volumes:
+      - ./data:/app/data
+      - ./packs:/app/packs:ro

@@ -1,0 +1,79 @@
+{
+  "id": "cc0-little-panda-day",
+  "title": {
+    "yue": "小熊貓嘅一日",
+    "zh": "小熊猫的一天",
+    "en": "Little Panda's Day"
+  },
+  "level": 1,
+  "age_range": [3, 6],
+  "tags": ["daily-routine", "animals", "starter"],
+  "cover": "media/01.svg",
+  "attribution": {
+    "author": "LittleStudy OS Contributors",
+    "illustrator": "LittleStudy OS Contributors",
+    "license": "CC0-1.0"
+  },
+  "pages": [
+    {
+      "image": "media/01.svg",
+      "text": {
+        "yue": "朝早太陽公公起身啦！小熊貓伸個大懶腰，同大家講聲：早晨！",
+        "zh": "早上太阳公公起床啦！小熊猫伸个大懒腰，和大家说一声：早上好！",
+        "en": "Good morning, sunshine! Little Panda stretches wide and says hello to a brand-new day!"
+      },
+      "parent_tip": {
+        "zh": "和宝宝一起伸个大懒腰，问问今天早上醒来听到了什么声音？",
+        "en": "Stretch together and ask: what sounds did you hear when you woke up today?"
+      }
+    },
+    {
+      "image": "media/02.svg",
+      "text": {
+        "yue": "小熊貓去刷牙洗白白，泡泡飛起嚟，牙齒閃閃發光！",
+        "zh": "小熊猫去刷牙洗脸，泡泡飞起来，小牙齿亮晶晶！",
+        "en": "Brush, brush, brush! Bubbles float in the air and Little Panda's teeth sparkle bright."
+      },
+      "parent_tip": {
+        "zh": "数一数画面里有几个泡泡？假装一起刷刷左边、再刷刷右边。",
+        "en": "Count the bubbles together and pretend to brush left, right, and all around."
+      }
+    },
+    {
+      "image": "media/03.svg",
+      "text": {
+        "yue": "喺竹林入面，小熊貓搵到三片綠油油嘅竹葉，仲分享畀小兔仔。",
+        "zh": "在竹林里，小熊猫找到三片绿油油的竹叶，还分享给好朋友小兔子。",
+        "en": "In the bamboo grove, Little Panda finds three green leaves and shares them with Little Rabbit."
+      },
+      "parent_tip": {
+        "zh": "请宝宝用手指点一点，数出 1、2、3 片竹叶。",
+        "en": "Invite your child to tap and count 1, 2, 3 bamboo leaves."
+      }
+    },
+    {
+      "image": "media/04.svg",
+      "text": {
+        "yue": "下晝落咗一陣毛毛雨，雨後天空出現咗一條靚靚嘅彩虹！",
+        "zh": "下午下了一阵毛毛雨，雨后天空出现了一道漂亮的彩虹！",
+        "en": "After a gentle afternoon shower, a bright rainbow curves across the sky!"
+      },
+      "parent_tip": {
+        "zh": "一起认一认彩虹的颜色，问问宝宝最喜欢哪一种颜色。",
+        "en": "Name the rainbow colors together and ask which color is their favorite."
+      }
+    },
+    {
+      "image": "media/05.svg",
+      "text": {
+        "yue": "月亮婆婆掛喺天上，小熊貓冚好被仔，笑住講聲：晚安！",
+        "zh": "月亮婆婆挂在天上，小熊猫盖好小被子，笑着说一声：晚安！",
+        "en": "The silver moon rises softly. Little Panda tucks into bed and whispers: Good night!"
+      },
+      "parent_tip": {
+        "zh": "自然停止点：故事讲完啦，一起和小熊猫挥手说晚安，让眼睛休息一下吧。",
+        "en": "Natural stopping point: wave good night to Little Panda and take a screen break."
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "spec_version": "1.0",
+  "id": "starter-little-panda",
+  "version": "1.0.0",
+  "domain": "book",
+  "title": {
+    "zh": "小熊猫启蒙绘本（CC0 示范包）",
+    "yue": "小熊貓啟蒙繪本（CC0 示範包）",
+    "en": "Little Panda Starter Book (CC0 Demo Pack)"
+  },
+  "description": {
+    "zh": "100% 原创 CC0 示范绘本，展示三语切换、亲子共读提问与轻量矢量插画。",
+    "yue": "100% 原創 CC0 示範繪本，展示三語切換、親子共讀提問同輕量插畫。",
+    "en": "100% original CC0 starter picture book demonstrating trilingual reading, co-viewing parent prompts, and lightweight SVG art."
+  },
+  "languages": ["yue", "zh", "en"],
+  "age_range": [3, 6],
+  "level": 1,
+  "license": "CC0-1.0",
+  "attribution": {
+    "author": "LittleStudy OS Contributors",
+    "illustrator": "LittleStudy OS Contributors",
+    "notes": "Public domain starter demonstration pack bundled with LittleStudy OS."
+  },
+  "items": [
+    {
+      "id": "cc0-little-panda-day",
+      "file": "stories/cc0-little-panda-day.json",
+      "cover": "media/01.svg",
+      "level": 1,
+      "tags": ["daily-routine", "animals", "starter"]
+    }
+  ]
+}

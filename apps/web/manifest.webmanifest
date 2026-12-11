@@ -1,0 +1,19 @@
+{
+  "name": "小书屋 · 三语绘本故事",
+  "short_name": "小书屋",
+  "description": "给4岁孩子的粤语、普通话、英语三语互动绘本库",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFF9F0",
+  "theme_color": "#E86A33",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

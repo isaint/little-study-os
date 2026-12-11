@@ -1,0 +1,9 @@
+.git
+.venv
+venv
+data
+.env
+.deploy_state.json
+**/.DS_Store
+**/__pycache__
+*.pyc

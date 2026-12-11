@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560">
+  <defs>
+    <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFE6B3"/>
+      <stop offset="100%" stop-color="#FFF7E4"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="560" fill="url(#sky1)"/>
+  <circle cx="645" cy="115" r="62" fill="#FFB74D"/>
+  <circle cx="645" cy="115" r="82" fill="#FFB74D" opacity="0.22"/>
+  <ellipse cx="400" cy="500" rx="460" ry="130" fill="#A5D6A7"/>
+  <rect x="95" y="130" width="16" height="310" rx="8" fill="#66BB6A"/>
+  <rect x="135" y="160" width="14" height="280" rx="7" fill="#4CAF50"/>
+  <ellipse cx="122" cy="185" rx="34" ry="11" transform="rotate(-24 122 185)" fill="#81C784"/>
+  <ellipse cx="165" cy="215" rx="32" ry="10" transform="rotate(18 165 215)" fill="#66BB6A"/>
+  <!-- Little Panda -->
+  <circle cx="332" cy="240" r="34" fill="#37474F"/>
+  <circle cx="468" cy="240" r="34" fill="#37474F"/>
+  <ellipse cx="400" cy="405" rx="92" ry="86" fill="#FFFFFF" stroke="#E0D8CC" stroke-width="4"/>
+  <ellipse cx="322" cy="360" rx="30" ry="52" transform="rotate(-38 322 360)" fill="#37474F"/>
+  <ellipse cx="478" cy="360" rx="30" ry="52" transform="rotate(38 478 360)" fill="#37474F"/>
+  <circle cx="400" cy="300" r="84" fill="#FFFFFF" stroke="#E0D8CC" stroke-width="4"/>
+  <ellipse cx="366" cy="296" rx="22" ry="28" transform="rotate(-12 366 296)" fill="#37474F"/>
+  <ellipse cx="434" cy="296" rx="22" ry="28" transform="rotate(12 434 296)" fill="#37474F"/>
+  <circle cx="368" cy="292" r="7" fill="#FFFFFF"/>
+  <circle cx="432" cy="292" r="7" fill="#FFFFFF"/>
+  <ellipse cx="400" cy="318" rx="12" ry="8" fill="#37474F"/>
+  <path d="M385 332 Q400 348 415 332" fill="none" stroke="#37474F" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="342" cy="324" r="11" fill="#FFAB91" opacity="0.65"/>
+  <circle cx="458" cy="324" r="11" fill="#FFAB91" opacity="0.65"/>
+</svg>
