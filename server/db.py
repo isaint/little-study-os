@@ -87,6 +87,7 @@ def init_db() -> None:
                     avatar TEXT NOT NULL DEFAULT '🐼',
                     birth_year INTEGER DEFAULT 2022,
                     preferred_lang TEXT NOT NULL DEFAULT 'yue',
+                    interests_json TEXT NOT NULL DEFAULT '["animals","nature"]',
                     created_at INTEGER NOT NULL
                 );
                 CREATE TABLE IF NOT EXISTS sessions (
@@ -166,6 +167,12 @@ def init_db() -> None:
             event_cols = {r["name"] for r in conn.execute("PRAGMA table_info(reading_events)")}
             if "domain" not in event_cols:
                 conn.execute("ALTER TABLE reading_events ADD COLUMN domain TEXT NOT NULL DEFAULT 'book'")
+
+            child_cols = {r["name"] for r in conn.execute("PRAGMA table_info(children)")}
+            if "interests_json" not in child_cols:
+                conn.execute(
+                    """ALTER TABLE children ADD COLUMN interests_json TEXT NOT NULL DEFAULT '["animals","nature"]'"""
+                )
 
             changed = False
             if not get_setting(conn, "session_secret"):

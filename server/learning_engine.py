@@ -1,17 +1,19 @@
 """
-LittleStudy OS — Learning Center Engine & Progression Logic (v1.2).
+LittleStudy OS — Learning Center Engine & Progression Logic (v1.4).
 
 Pure Python stdlib + sqlite3 module (portable across sibling deployments).
 Provides:
 - Gentle, non-RNG, never-wilting Learning Garden state (water drops, tree XP, 20 stickers)
 - Spaced-repetition skill mastery tracking and deterministic completion rewards
+- Interest-Led Personalization & rotating Weekly Thematic Discovery Engine
 - Personalized daily 3-step Adventure Plan with trilingual balance & parent pins
-- Warm, non-anxious weekly parent coaching insights
+- Warm, non-anxious weekly parent coaching insights (incl. AAP 2026 co-viewing projects)
 """
 
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 import time
 from datetime import datetime, timedelta, tzinfo
@@ -131,6 +133,228 @@ TREE_STAGES: list[dict[str, Any]] = [
     },
 ]
 
+# ==================== Interest-Led Personalization & Weekly Themes (v1.4) ====================
+
+DEFAULT_INTERESTS: list[str] = ["animals", "nature"]
+MAX_CHILD_INTERESTS = 4
+
+INTEREST_CATALOG: list[dict[str, Any]] = [
+    {
+        "id": "animals",
+        "emoji": "🐾",
+        "name": {"yue": "動物朋友", "zh": "动物朋友", "en": "Animal Friends"},
+        "keywords": [
+            "panda", "cat", "dog", "animal", "duck", "frog", "bear", "bee", "fox",
+            "lion", "rabbit", "bird", "ant", "fish",
+            "熊", "猫", "狗", "动物", "鸭", "蛙", "鸟", "虫", "狐", "兔", "猪", "羊", "猴",
+        ],
+    },
+    {
+        "id": "nature",
+        "emoji": "🌿",
+        "name": {"yue": "自然探秘", "zh": "自然探秘", "en": "Nature Explorer"},
+        "keywords": [
+            "rain", "leaf", "leaves", "sun", "cloud", "seed", "tree", "flower",
+            "rainbow", "day", "night", "earth", "star", "nature",
+            "雨", "叶", "树", "花", "彩虹", "太阳", "云", "种子", "天空", "自然", "水",
+        ],
+    },
+    {
+        "id": "daily",
+        "emoji": "🏠",
+        "name": {"yue": "成長習慣", "zh": "成长习惯", "en": "Daily Habits"},
+        "keywords": [
+            "bed", "sleep", "morning", "brush", "routine", "feelings", "kind",
+            "friend", "family", "home", "soap", "wash",
+            "睡", "刷牙", "习惯", "情绪", "朋友", "家人", "妈妈", "爸爸", "分享", "洗手",
+        ],
+    },
+    {
+        "id": "numbers",
+        "emoji": "🔢",
+        "name": {"yue": "數字魔法", "zh": "数字魔法", "en": "Number Magic"},
+        "keywords": [
+            "ten", "frame", "count", "bond", "number", "math", "apple", "add",
+            "数", "分合", "凑十", "算",
+        ],
+    },
+    {
+        "id": "words",
+        "emoji": "🔤",
+        "name": {"yue": "拼讀兒歌", "zh": "拼读儿歌", "en": "Phonics & Words"},
+        "keywords": [
+            "phonics", "cvc", "word", "letter", "blend", "read",
+            "拼读", "字母", "词",
+        ],
+    },
+    {
+        "id": "logic",
+        "emoji": "🧩",
+        "name": {"yue": "益智探索", "zh": "益智探索", "en": "Puzzles & Logic"},
+        "keywords": [
+            "pattern", "odd", "memory", "logic", "sort", "focus", "shape",
+            "规律", "找不同", "记忆", "专注", "排序",
+        ],
+    },
+]
+INTEREST_BY_ID: dict[str, dict[str, Any]] = {item["id"]: item for item in INTEREST_CATALOG}
+
+INTEREST_DOMAIN_MAP: dict[str, tuple[str, ...]] = {
+    "animals": (),
+    "nature": ("science",),
+    "daily": ("habit",),
+    "numbers": ("math",),
+    "words": ("phonics",),
+    "logic": ("focus",),
+}
+
+WEEKLY_THEMES: list[dict[str, Any]] = [
+    {
+        "id": "forest-friends",
+        "emoji": "🐾",
+        "title": {
+            "yue": "森林動物好朋友週",
+            "zh": "森林动物好朋友周",
+            "en": "Forest Animal Friends Week",
+        },
+        "subtitle": {
+            "yue": "跟住小熊貓同森林夥伴，一齊聽故事、學新詞",
+            "zh": "跟着小熊猫和森林伙伴，一起听故事、认新词",
+            "en": "Follow Little Panda and forest friends through stories and words",
+        },
+        "interest_ids": ["animals", "nature"],
+        "keywords": [
+            "panda", "animal", "cat", "dog", "duck", "frog", "bear", "fox", "rabbit", "bird",
+            "熊", "猫", "狗", "动物", "鸭", "蛙", "鸟", "狐", "兔",
+        ],
+        "weekend_family_project": {
+            "yue": "週末親子小任務：帶小朋友去公園或者樓下散步，一齊搵 3 種小動物或小昆蟲（例如雀仔、螞蟻、貓仔），返屋企畫低佢哋，再用三語同佢哋打招呼！",
+            "zh": "周末亲子小任务：带孩子去公园或小区散步，一起寻找 3 种小动物或小昆虫（如小鸟、蚂蚁、小猫），回家画下来并用三语给它们打招呼！",
+            "en": "Weekend Family Project: Take a neighborhood walk to spot 3 friendly animals or bugs, draw them together at home, and greet each one in three languages!",
+        },
+    },
+    {
+        "id": "sky-and-leaves",
+        "emoji": "🌿",
+        "title": {
+            "yue": "落葉與天氣探秘週",
+            "zh": "落叶与天气探秘周",
+            "en": "Leaves, Rain & Sky Week",
+        },
+        "subtitle": {
+            "yue": "抬頭睇雲朵、低頭拾落葉，發現大自然嘅小秘密",
+            "zh": "抬头看云朵、低头拾落叶，发现大自然的小秘密",
+            "en": "Look up at clouds and gather leaves to discover nature's wonders",
+        },
+        "interest_ids": ["nature", "animals"],
+        "keywords": [
+            "rain", "leaf", "leaves", "sun", "cloud", "seed", "tree", "flower", "rainbow", "nature", "science",
+            "雨", "叶", "树", "花", "彩虹", "太阳", "云", "种子", "自然", "水",
+        ],
+        "weekend_family_project": {
+            "yue": "週末親子小任務：帶小朋友去公園收集 3 塊唔同形狀嘅落葉，返屋企一齊貼喺畫紙上面，再用三語講出佢哋嘅顏色同大細！",
+            "zh": "周末亲子小任务：带孩子去公园收集 3 片不同形状的落叶，回家一起贴在纸上并用三语说出它们的颜色！",
+            "en": "Weekend Family Project: Collect 3 fallen leaves of different shapes at the park, tape them onto paper at home, and name their colors in all three languages!",
+        },
+    },
+    {
+        "id": "cozy-home-habits",
+        "emoji": "🏠",
+        "title": {
+            "yue": "暖心生活小管家週",
+            "zh": "暖心生活小管家周",
+            "en": "Cozy Home & Kind Habits Week",
+        },
+        "subtitle": {
+            "yue": "由早晨刷牙到睡前晚安，一齊練習溫柔好習慣",
+            "zh": "从早晨刷牙到睡前晚安，一起练习温柔好习惯",
+            "en": "From morning helpers to bedtime calm, practice gentle everyday habits",
+        },
+        "interest_ids": ["daily", "animals"],
+        "keywords": [
+            "bed", "sleep", "morning", "brush", "routine", "feelings", "kind", "friend", "family", "home", "habit",
+            "睡", "刷牙", "习惯", "情绪", "朋友", "家人", "分享", "洗手",
+        ],
+        "weekend_family_project": {
+            "yue": "週末親子小任務：邀請小朋友做一次「小小生活管家」，一齊執玩具或者整一份簡單生果拼盤，做完之後互相抱抱，再用三語講一句「多謝你」！",
+            "zh": "周末亲子小任务：邀请孩子当一次「小小生活管家」，一起整理玩具或准备一份简单水果拼盘，完成后互相拥抱并用三语说一句「谢谢你」！",
+            "en": "Weekend Family Project: Invite your child to be a Little Home Helper—tidy toys or make a simple fruit plate together, then share a hug and say 'thank you' in three languages!",
+        },
+    },
+    {
+        "id": "number-kitchen",
+        "emoji": "🔢",
+        "title": {
+            "yue": "生活數字魔法週",
+            "zh": "生活数字魔法周",
+            "en": "Everyday Number Magic Week",
+        },
+        "subtitle": {
+            "yue": "用十格陣同分分合合，玩出對數字嘅親切感",
+            "zh": "用十格阵和分分合合，玩出对数字的亲切感",
+            "en": "Play with ten-frames and friendly number bonds in everyday life",
+        },
+        "interest_ids": ["numbers", "daily"],
+        "keywords": [
+            "ten", "frame", "count", "bond", "number", "math", "apple", "add",
+            "数", "分合", "凑十", "算",
+        ],
+        "weekend_family_project": {
+            "yue": "週末親子小任務：用屋企嘅 10 粒提子、積木或者車厘茄玩「分分合合」遊戲，畀小朋友親手將 5 或者 10 分成兩堆，邊分邊用三語數一數！",
+            "zh": "周末亲子小任务：用家里的 10 颗葡萄、积木或小番茄玩「分分合合」游戏，让孩子动手把 5 或 10 分成两堆，边分边用三语数一数！",
+            "en": "Weekend Family Project: Use 10 grapes, blocks, or cherry tomatoes to split 5 or 10 into two groups together and count them aloud in three languages!",
+        },
+    },
+    {
+        "id": "sound-and-rhyme",
+        "emoji": "🔤",
+        "title": {
+            "yue": "聲音拼讀冒險週",
+            "zh": "声音拼读冒险周",
+            "en": "Sounds & Phonics Adventure Week",
+        },
+        "subtitle": {
+            "yue": "聽一聽字母唱歌，把小聲音拼成有趣單詞",
+            "zh": "听一听字母唱歌，把小声音拼成有趣单词",
+            "en": "Listen to playful letter sounds and blend them into joyful words",
+        },
+        "interest_ids": ["words", "animals"],
+        "keywords": [
+            "phonics", "cvc", "word", "letter", "blend", "read",
+            "拼读", "字母", "词",
+        ],
+        "weekend_family_project": {
+            "yue": "週末親子小任務：喺屋企玩 5 分鐘「聲音尋寶」——家長讀出開頭發音（例如 /b/ 或者 /c/），等小朋友喺客廳搵出 3 件對應小物件，一齊大聲讀出嚟！",
+            "zh": "周末亲子小任务：在家里玩 5 分钟「声音寻宝」——家长说出首字母发音（如 /b/ 或 /c/），让孩子在客厅找出 3 件对应小物品并一起大声读出来！",
+            "en": "Weekend Family Project: Play a 5-minute 'Sound Treasure Hunt' at home—say a starting letter sound (like /b/ or /c/) and find 3 household objects that begin with it!",
+        },
+    },
+    {
+        "id": "little-detective",
+        "emoji": "🧩",
+        "title": {
+            "yue": "小小觀察家邏輯週",
+            "zh": "小小观察家逻辑周",
+            "en": "Little Detective & Patterns Week",
+        },
+        "subtitle": {
+            "yue": "靜心搵規律、配對同分類，發現藏起來嘅小線索",
+            "zh": "静心找规律、配对与分类，发现藏起来的小线索",
+            "en": "Spot hidden patterns, sort shapes, and enjoy calm detective play",
+        },
+        "interest_ids": ["logic", "numbers"],
+        "keywords": [
+            "pattern", "odd", "memory", "logic", "sort", "focus", "shape",
+            "规律", "找不同", "记忆", "专注", "排序",
+        ],
+        "weekend_family_project": {
+            "yue": "週末親子小任務：用屋企嘅湯匙、杯或者彩色積木砌出「紅-藍-紅-藍」規律小火車，等小朋友估下一個擺咩，再輪到小朋友出題考爸爸媽媽！",
+            "zh": "周末亲子小任务：用家里的勺子、杯子或彩色积木摆出「红-蓝-红-蓝」规律小火车，让孩子猜下一个放什么，再由孩子出题考考爸爸妈妈！",
+            "en": "Weekend Family Project: Line up spoons, cups, or colored blocks in a repeating pattern, let your child guess what comes next, then swap roles so they quiz you!",
+        },
+    },
+]
+
 
 # ==================== Internal Helpers ====================
 
@@ -188,6 +412,134 @@ def _safe_json_list(raw: str | None, default: list[Any]) -> list[Any]:
     except Exception:
         pass
     return list(default)
+
+
+def parse_child_interests(child_row: Any) -> list[str]:
+    """Safely parse child's interest badge IDs (valid INTEREST_CATALOG IDs, max 4)."""
+    if child_row is None:
+        return list(DEFAULT_INTERESTS)
+    child = _row_to_dict(child_row)
+    raw = child.get("interests")
+    if isinstance(raw, list):
+        candidates = raw
+    else:
+        raw_json = child.get("interests_json")
+        if raw_json is None or raw_json == "":
+            return list(DEFAULT_INTERESTS)
+        candidates = _safe_json_list(str(raw_json), DEFAULT_INTERESTS)
+
+    cleaned: list[str] = []
+    seen: set[str] = set()
+    for item in candidates:
+        if not isinstance(item, str):
+            continue
+        iid = item.strip()
+        if iid in INTEREST_BY_ID and iid not in seen:
+            cleaned.append(iid)
+            seen.add(iid)
+            if len(cleaned) >= MAX_CHILD_INTERESTS:
+                break
+    return cleaned if cleaned else list(DEFAULT_INTERESTS)
+
+
+def get_current_weekly_theme(now_dt: datetime | None = None) -> dict[str, Any]:
+    """Return the active rotating Weekly Discovery Theme deterministically by ISO week."""
+    dt = now_dt if now_dt is not None else datetime.now()
+    iso = dt.isocalendar()
+    iso_year = int(iso[0])
+    iso_week = int(iso[1])
+    base = WEEKLY_THEMES[iso_week % len(WEEKLY_THEMES)]
+    return {
+        "id": base["id"],
+        "emoji": base["emoji"],
+        "iso_week": iso_week,
+        "week_label": f"{iso_year}-W{iso_week:02d}",
+        "title": dict(base["title"]),
+        "subtitle": dict(base["subtitle"]),
+        "interest_ids": list(base["interest_ids"]),
+        "keywords": list(base["keywords"]),
+        "weekend_family_project": dict(base["weekend_family_project"]),
+    }
+
+
+def _build_item_searchable(item: dict[str, Any], domain: str) -> tuple[str, set[str]]:
+    parts: list[str] = [
+        str(item.get("id") or ""),
+        str(domain or ""),
+        str(item.get("pack_id") or ""),
+    ]
+    raw_title = item.get("title")
+    if isinstance(raw_title, dict):
+        parts.extend(str(v) for v in raw_title.values() if v)
+    elif raw_title:
+        parts.append(str(raw_title))
+    raw_tags = item.get("tags")
+    if isinstance(raw_tags, list):
+        parts.extend(str(t) for t in raw_tags if t)
+    haystack = " ".join(parts).lower()
+    # Avoid matching "自然" (nature) inside the Chinese phonics phrase "自然拼读"
+    haystack = haystack.replace("自然拼读", "拼读").replace("自然拼讀", "拼讀")
+    tokens = set(re.findall(r"[a-z0-9]+", haystack))
+    return haystack, tokens
+
+
+def _keyword_matches(keyword: str, haystack: str, tokens: set[str]) -> bool:
+    kw = keyword.strip().lower()
+    if not kw:
+        return False
+    if kw.isascii():
+        return kw in tokens or f"{kw}s" in tokens
+    return kw in haystack
+
+
+def _item_relevance_bonus(
+    item: dict[str, Any],
+    domain: str,
+    child_interests: list[str],
+    current_theme: dict[str, Any],
+) -> int:
+    """Gentle relevance bonus (0..5) when an item matches child interests or the weekly theme."""
+    haystack, tokens = _build_item_searchable(item, domain)
+    score = 0
+
+    interest_hits = 0
+    for iid in child_interests:
+        spec = INTEREST_BY_ID.get(iid)
+        if not spec:
+            continue
+        domain_hit = domain in INTEREST_DOMAIN_MAP.get(iid, ())
+        kw_hit = any(_keyword_matches(kw, haystack, tokens) for kw in spec["keywords"])
+        if domain_hit or kw_hit:
+            interest_hits += 1
+            if interest_hits >= 2:
+                break
+    score += interest_hits * 2
+
+    theme_domain_hit = any(
+        domain in INTEREST_DOMAIN_MAP.get(iid, ())
+        for iid in current_theme.get("interest_ids", [])
+    )
+    theme_kw_hit = any(
+        _keyword_matches(kw, haystack, tokens)
+        for kw in current_theme.get("keywords", [])
+    )
+    if theme_domain_hit or theme_kw_hit:
+        score += 1
+
+    return score
+
+
+def _domain_affinity(
+    domain: str,
+    child_interests: list[str],
+    current_theme: dict[str, Any],
+) -> int:
+    score = 0
+    if any(domain in INTEREST_DOMAIN_MAP.get(iid, ()) for iid in child_interests):
+        score += 2
+    if any(domain in INTEREST_DOMAIN_MAP.get(iid, ()) for iid in current_theme.get("interest_ids", [])):
+        score += 1
+    return score
 
 
 def _format_garden(row: dict[str, Any]) -> dict[str, Any]:
@@ -556,6 +908,9 @@ def compute_daily_plan(
     midnight_ts = int(now_dt.replace(hour=0, minute=0, second=0, microsecond=0).timestamp())
     seven_days_ago = now - 7 * 86400
 
+    child_interests = parse_child_interests(child)
+    current_theme = get_current_weekly_theme(now_dt)
+
     stories_by_id = {str(s["id"]): s for s in (stories_list or []) if isinstance(s, dict) and s.get("id")}
     activities_by_id = {str(a["id"]): a for a in (activities_list or []) if isinstance(a, dict) and a.get("id")}
 
@@ -687,7 +1042,8 @@ def compute_daily_plan(
             is_unread = 0 if comps == 0 else 1
             lvl_diff = abs(int(story.get("level") or 1) - recommended_level)
             done_today_pen = 1 if sid in completed_today_ids else 0
-            return (done_today_pen, min(is_due, is_unread), lvl_diff, comps, sid)
+            rel_bonus = _item_relevance_bonus(story, "book", child_interests, current_theme)
+            return (done_today_pen, min(is_due, is_unread), lvl_diff, -rel_bonus, comps, sid)
 
         best = min(candidates, key=_book_sort_key)
         sid = str(best["id"])
@@ -768,7 +1124,8 @@ def compute_daily_plan(
                 unmastered = 0 if mlvl < 3 else 1
                 lvl_diff = abs(int(act.get("level") or 1) - recommended_level)
                 done_today_pen = 1 if aid in completed_today_ids else 0
-                return (done_today_pen, unmastered, lvl_diff, comps, aid)
+                rel_bonus = _item_relevance_bonus(act, dom, child_interests, current_theme)
+                return (done_today_pen, unmastered, lvl_diff, -rel_bonus, comps, aid)
 
             best = min(cands, key=_act_sort_key)
             aid = str(best["id"])
@@ -836,15 +1193,26 @@ def compute_daily_plan(
         elif m_cnt < p_cnt:
             order = ["math", "phonics"]
         else:
-            # Alternate cleanly by day of year when tied
-            order = ["phonics", "math"] if (now_dt.timetuple().tm_yday % 2 == 0) else ["math", "phonics"]
+            p_aff = _domain_affinity("phonics", child_interests, current_theme)
+            m_aff = _domain_affinity("math", child_interests, current_theme)
+            if p_aff > m_aff:
+                order = ["phonics", "math"]
+            elif m_aff > p_aff:
+                order = ["math", "phonics"]
+            else:
+                # Alternate cleanly by day of year when tied
+                order = ["phonics", "math"] if (now_dt.timetuple().tm_yday % 2 == 0) else ["math", "phonics"]
         return _pick_activity_from_domains(order, "skill")
 
     def _pick_explore_step() -> dict[str, Any] | None:
         explore_domains = ["science", "habit", "focus", "art"]
         order = sorted(
             explore_domains,
-            key=lambda d: (domain_last_ts.get(d, 0), explore_domains.index(d)),
+            key=lambda d: (
+                domain_last_ts.get(d, 0),
+                -_domain_affinity(d, child_interests, current_theme),
+                explore_domains.index(d),
+            ),
         )
         return _pick_activity_from_domains(order, "explore")
 
@@ -936,10 +1304,13 @@ def compute_daily_plan(
             "avatar": str(child.get("avatar") or "🐼"),
             "birth_year": int(child.get("birth_year") or 2022),
             "preferred_lang": preferred_lang,
+            "interests": child_interests,
         },
         "greeting": _time_greeting(child_name, now_dt.hour),
         "recommended_level": recommended_level,
         "recommended_lang": recommended_lang,
+        "interest_catalog": INTEREST_CATALOG,
+        "weekly_theme": current_theme,
         "today_steps": today_steps,
         "today_progress": {
             "done": done_count,
@@ -968,6 +1339,9 @@ def compute_weekly_insights(
     now_dt = datetime.fromtimestamp(now_ts, tz_local) if now_ts is not None else datetime.now(tz_local)
     now = int(now_dt.timestamp())
     seven_days_ago = now - 7 * 86400
+
+    child_interests = parse_child_interests(child)
+    current_theme = get_current_weekly_theme(now_dt)
 
     events_7d = _fetch_all(
         conn,
@@ -1167,6 +1541,19 @@ def compute_weekly_insights(
             }
         )
 
+    # 5) AAP 2026 Co-Viewing & Screen-Free Weekend Family Project
+    insights.append(
+        {
+            "icon": current_theme["emoji"],
+            "tag": "亲子共读 · 周末实践",
+            "title": f"本周主题「{current_theme['title']['zh']}」：把发现带进现实生活",
+            "detail": (
+                "参考 AAP 2026 幼儿数字陪伴原则，家长共读与离线实景延伸最能帮助孩子迁移吸收。"
+                f"{current_theme['weekend_family_project']['zh']}"
+            ),
+        }
+    )
+
     # Warm summary text
     if len(events_7d) == 0:
         summary_text = (
@@ -1186,7 +1573,10 @@ def compute_weekly_insights(
             "avatar": str(child.get("avatar") or "🐼"),
             "birth_year": int(child.get("birth_year") or 2022),
             "preferred_lang": str(child.get("preferred_lang") or "yue"),
+            "interests": child_interests,
         },
+        "child_interests": child_interests,
+        "weekly_theme": current_theme,
         "summary_text": summary_text,
         "insights": insights,
         "mastery_summary": mastery_summary,

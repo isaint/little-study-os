@@ -310,6 +310,10 @@
       mods.renderGarden(els.moduleStage, moduleCtx);
     } else if (dom === 'phonics' && mods.renderPhonics) {
       mods.renderPhonics(els.moduleStage, filterActivitiesByDomain('phonics'), moduleCtx);
+    } else if (dom === 'tracing' && mods.renderTracing) {
+      mods.renderTracing(els.moduleStage, moduleCtx);
+    } else if (dom === 'radio' && mods.renderRadio) {
+      mods.renderRadio(els.moduleStage, state.catalog, moduleCtx);
     } else if (dom === 'math' && mods.renderMath) {
       mods.renderMath(els.moduleStage, filterActivitiesByDomain('math'), moduleCtx);
     } else if ((dom === 'science' || dom === 'habit' || dom === 'focus') && mods.renderExplore) {
@@ -324,8 +328,11 @@
   function switchDomain(domain) {
     if (!domain) return;
     stopAudio();
+    if (domain !== 'radio' && window.LSModules && typeof window.LSModules.stopRadio === 'function') {
+      try { window.LSModules.stopRadio(); } catch (e) {}
+    }
     if (domain !== state.activeDomain) {
-      if (domain === 'home' || domain === 'garden' || domain === 'book' || domain === 'art') {
+      if (domain === 'home' || domain === 'garden' || domain === 'book' || domain === 'art' || domain === 'tracing' || domain === 'radio') {
         state.preferredActivityId = null;
       }
     }
@@ -524,6 +531,9 @@
 
   function openStory(storyId) {
     stopAudio();
+    if (window.LSModules && typeof window.LSModules.stopRadio === 'function') {
+      try { window.LSModules.stopRadio(); } catch (e) {}
+    }
     fetch('./data/stories/' + encodeURIComponent(storyId) + '.json')
       .then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -640,13 +650,19 @@
         + '<div class="end-card">'
         + '  <div class="end-star">🌟🎉🌟</div>'
         + '  <div class="end-heading">太棒啦！读完一本故事！</div>'
-        + '  <div style="color:#6E6256;font-size:16px;">换一种语言再听一遍，记得更牢哦</div>'
+        + '  <div style="color:#6E6256;font-size:16px;">换一种语言再听一遍，或当小主播复述一下吧</div>'
+        + '  <div id="dialogicMount" style="text-align:left;margin:14px 0;"></div>'
         + '  <div class="end-actions">'
         + '    <button class="btn-primary-big" id="btnReplayStory">🔁 再读一遍</button>'
         + '    <button class="btn-secondary-big" id="btnBackShelfEnd">📚 回书架选下一本</button>'
         + '  </div>'
         + '  <div class="credits-box">' + creditLines.map(escHtml).join('<br>') + '</div>'
         + '</div>';
+
+      var dMount = document.getElementById('dialogicMount');
+      if (dMount && window.LSModules && typeof window.LSModules.renderDialogicCard === 'function') {
+        try { window.LSModules.renderDialogicCard(dMount, st, moduleCtx); } catch (e) {}
+      }
 
       document.getElementById('btnReplayStory').addEventListener('click', function () {
         state.pageIndex = 0;

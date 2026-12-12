@@ -204,6 +204,7 @@
           <span id="insightsChildBadge" style="font-size:13px;font-weight:700;color:var(--ink-soft);"></span>
         </h2>
         <div id="insightsSummary" style="padding:12px 16px;border-radius:16px;background:linear-gradient(135deg,#FFF7E8,#FFF0E0);border:1.5px solid #F2D2A9;font-size:14px;font-weight:700;color:var(--ink);margin-bottom:14px;">正在分析本周成长数据...</div>
+        <div id="weeklyThemeDash" style="display:none;padding:12px 16px;border-radius:16px;background:linear-gradient(135deg,#EDF9F0,#FFFDF2);border:1.5px solid #B7DEC2;font-size:13px;font-weight:700;color:#235747;margin-bottom:14px;"></div>
         <div id="insightsCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;"></div>
       </div>
 
@@ -391,6 +392,15 @@
             }
             var sumEl = document.getElementById('insightsSummary');
             if (sumEl) sumEl.textContent = data.summary_text || '持续保持每天 10–15 分钟轻松听读，小树会越长越高！';
+
+            var wtEl = document.getElementById('weeklyThemeDash');
+            if (wtEl && data.weekly_theme) {
+              var wt = data.weekly_theme;
+              var wtTitle = (wt.title && (wt.title.zh || wt.title.yue || wt.title.en)) || '';
+              var wtProj = (wt.weekend_family_project && (wt.weekend_family_project.zh || wt.weekend_family_project.en)) || '';
+              wtEl.style.display = 'block';
+              wtEl.textContent = (wt.emoji || '🌈') + ' 本周主题：' + wtTitle + (wtProj ? ' · 🏡 周末无屏幕亲子任务：' + wtProj : '');
+            }
 
             var cardsEl = document.getElementById('insightsCards');
             if (cardsEl) {

@@ -148,13 +148,13 @@ def _get_item_meta(item_id: str) -> dict[str, Any]:
 def _resolve_child_row(conn, child_id: str | None) -> dict[str, Any]:
     if child_id and child_id != "all":
         row = conn.execute(
-            "SELECT id, name, avatar, birth_year, preferred_lang FROM children WHERE id = ?",
+            "SELECT id, name, avatar, birth_year, preferred_lang, interests_json FROM children WHERE id = ?",
             (child_id,),
         ).fetchone()
         if row:
             return dict(row)
     row = conn.execute(
-        "SELECT id, name, avatar, birth_year, preferred_lang FROM children ORDER BY created_at ASC LIMIT 1"
+        "SELECT id, name, avatar, birth_year, preferred_lang, interests_json FROM children ORDER BY created_at ASC LIMIT 1"
     ).fetchone()
     if row:
         return dict(row)
@@ -164,6 +164,7 @@ def _resolve_child_row(conn, child_id: str | None) -> dict[str, Any]:
         "avatar": "🐼",
         "birth_year": 2022,
         "preferred_lang": "yue",
+        "interests_json": '["animals","nature"]',
     }
 
 app = FastAPI(title="LittleStudy OS", docs_url=None, redoc_url=None, openapi_url=None)
@@ -436,6 +437,10 @@ class ParentAssignmentIn(BaseModel):
     note: str = Field(default="", max_length=120)
 
 
+class ChildInterestsIn(BaseModel):
+    interests: list[str] = Field(default_factory=list, max_length=12)
+
+
 @app.get("/api/auth/status")
 def auth_status(request: Request, response: Response):
     sess = get_valid_session(request)
@@ -444,7 +449,13 @@ def auth_status(request: Request, response: Response):
     maybe_refresh_session_cookie(sess, request, response)
     conn = db.get_conn()
     try:
-        kids = [dict(r) for r in conn.execute("SELECT id, name, avatar, birth_year, preferred_lang FROM children ORDER BY created_at ASC")]
+        kids = []
+        for r in conn.execute(
+            "SELECT id, name, avatar, birth_year, preferred_lang, interests_json FROM children ORDER BY created_at ASC"
+        ):
+            item = dict(r)
+            item["interests"] = learning_engine.parse_child_interests(item)
+            kids.append(item)
     finally:
         conn.close()
     return {
@@ -842,7 +853,11 @@ def admin_list_children(request: Request):
     require_parent_auth(request)
     conn = db.get_conn()
     try:
-        rows = [dict(r) for r in conn.execute("SELECT * FROM children ORDER BY created_at ASC")]
+        rows = []
+        for r in conn.execute("SELECT * FROM children ORDER BY created_at ASC"):
+            item = dict(r)
+            item["interests"] = learning_engine.parse_child_interests(item)
+            rows.append(item)
     finally:
         conn.close()
     return {"children": rows}
@@ -1128,7 +1143,13 @@ def admin_dashboard(request: Request, child_id: str = "all", days: int = 14):
 
     conn = db.get_conn()
     try:
-        kids = [dict(r) for r in conn.execute("SELECT id, name, avatar, birth_year, preferred_lang FROM children ORDER BY created_at ASC")]
+        kids = []
+        for r in conn.execute(
+            "SELECT id, name, avatar, birth_year, preferred_lang, interests_json FROM children ORDER BY created_at ASC"
+        ):
+            item = dict(r)
+            item["interests"] = learning_engine.parse_child_interests(item)
+            kids.append(item)
         kid_map = {k["id"]: k for k in kids}
 
         where = ["ts >= ?"]
@@ -1377,6 +1398,36 @@ def learning_garden_stickers(body: GardenStickersIn, request: Request):
         conn.close()
     db.schedule_sync(2.0)
     return {"ok": True, "garden": garden}
+
+
+@app.put("/api/family/child/{child_id}/interests")
+def update_child_interests(child_id: str, body: ChildInterestsIn, request: Request):
+    require_family_auth(request)
+    cleaned: list[str] = []
+    seen: set[str] = set()
+    for raw_id in body.interests:
+        iid = str(raw_id or "").strip()
+        if iid in learning_engine.INTEREST_BY_ID and iid not in seen:
+            cleaned.append(iid)
+            seen.add(iid)
+            if len(cleaned) >= learning_engine.MAX_CHILD_INTERESTS:
+                break
+    if not cleaned:
+        raise HTTPException(status_code=400, detail="请至少选择 1 个有效的兴趣标签（最多 4 个）")
+
+    conn = db.get_conn()
+    try:
+        cur = conn.execute(
+            "UPDATE children SET interests_json = ? WHERE id = ?",
+            (json.dumps(cleaned, separators=(",", ":")), child_id),
+        )
+        if cur.rowcount == 0:
+            raise HTTPException(status_code=404, detail="Child not found")
+        conn.commit()
+    finally:
+        conn.close()
+    db.schedule_sync(2.0)
+    return {"ok": True, "interests": cleaned}
 
 
 @app.get("/api/admin/insights")

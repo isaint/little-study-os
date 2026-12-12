@@ -108,10 +108,10 @@ def main() -> int:
             with opener.open(f"{base}/", timeout=5) as r:
                 html = r.read().decode("utf-8")
                 assert r.status == 200 and "LittleStudy" in html and "domainDock" in html
-            for mod in ("safety.js", "home.js", "garden.js", "phonics.js", "math.js", "explore.js", "art.js"):
+            for mod in ("safety.js", "home.js", "garden.js", "phonics.js", "tracing.js", "radio.js", "voice_dialogic.js", "math.js", "explore.js", "art.js"):
                 with opener.open(f"{base}/modules/{mod}", timeout=5) as r:
                     assert r.status == 200 and len(r.read()) > 500
-            print("4. PWA shell + 7 frontend modules served OK")
+            print("4. PWA shell + 10 frontend modules served OK")
 
             st, _, cat = req_json("/data/catalog.json")
             assert st == 200 and len(cat["stories"]) == 1 and cat["stories"][0]["id"] == "cc0-little-panda-day"
@@ -273,12 +273,25 @@ def main() -> int:
 
             st, _, ins = req_json("/api/admin/insights?child_id=kid-1")
             assert st == 200 and ins["summary_text"] and len(ins["insights"]) >= 1
+            assert ins.get("weekly_theme") and ins["weekly_theme"].get("weekend_family_project")
             assert len(ins["available_items"]) >= 14 and len(ins["pending_assignments"]) == 1
             st, _, del_pin = req_json(f"/api/admin/assignments/{pin['id']}", method="DELETE")
             assert st == 200 and del_pin["ok"]
-            print("14. Parent Weekly Coaching Insights + Assignment lifecycle OK")
+            print("14. Parent Weekly Coaching Insights + Weekly Theme + Assignment lifecycle OK")
 
-            print("ALL 14 V1.2 E2E TESTS PASSED!")
+            # v1.4 Interest-Led Personalization & Weekly Thematic Engine
+            st, _, upd_int = req_json(
+                "/api/family/child/kid-1/interests",
+                {"interests": ["numbers", "animals", "logic"]},
+                method="PUT",
+            )
+            assert st == 200 and upd_int["ok"] and upd_int["interests"] == ["numbers", "animals", "logic"]
+            st, _, plan2 = req_json("/api/learning/plan?child_id=kid-1")
+            assert st == 200 and plan2["child"]["interests"] == ["numbers", "animals", "logic"]
+            assert plan2.get("weekly_theme") and len(plan2.get("interest_catalog", [])) == 6
+            print("15. v1.4 Interest-Led Personalization & Weekly Thematic Engine OK")
+
+            print("ALL 15 V1.4 E2E TESTS PASSED!")
             return 0
         finally:
             server.should_exit = True

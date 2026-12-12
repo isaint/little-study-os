@@ -38,12 +38,19 @@
       domains: {
         book: '繪本館',
         phonics: '拼讀屋',
+        tracing: '沙盤描紅',
         math: '數感島',
+        radio: '磨耳朵電台',
         science: '科學角',
         habit: '習慣屋',
         art: '小畫室',
         focus: '專注林'
       },
+      weeklyThemeBadge: '本週探索主題',
+      weekendMissionLabel: '🏡 週末無屏幕親子任務：',
+      interestsTitle: '我最鍾意嘅主題',
+      interestsSub: '揀 1–4 個最鍾意嘅，團團會為你精選冒險！',
+      interestsSaved: '已記住你嘅最愛主題！',
       emptySteps: '今日嘅小冒險仲喺度準備緊，去下面嘅小屋自由探索啦！'
     },
     zh: {
@@ -76,12 +83,19 @@
       domains: {
         book: '绘本馆',
         phonics: '拼读屋',
+        tracing: '沙盘描红',
         math: '数感岛',
+        radio: '磨耳朵电台',
         science: '科学角',
         habit: '习惯屋',
         art: '小画室',
         focus: '专注林'
       },
+      weeklyThemeBadge: '本周探索主题',
+      weekendMissionLabel: '🏡 周末无屏幕亲子任务：',
+      interestsTitle: '我最喜欢的主题',
+      interestsSub: '选 1–4 个最喜欢的，团团会为你定制今日冒险！',
+      interestsSaved: '已记住你的最爱主题！',
       emptySteps: '今天的小冒险还在准备中，先去下面的小屋自由探索吧！'
     },
     en: {
@@ -114,12 +128,19 @@
       domains: {
         book: 'Storybook Library',
         phonics: 'Phonics Room',
+        tracing: 'Sandpaper Tracing',
         math: 'Number Island',
+        radio: 'Audio Radio',
         science: 'Science Corner',
         habit: 'Good Habits',
         art: 'Art Studio',
         focus: 'Focus Forest'
       },
+      weeklyThemeBadge: 'Weekly Discovery Theme',
+      weekendMissionLabel: '🏡 Screen-Free Weekend Project: ',
+      interestsTitle: 'My Favorite Themes',
+      interestsSub: 'Pick 1–4 favorites to personalize today\'s adventure!',
+      interestsSaved: 'Saved your favorite themes!',
       emptySteps: 'No adventure steps right now — pick any playroom below!'
     }
   };
@@ -127,7 +148,9 @@
   var ROOMS = [
     { domain: 'book', emoji: '📚', cls: 'room-book' },
     { domain: 'phonics', emoji: '🔤', cls: 'room-phonics' },
+    { domain: 'tracing', emoji: '✍️', cls: 'room-tracing' },
     { domain: 'math', emoji: '🧮', cls: 'room-math' },
+    { domain: 'radio', emoji: '📻', cls: 'room-radio' },
     { domain: 'science', emoji: '🔬', cls: 'room-science' },
     { domain: 'habit', emoji: '💛', cls: 'room-habit' },
     { domain: 'art', emoji: '🎨', cls: 'room-art' },
@@ -137,7 +160,9 @@
   var DOMAIN_EMOJI = {
     book: '📖',
     phonics: '🔤',
+    tracing: '✍️',
     math: '🧮',
+    radio: '📻',
     science: '🔬',
     habit: '💛',
     art: '🎨',
@@ -361,11 +386,28 @@
 
       '.ls-hm-room.room-book { background: #FFF1E8; border-color: #F6C5A9; }',
       '.ls-hm-room.room-phonics { background: #FFF7DF; border-color: #F3D586; }',
+      '.ls-hm-room.room-tracing { background: #FDF3E1; border-color: #E8C68E; }',
       '.ls-hm-room.room-math { background: #E7F7F2; border-color: #9FD8C8; }',
+      '.ls-hm-room.room-radio { background: #EEF1FF; border-color: #B9C4F6; }',
       '.ls-hm-room.room-science { background: #EBF5FF; border-color: #AED5FA; }',
       '.ls-hm-room.room-habit { background: #FFF0F4; border-color: #F3BDD0; }',
       '.ls-hm-room.room-art { background: #F5EEFF; border-color: #D2BAF7; }',
       '.ls-hm-room.room-focus { background: #EEF8EA; border-color: #B2DCA5; }',
+
+      /* Weekly Theme & Child Interest Strip */
+      '.ls-hm-theme-card { background: linear-gradient(135deg, #F0FAF4 0%, #FFF9E6 100%); border: 2px solid #C6E3CE; border-radius: var(--radius, 22px); padding: 15px 18px; margin-bottom: 20px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow-sm, 0 4px 12px rgba(72,50,24,0.06)); }',
+      '.ls-hm-theme-top { display: flex; align-items: center; gap: 12px; }',
+      '.ls-hm-theme-ico { width: 54px; height: 54px; flex-shrink: 0; border-radius: 16px; background: #FFFFFF; border: 2px solid #C6E3CE; display: flex; align-items: center; justify-content: center; font-size: 30px; }',
+      '.ls-hm-theme-info { flex: 1; min-width: 0; }',
+      '.ls-hm-theme-badge { display: inline-block; padding: 2px 9px; border-radius: 999px; background: #2A8C7A; color: #FFFFFF; font-size: 11px; font-weight: 900; margin-bottom: 3px; }',
+      '.ls-hm-theme-title { margin: 0; font-size: 18px; font-weight: 900; color: var(--ink, #2C2620); }',
+      '.ls-hm-theme-sub { margin: 2px 0 0; font-size: 13px; font-weight: 700; color: var(--ink-soft, #6E6256); }',
+      '.ls-hm-theme-mission { background: rgba(255,255,255,0.82); border: 1.5px dashed #9FD8C8; border-radius: 12px; padding: 8px 12px; font-size: 13px; font-weight: 700; color: #245C4E; line-height: 1.5; }',
+      '.ls-hm-interests-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 6px; border-top: 1.5px dashed rgba(159,216,200,0.65); }',
+      '.ls-hm-int-label { font-size: 13px; font-weight: 900; color: var(--ink-soft, #6E6256); margin-right: 4px; }',
+      '.ls-hm-int-pill { min-height: 38px; padding: 4px 13px; border-radius: 999px; background: #FFFFFF; border: 2px solid var(--border, #EFE5D6); font-size: 13px; font-weight: 800; color: var(--ink-soft, #6E6256); display: inline-flex; align-items: center; gap: 5px; transition: transform 0.14s ease, background 0.14s ease; }',
+      '.ls-hm-int-pill:active { transform: scale(0.95); }',
+      '.ls-hm-int-pill.active { background: var(--yue-soft, #FFF0E8); border-color: var(--yue, #E86A33); color: var(--yue, #E86A33); }',
 
       /* Loading / Error States */
       '.ls-hm-status { background: var(--surface, #FFFFFF); border: 2px dashed var(--border, #EFE5D6); border-radius: var(--radius, 22px); padding: 28px 20px; text-align: center; margin-bottom: 22px; }',
@@ -904,6 +946,115 @@
     return sec;
   }
 
+  function buildWeeklyThemeSection(plan, lang, ctx, containerEl) {
+    var theme = plan.weekly_theme;
+    var catalog = plan.interest_catalog || [];
+    if (!theme && !catalog.length) return null;
+
+    var card = document.createElement('section');
+    card.className = 'ls-hm-theme-card';
+
+    if (theme) {
+      var top = document.createElement('div');
+      top.className = 'ls-hm-theme-top';
+
+      var ico = document.createElement('div');
+      ico.className = 'ls-hm-theme-ico';
+      ico.setAttribute('aria-hidden', 'true');
+      ico.textContent = theme.emoji || '🌈';
+
+      var info = document.createElement('div');
+      info.className = 'ls-hm-theme-info';
+
+      var badge = document.createElement('span');
+      badge.className = 'ls-hm-theme-badge';
+      badge.textContent = uiStr(lang, 'weeklyThemeBadge');
+
+      var tTitle = document.createElement('h3');
+      tTitle.className = 'ls-hm-theme-title';
+      tTitle.textContent = locText(ctx, theme.title, '');
+
+      var tSub = document.createElement('p');
+      tSub.className = 'ls-hm-theme-sub';
+      tSub.textContent = locText(ctx, theme.subtitle, '');
+
+      info.appendChild(badge);
+      info.appendChild(tTitle);
+      info.appendChild(tSub);
+
+      var spk = document.createElement('button');
+      spk.type = 'button';
+      spk.className = 'ls-hm-step-speak';
+      spk.setAttribute('aria-label', uiStr(lang, 'hearPanda'));
+      spk.textContent = '🔊';
+      spk.addEventListener('click', function () {
+        safeSpeak(ctx, tTitle.textContent + (lang === 'en' ? '. ' : '，') + tSub.textContent, lang);
+      });
+
+      top.appendChild(ico);
+      top.appendChild(info);
+      top.appendChild(spk);
+      card.appendChild(top);
+
+      var missionText = locText(ctx, theme.weekend_family_project, '');
+      if (missionText) {
+        var mEl = document.createElement('div');
+        mEl.className = 'ls-hm-theme-mission';
+        mEl.textContent = uiStr(lang, 'weekendMissionLabel') + missionText;
+        card.appendChild(mEl);
+      }
+    }
+
+    if (catalog.length) {
+      var activeList = (plan.child && Array.isArray(plan.child.interests)) ? plan.child.interests.slice() : ['animals', 'nature'];
+      var row = document.createElement('div');
+      row.className = 'ls-hm-interests-row';
+
+      var lbl = document.createElement('span');
+      lbl.className = 'ls-hm-int-label';
+      lbl.textContent = '❤️ ' + uiStr(lang, 'interestsTitle') + '：';
+      row.appendChild(lbl);
+
+      for (var i = 0; i < catalog.length; i++) {
+        (function (item) {
+          var isOn = activeList.indexOf(item.id) !== -1;
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ls-hm-int-pill' + (isOn ? ' active' : '');
+          btn.textContent = (item.emoji ? item.emoji + ' ' : '') + locText(ctx, item.name, item.id);
+          btn.addEventListener('click', function () {
+            var next = activeList.slice();
+            var idx = next.indexOf(item.id);
+            if (idx !== -1) {
+              if (next.length <= 1) return;
+              next.splice(idx, 1);
+            } else {
+              if (next.length >= 4) next.shift();
+              next.push(item.id);
+            }
+            var cid = (ctx && typeof ctx.getChildId === 'function' && ctx.getChildId()) || 'kid-1';
+            fetch('/api/family/child/' + encodeURIComponent(cid) + '/interests', {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ interests: next })
+            }).then(function (r) {
+              if (!r.ok) return;
+              if (ctx && typeof ctx.toast === 'function') {
+                ctx.toast('✨ ' + uiStr(lang, 'interestsSaved'));
+              }
+              window.LSModules.renderHome(containerEl, ctx);
+            }).catch(function () {});
+          });
+          row.appendChild(btn);
+        })(catalog[i]);
+      }
+
+      card.appendChild(row);
+    }
+
+    return card;
+  }
+
   function renderPlan(containerEl, ctx, plan) {
     var lang = getLang(ctx);
     containerEl.innerHTML = '';
@@ -912,6 +1063,12 @@
     wrap.className = 'ls-hm-wrap';
 
     wrap.appendChild(buildHeroSection(plan, lang, ctx));
+
+    var themeSec = buildWeeklyThemeSection(plan, lang, ctx, containerEl);
+    if (themeSec) {
+      wrap.appendChild(themeSec);
+    }
+
     wrap.appendChild(buildAdventureSection(plan, lang, ctx));
 
     var reviewSec = buildReviewSection(plan, lang, ctx);
@@ -920,6 +1077,14 @@
     }
 
     wrap.appendChild(buildRoomsSection(lang, ctx));
+
+    if (window.LSModules && typeof window.LSModules.renderVoiceDiary === 'function') {
+      var diaryHost = document.createElement('div');
+      diaryHost.style.marginTop = '12px';
+      wrap.appendChild(diaryHost);
+      try { window.LSModules.renderVoiceDiary(diaryHost, ctx); } catch (e) {}
+    }
+
     containerEl.appendChild(wrap);
   }
 
