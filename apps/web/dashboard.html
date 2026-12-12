@@ -198,6 +198,30 @@
         </div>
       </div>
 
+      <div class="panel" style="margin-top:18px;" id="insightsPanel">
+        <h2 class="panel-title">
+          <span>💡 本周亲子成长教练建议</span>
+          <span id="insightsChildBadge" style="font-size:13px;font-weight:700;color:var(--ink-soft);"></span>
+        </h2>
+        <div id="insightsSummary" style="padding:12px 16px;border-radius:16px;background:linear-gradient(135deg,#FFF7E8,#FFF0E0);border:1.5px solid #F2D2A9;font-size:14px;font-weight:700;color:var(--ink);margin-bottom:14px;">正在分析本周成长数据...</div>
+        <div id="insightsCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;"></div>
+      </div>
+
+      <div class="panel" style="margin-top:18px;" id="plannerPanel">
+        <h2 class="panel-title">
+          <span>📌 给宝贝定制「今日小冒险」</span>
+          <span style="font-size:12px;font-weight:700;color:var(--ink-soft);">置顶后将优先出现在宝贝首页第 1 站</span>
+        </h2>
+        <form id="assignForm" class="form-inline" style="margin-top:0;margin-bottom:14px;">
+          <select class="inp" id="assignItemSelect" style="flex:1.4;min-width:220px;" required>
+            <option value="">加载可推荐绘本与活动...</option>
+          </select>
+          <input class="inp" id="assignNoteInput" placeholder="给宝贝的悄悄话（选填，如：去动物园前一起看！）" maxlength="80" style="flex:1.2;min-width:200px;">
+          <button class="btn-sm" type="submit">📌 置顶到今日小冒险</button>
+        </form>
+        <div id="pendingAssignList"></div>
+      </div>
+
       <div class="panel" style="margin-top:18px;">
         <h2 class="panel-title">
           <span>🧭 全领域均衡成长（绘本 · 拼读 · 数感 · 科学 · 习惯 · 创作 · 专注）</span>
@@ -344,6 +368,87 @@
     (function () {
       var curChild = 'all';
       var curDays = 14;
+      var availableItemsMap = {};
+      var activeInsightChildId = 'kid-1';
+
+      function domLabel(d) {
+        var m = { book: '📚 绘本', phonics: '🔤 拼读', math: '🧮 数感', science: '🔬 科学', habit: '💛 习惯', art: '🎨 创作', focus: '🧩 专注' };
+        return m[d] || d;
+      }
+
+      function loadInsights() {
+        var cidParam = (curChild && curChild !== 'all') ? ('?child_id=' + encodeURIComponent(curChild)) : '';
+        fetch('/api/admin/insights' + cidParam)
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            if (!data) return;
+            if (data.child && data.child.id) activeInsightChildId = data.child.id;
+            var badge = document.getElementById('insightsChildBadge');
+            if (badge && data.child) {
+              var ms = data.mastery_summary || {};
+              badge.textContent = (data.child.avatar || '🐼') + ' ' + (data.child.name || '宝贝')
+                + ' · 已探索 ' + (ms.total_skills || 0) + ' 项 · 已熟练 ' + (ms.mastered_count || 0) + ' 项';
+            }
+            var sumEl = document.getElementById('insightsSummary');
+            if (sumEl) sumEl.textContent = data.summary_text || '持续保持每天 10–15 分钟轻松听读，小树会越长越高！';
+
+            var cardsEl = document.getElementById('insightsCards');
+            if (cardsEl) {
+              var list = data.insights || [];
+              cardsEl.innerHTML = list.map(function (ins) {
+                return '<div style="padding:14px 16px;border-radius:16px;background:var(--bg);border:1.5px solid var(--border);display:flex;flex-direction:column;gap:6px;">'
+                  + '<div style="display:flex;align-items:center;gap:8px;font-weight:900;font-size:14px;">'
+                  + '<span style="font-size:20px;">' + esc(ins.icon || '💡') + '</span>'
+                  + '<span>' + esc(ins.title || '') + '</span>'
+                  + (ins.tag ? '<span style="margin-left:auto;padding:2px 8px;border-radius:999px;background:#FFF0E8;color:#E86A33;font-size:11px;font-weight:800;">' + esc(ins.tag) + '</span>' : '')
+                  + '</div>'
+                  + '<div style="font-size:13px;color:var(--ink-soft);line-height:1.55;">' + esc(ins.detail || '') + '</div>'
+                  + '</div>';
+              }).join('');
+            }
+
+            // Populate dropdown
+            var sel = document.getElementById('assignItemSelect');
+            if (sel && Array.isArray(data.available_items)) {
+              availableItemsMap = {};
+              var opts = '<option value="">选择要置顶的绘本或互动游戏...</option>';
+              data.available_items.forEach(function (it) {
+                var key = it.item_type + '::' + it.item_id;
+                availableItemsMap[key] = it;
+                var title = (it.title && (it.title.zh || it.title.yue || it.title.en)) || it.item_id;
+                opts += '<option value="' + esc(key) + '">' + esc((it.emoji || '') + ' [' + domLabel(it.domain) + ' L' + (it.level || 1) + '] ' + title) + '</option>';
+              });
+              sel.innerHTML = opts;
+            }
+
+            // Render pending assignments
+            var pbox = document.getElementById('pendingAssignList');
+            if (pbox) {
+              var pending = data.pending_assignments || [];
+              if (!pending.length) {
+                pbox.innerHTML = '<div style="font-size:13px;color:var(--ink-soft);">暂无置顶任务，系统会自动按均衡原则为宝贝安排「今日 3 步小冒险」。</div>';
+              } else {
+                pbox.innerHTML = pending.map(function (a) {
+                  var ttl = (a.title && (a.title.zh || a.title.yue || a.title.en)) || a.item_id;
+                  return '<div class="card-row">'
+                    + '<div><strong>' + esc((a.emoji || '📌') + ' ' + ttl) + '</strong>'
+                    + ' <span style="font-size:12px;color:var(--yue);font-weight:800;">[' + esc(domLabel(a.domain)) + ']</span>'
+                    + (a.note ? '<div style="font-size:12px;color:var(--ink-soft);margin-top:3px;">💬 ' + esc(a.note) + '</div>' : '')
+                    + '</div>'
+                    + '<button class="btn-danger" data-delassign="' + esc(a.id) + '" type="button">取消置顶</button>'
+                    + '</div>';
+                }).join('');
+                pbox.querySelectorAll('[data-delassign]').forEach(function (btn) {
+                  btn.addEventListener('click', function () {
+                    fetch('/api/admin/assignments/' + encodeURIComponent(btn.getAttribute('data-delassign')), { method: 'DELETE' })
+                      .then(function (r) { if (r.ok) { toast('已取消置顶'); loadInsights(); } });
+                  });
+                });
+              }
+            }
+          })
+          .catch(function () {});
+      }
 
       function esc(s) {
         return String(s || '').replace(/[&<>"']/g, function (c) {
@@ -415,6 +520,7 @@
           renderTrend(d.daily_trend || []);
           renderTopStories(d.top_stories || []);
           renderRecent(d.recent || []);
+          loadInsights();
         });
       }
 
@@ -731,6 +837,35 @@
             document.getElementById('stTitleEn').value = '';
           } else {
             toast('生成失败：' + ((res.data && res.data.detail) || '请检查输入'));
+          }
+        });
+      });
+
+      document.getElementById('assignForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var key = document.getElementById('assignItemSelect').value;
+        var item = availableItemsMap[key];
+        if (!item) { toast('请先选择一项绘本或活动'); return; }
+        var note = document.getElementById('assignNoteInput').value.trim();
+        var targetKid = (curChild && curChild !== 'all') ? curChild : (activeInsightChildId || 'kid-1');
+        fetch('/api/admin/assignments', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            child_id: targetKid,
+            item_type: item.item_type,
+            item_id: item.item_id,
+            domain: item.domain,
+            note: note
+          })
+        }).then(function (r) {
+          if (r.ok) {
+            document.getElementById('assignNoteInput').value = '';
+            document.getElementById('assignItemSelect').value = '';
+            toast('📌 已置顶到宝贝的「今日小冒险」！');
+            loadInsights();
+          } else {
+            toast('置顶失败，请重试');
           }
         });
       });

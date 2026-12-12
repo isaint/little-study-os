@@ -1,0 +1,203 @@
+{
+  "id": "spatial-and-sorting",
+  "activity_type": "focus_logic",
+  "title": {
+    "yue": "空間規律同分類記憶挑戰",
+    "zh": "空间规律与分类记忆挑战",
+    "en": "Spatial Patterns, Sorting & Memory"
+  },
+  "level": 2,
+  "rounds": [
+    {
+      "kind": "pattern",
+      "sequence": ["🔴", "🟡", "🔵", "🔴", "🟡", "?"],
+      "choices": ["🔴", "🟡", "🔵"],
+      "answer": "🔵",
+      "prompt": {
+        "yue": "三色彩虹節拍嚟啦！慢慢讀出圓點顏色嘅順序，問號位置應該擺邊粒呢？",
+        "zh": "三色规律挑战来啦！慢慢念出圆点颜色的顺序，问号位置应该放哪一颗呢？",
+        "en": "Three-color rhythm! Read the dot colors softly at your own pace—which color completes the '?' spot?"
+      },
+      "parent_tip": {
+        "yue": "由 L1 嘅兩種元素升級到三種元素（ABC 規律）：一齊輕聲拍住手念『紅、黃、藍，紅、黃、……』就好易發現規律！",
+        "zh": "从 L1 的两元素升级到三元素 ABC 规律：一起轻声分节念『红-黄-蓝 / 红-黄-？』，帮孩子学会把长序列分组观察。",
+        "en": "Stepping up to an ABC pattern! Group the sequence into threes ('red-yellow-blue / red-yellow-...') to spot the repeating unit."
+      }
+    },
+    {
+      "kind": "odd_one_out",
+      "options": [
+        {
+          "emoji": "🦋",
+          "label": {
+            "yue": "蝴蝶",
+            "zh": "蝴蝶",
+            "en": "Butterfly"
+          }
+        },
+        {
+          "emoji": "🐦",
+          "label": {
+            "yue": "小鳥",
+            "zh": "小鸟",
+            "en": "Bird"
+          }
+        },
+        {
+          "emoji": "🐝",
+          "label": {
+            "yue": "蜜蜂",
+            "zh": "蜜蜂",
+            "en": "Bee"
+          }
+        },
+        {
+          "emoji": "🐟",
+          "label": {
+            "yue": "小魚",
+            "zh": "小鱼",
+            "en": "Fish"
+          }
+        }
+      ],
+      "answer_index": 3,
+      "reason": {
+        "yue": "蝴蝶、小鳥同蜜蜂都有翅膀可以喺天空飛翔，只有小魚係喺水入面游泳嘅！",
+        "zh": "蝴蝶、小鸟和蜜蜂都有翅膀能在天空飞翔，只有小鱼是在水里游来游去的！",
+        "en": "Butterflies, birds, and bees all have wings to fly in the sky, while the fish swims in the water!"
+      },
+      "prompt": {
+        "yue": "慢慢觀察呢四隻動物好朋友，邊一隻嘅活動方式同其他三隻唔同呢？",
+        "zh": "慢慢观察这四只动物好朋友，哪一只的活动本领和其他三只不一样呢？",
+        "en": "Look closely at these four animal friends—which one moves in a different place from the other three?"
+      },
+      "parent_tip": {
+        "yue": "邀請小朋友先講下每隻動物住喺邊、點樣郁，用『會飛 vs 游水』嘅生活特徵培養高階分類思維。",
+        "zh": "先请孩子说说每种动物怎么移动，通过『天空飞 vs 水里游』的功能属性来推理，拓展多维度分类能力。",
+        "en": "Invite your child to describe how each animal moves ('wings in the air vs. fins in the water') to build attribute-based reasoning."
+      }
+    },
+    {
+      "kind": "odd_one_out",
+      "options": [
+        {
+          "emoji": "☀️",
+          "label": {
+            "yue": "太陽",
+            "zh": "太阳",
+            "en": "Sun"
+          }
+        },
+        {
+          "emoji": "🌧️",
+          "label": {
+            "yue": "落雨",
+            "zh": "下雨",
+            "en": "Rain"
+          }
+        },
+        {
+          "emoji": "🌈",
+          "label": {
+            "yue": "彩虹",
+            "zh": "彩虹",
+            "en": "Rainbow"
+          }
+        },
+        {
+          "emoji": "🥄",
+          "label": {
+            "yue": "湯匙",
+            "zh": "勺子",
+            "en": "Spoon"
+          }
+        }
+      ],
+      "answer_index": 3,
+      "reason": {
+        "yue": "太陽、落雨同彩虹都係天空中嘅自然天氣現象，只有湯匙係我哋食飯用嘅餐具！",
+        "zh": "太阳、下雨和彩虹都是天空里的自然天气现象，只有勺子是我们吃饭用的餐具！",
+        "en": "Sun, rain, and rainbow are all sky and weather wonders, while the spoon is a kitchen utensil!"
+      },
+      "prompt": {
+        "yue": "呢四張卡片入面有三張都同『天空天氣』有關，邊一張唔係同一類呢？",
+        "zh": "这四张卡片里有三张都和『天空天气』有关，哪一张不属于同一组呢？",
+        "en": "Three of these cards belong to the sky and weather. Take your time to spot the one that belongs indoors!"
+      },
+      "parent_tip": {
+        "yue": "搵出湯匙之後，可以順便同小朋友玩『一分鐘分類遊戲』：仲有咩係天空天氣？仲有咩係餐具？",
+        "zh": "找到勺子后可以顺势聊一聊：除了太阳、雨、彩虹，天空里还有哪些天气？除了勺子，餐桌上还有哪些餐具？",
+        "en": "After finding the spoon, brainstorm together: what else belongs to weather, and what other utensils live in the kitchen?"
+      }
+    },
+    {
+      "kind": "memory_pair",
+      "pairs": [
+        {
+          "id": "sun",
+          "emoji": "☀️",
+          "label": {
+            "yue": "太陽",
+            "zh": "太阳",
+            "en": "Sun"
+          }
+        },
+        {
+          "id": "rainbow",
+          "emoji": "🌈",
+          "label": {
+            "yue": "彩虹",
+            "zh": "彩虹",
+            "en": "Rainbow"
+          }
+        },
+        {
+          "id": "apple",
+          "emoji": "🍎",
+          "label": {
+            "yue": "蘋果",
+            "zh": "苹果",
+            "en": "Apple"
+          }
+        },
+        {
+          "id": "flower",
+          "emoji": "🌸",
+          "label": {
+            "yue": "花朵",
+            "zh": "花朵",
+            "en": "Flower"
+          }
+        },
+        {
+          "id": "butterfly",
+          "emoji": "🦋",
+          "label": {
+            "yue": "蝴蝶",
+            "zh": "蝴蝶",
+            "en": "Butterfly"
+          }
+        },
+        {
+          "id": "star",
+          "emoji": "⭐",
+          "label": {
+            "yue": "星星",
+            "zh": "星星",
+            "en": "Star"
+          }
+        }
+      ],
+      "prompt": {
+        "yue": "進階靜心翻牌配對：完全冇倒數計時，慢慢記低大自然同生果嘅位置，幫 6 對好朋友團聚！",
+        "zh": "进阶静心翻牌配对：完全没有倒计时，慢慢记住大自然和水果藏在哪里，帮 6 对好朋友团聚吧！",
+        "en": "Calm 6-Pair Memory Flip: Zero countdown timers—take calm breaths and remember where each nature and fruit card hides!"
+      },
+      "parent_tip": {
+        "yue": "由 4 對進階到 6 對（12 張牌）：可以輪流每人翻一次，順便用方位詞講『第一行右邊係彩虹』，輕鬆鍛煉空間記憶！",
+        "zh": "从 4 对进阶到 6 对（12 张卡片）：不妨和孩子轮流合作翻牌，并用方位词提示『中间左边是蝴蝶』，温柔锻炼空间工作记忆。",
+        "en": "Moving from 4 pairs to 6 pairs (12 cards): play cooperatively and use spatial clues like 'middle left is Butterfly' to grow working memory."
+      }
+    }
+  ]
+}

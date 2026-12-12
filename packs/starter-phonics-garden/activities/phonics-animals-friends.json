@@ -1,0 +1,186 @@
+{
+  "id": "phonics-animals-friends",
+  "activity_type": "phonics_cards",
+  "title": {
+    "yue": "自然拼讀點讀卡：可愛動物好朋友",
+    "zh": "自然拼读点读卡：可爱动物好朋友",
+    "en": "Phonics Tap Cards: Animal Friends"
+  },
+  "level": 1,
+  "rounds": [
+    {
+      "word": {
+        "en": "Cat",
+        "zh": "小猫",
+        "yue": "貓咪"
+      },
+      "phonetic": {
+        "en": "/k/-/æ/-/t/",
+        "zh": "xiǎo māo",
+        "yue": "maau1 mi1"
+      },
+      "syllables": {
+        "en": ["c", "a", "t"],
+        "zh": ["小", "猫"],
+        "yue": ["貓", "咪"]
+      },
+      "emoji": "🐱",
+      "image": "media/07.svg",
+      "sentence": {
+        "en": "A soft little cat curls up on a cozy cushion.",
+        "zh": "软软的小猫蜷在暖暖的坐垫上打盹。",
+        "yue": "軟綿綿嘅貓咪捲埋喺舒服嘅軟墊上面休息。"
+      },
+      "parent_tip": {
+        "yue": "輕聲讀出 /k/-/æ/-/t/ 再順暢連成 cat，順便同小朋友學一聲貓咪『喵』。",
+        "zh": "轻声读出 /k/-/æ/-/t/ 再流畅连成 cat，顺便和孩子一起学小猫轻轻『喵』一声。",
+        "en": "Tap each sound /k/-/æ/-/t/ and blend smoothly into 'cat', then share a gentle 'meow' together!"
+      }
+    },
+    {
+      "word": {
+        "en": "Dog",
+        "zh": "小狗",
+        "yue": "狗狗"
+      },
+      "phonetic": {
+        "en": "/d/-/ɒ/-/g/",
+        "zh": "xiǎo gǒu",
+        "yue": "gau2 gau2"
+      },
+      "syllables": {
+        "en": ["d", "o", "g"],
+        "zh": ["小", "狗"],
+        "yue": ["狗", "狗"]
+      },
+      "emoji": "🐶",
+      "image": "media/08.svg",
+      "sentence": {
+        "en": "A happy dog wags its tail on the green grass.",
+        "zh": "开心的小狗在绿绿的草地上摇着尾巴。",
+        "yue": "開心嘅狗狗喺綠油油嘅草地上面搖尾巴。"
+      },
+      "parent_tip": {
+        "yue": "留意開頭清脆嘅 /d/ 同結尾喉嚨輕震嘅 /g/，可以輕摸下巴感受聲帶震動。",
+        "zh": "感受开头清脆的 /d/ 和结尾轻震的 /g/，把手轻轻放在喉咙上就能感觉到振动哦。",
+        "en": "Place two fingers lightly on the throat to feel the voiced /d/ and /g/ sounds in 'dog'."
+      }
+    },
+    {
+      "word": {
+        "en": "Duck",
+        "zh": "小鸭",
+        "yue": "鴨仔"
+      },
+      "phonetic": {
+        "en": "/d/-/ʌ/-/k/",
+        "zh": "xiǎo yā",
+        "yue": "aap3 zai2"
+      },
+      "syllables": {
+        "en": ["d", "u", "ck"],
+        "zh": ["小", "鸭"],
+        "yue": ["鴨", "仔"]
+      },
+      "emoji": "🦆",
+      "image": "media/09.svg",
+      "sentence": {
+        "en": "A yellow duck paddles gently across the pond.",
+        "zh": "黄黄的小鸭在池塘里轻轻划水。",
+        "yue": "黃色嘅小鴨仔喺池塘入面輕輕咁划水。"
+      },
+      "parent_tip": {
+        "yue": "話畀小朋友知字母組合 ck 好似好朋友，合埋一齊淨係發一個清脆嘅 /k/ 音。",
+        "zh": "告诉孩子字母组合 ck 是好朋友，合在一起只发一个清脆的 /k/ 音，再学小鸭摇摇摆摆走路。",
+        "en": "Show how 'c' and 'k' team up at the end of 'duck' to make one crisp /k/ sound!"
+      }
+    },
+    {
+      "word": {
+        "en": "Frog",
+        "zh": "青蛙",
+        "yue": "青蛙"
+      },
+      "phonetic": {
+        "en": "/f/-/r/-/ɒ/-/g/",
+        "zh": "qīng wā",
+        "yue": "cing1 waa1"
+      },
+      "syllables": {
+        "en": ["fr", "o", "g"],
+        "zh": ["青", "蛙"],
+        "yue": ["青", "蛙"]
+      },
+      "emoji": "🐸",
+      "image": "media/10.svg",
+      "sentence": {
+        "en": "A green frog smiles on a big round lily pad.",
+        "zh": "绿色的青蛙蹲在大圆荷叶上开心地笑。",
+        "yue": "綠色嘅青蛙坐喺大荷葉上面笑得好開心。"
+      },
+      "parent_tip": {
+        "yue": "試下把 fr 順滑連讀，仲可以原地輕跳一下，模仿青蛙跳上荷葉！",
+        "zh": "试着把词首辅音连缀 fr 顺滑连读，还可以原地轻轻一跳，模仿青蛙跳上荷叶！",
+        "en": "Slide the blend 'fr' smoothly into 'og', then do one playful little frog hop together."
+      }
+    },
+    {
+      "word": {
+        "en": "Bear",
+        "zh": "小熊",
+        "yue": "熊仔"
+      },
+      "phonetic": {
+        "en": "/b/-/eər/",
+        "zh": "xiǎo xióng",
+        "yue": "hung4 zai2"
+      },
+      "syllables": {
+        "en": ["b", "ear"],
+        "zh": ["小", "熊"],
+        "yue": ["熊", "仔"]
+      },
+      "emoji": "🐻",
+      "image": "media/11.svg",
+      "sentence": {
+        "en": "A friendly little bear waves hello near the honey pot.",
+        "zh": "友善的小熊在蜂蜜罐旁招手问好。",
+        "yue": "友善嘅小熊仔喺蜜糖罐旁邊揮手打招呼。"
+      },
+      "parent_tip": {
+        "yue": "聽一聽 /b/ 雙唇輕輕打開嘅聲音，再送對方一個大大嘅『小熊擁抱』。",
+        "zh": "听一听 /b/ 双唇轻轻碰开的声音，读完可以送给彼此一个温暖的『小熊拥抱』！",
+        "en": "Notice the bouncy /b/ sound at the start of 'bear', then celebrate with a warm bear hug!"
+      }
+    },
+    {
+      "word": {
+        "en": "Bee",
+        "zh": "蜜蜂",
+        "yue": "蜜蜂"
+      },
+      "phonetic": {
+        "en": "/b/-/iː/",
+        "zh": "mì fēng",
+        "yue": "mat6 fung1"
+      },
+      "syllables": {
+        "en": ["b", "ee"],
+        "zh": ["蜜", "蜂"],
+        "yue": ["蜜", "蜂"]
+      },
+      "emoji": "🐝",
+      "image": "media/12.svg",
+      "sentence": {
+        "en": "A busy little bee visits sweet flowers in the garden.",
+        "zh": "勤劳的小蜜蜂在花园里拜访香甜的花朵。",
+        "yue": "勤力嘅小蜜蜂喺花園入面飛去探香噴噴嘅花朵。"
+      },
+      "parent_tip": {
+        "yue": "又見到雙胞胎字母 ee 啦！佢哋一齊微笑發長音 /iː/，同 tree 入面嘅 ee 一樣㗎。",
+        "zh": "又见到双胞胎字母 ee 啦！它们一起微笑发长音 /iː/，和前面学过的 tree 是同款组合哦。",
+        "en": "Spot the twin 'ee' again! Just like in 'tree', twin 'ee' smiles wide to say /iː/."
+      }
+    }
+  ]
+}

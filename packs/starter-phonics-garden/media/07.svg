@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560">
+  <defs>
+    <linearGradient id="catBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF3E0"/>
+      <stop offset="100%" stop-color="#FCE4EC"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="560" fill="url(#catBg)"/>
+  <!-- Cozy cushion -->
+  <ellipse cx="400" cy="488" rx="255" ry="62" fill="#CE93D8"/>
+  <ellipse cx="400" cy="474" rx="235" ry="48" fill="#E1BEE7"/>
+  <!-- Curled tail -->
+  <path d="M510 432 Q618 425 612 342 Q608 292 566 308" fill="none" stroke="#FFB74D" stroke-width="28" stroke-linecap="round"/>
+  <path d="M585 376 Q604 374 612 362" fill="none" stroke="#F57C00" stroke-width="10" stroke-linecap="round" opacity="0.6"/>
+  <!-- Cat body -->
+  <ellipse cx="400" cy="390" rx="124" ry="96" fill="#FFCC80"/>
+  <ellipse cx="400" cy="412" rx="68" ry="56" fill="#FFF8E1"/>
+  <!-- Cat ears -->
+  <polygon points="295,212 325,112 382,182" fill="#FFB74D"/>
+  <polygon points="312,194 330,134 366,178" fill="#FFAB91"/>
+  <polygon points="505,212 475,112 418,182" fill="#FFB74D"/>
+  <polygon points="488,194 470,134 434,178" fill="#FFAB91"/>
+  <!-- Cat head -->
+  <ellipse cx="400" cy="248" rx="118" ry="96" fill="#FFCC80"/>
+  <!-- Forehead tabby stripes -->
+  <path d="M378 158 L382 184 M400 153 L400 186 M422 158 L418 184" stroke="#EF6C00" stroke-width="8" stroke-linecap="round" opacity="0.65"/>
+  <!-- Eyes -->
+  <circle cx="354" cy="238" r="16" fill="#4E342E"/>
+  <circle cx="446" cy="238" r="16" fill="#4E342E"/>
+  <circle cx="359" cy="232" r="5.5" fill="#FFFFFF"/>
+  <circle cx="451" cy="232" r="5.5" fill="#FFFFFF"/>
+  <!-- Cheeks -->
+  <circle cx="322" cy="264" r="16" fill="#FF8A80" opacity="0.5"/>
+  <circle cx="478" cy="264" r="16" fill="#FF8A80" opacity="0.5"/>
+  <!-- Nose & smile -->
+  <polygon points="390,262 410,262 400,275" fill="#F06292"/>
+  <path d="M400 275 Q388 294 372 284 M400 275 Q412 294 428 284" fill="none" stroke="#5D4037" stroke-width="6" stroke-linecap="round"/>
+  <!-- Whiskers -->
+  <g stroke="#8D6E63" stroke-width="4.5" stroke-linecap="round">
+    <line x1="252" y1="248" x2="306" y2="256"/>
+    <line x1="246" y1="270" x2="304" y2="270"/>
+    <line x1="256" y1="292" x2="308" y2="284"/>
+    <line x1="548" y1="248" x2="494" y2="256"/>
+    <line x1="554" y1="270" x2="496" y2="270"/>
+    <line x1="544" y1="292" x2="492" y2="284"/>
+  </g>
+  <!-- Cute front paws -->
+  <ellipse cx="355" cy="466" rx="32" ry="22" fill="#FFF8E1" stroke="#FFB74D" stroke-width="4"/>
+  <ellipse cx="445" cy="466" rx="32" ry="22" fill="#FFF8E1" stroke="#FFB74D" stroke-width="4"/>
+  <!-- Yarn ball -->
+  <circle cx="192" cy="462" r="36" fill="#80CBC4"/>
+  <path d="M164 452 Q192 436 222 456 M166 474 Q196 460 220 478" fill="none" stroke="#4DB6AC" stroke-width="5" stroke-linecap="round"/>
+  <path d="M224 478 Q258 492 276 476" fill="none" stroke="#80CBC4" stroke-width="5" stroke-linecap="round"/>
+</svg>

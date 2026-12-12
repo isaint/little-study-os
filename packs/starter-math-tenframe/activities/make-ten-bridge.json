@@ -1,0 +1,87 @@
+{
+  "id": "make-ten-bridge",
+  "activity_type": "ten_frame_count",
+  "title": {
+    "yue": "湊十魔法橋：一眼湊滿 10",
+    "zh": "凑十魔法桥：一眼凑满 10",
+    "en": "Make-10 Magic Bridge: Fill the Ten-Frame"
+  },
+  "level": 2,
+  "rounds": [
+    {
+      "prompt": {
+        "yue": "果籃入面已經有 9 粒香甜士多啤梨，仲差幾粒先可以湊滿成盒 10 粒呢？",
+        "zh": "果篮里已经有 9 颗香甜小草莓，还差几颗就能凑满一整盒 10 颗呢？",
+        "en": "There are already 9 sweet strawberries in the box. Add more to make a full 10!"
+      },
+      "preset_count": 9,
+      "target_count": 10,
+      "token_emoji": "🍓",
+      "parent_tip": {
+        "yue": "湊十法第一步：一眼望到十格陣只剩最後 1 個空格，即係『9 同 1 係湊十好朋友（9+1=10）』！",
+        "zh": "凑十法起步：不用从头数，一眼看到十格阵只空 1 个格子，直接建立『9 和 1 凑成 10』的心算桥。",
+        "en": "Make-10 Strategy: Spot the single empty box without recounting—9 and 1 are instant Make-10 friends (9 + 1 = 10)!"
+      }
+    },
+    {
+      "prompt": {
+        "yue": "秋天果園收咗 8 個柑桔，請幫小熊貓放埋剩低嘅空位，湊齊 10 個！",
+        "zh": "秋天果园摘了 8 个小橘子，请帮小熊猫填满剩下的空位，凑齐 10 个！",
+        "en": "Autumn harvest! 8 tangerines are in the tray—fill the empty spots to make 10!"
+      },
+      "preset_count": 8,
+      "target_count": 10,
+      "token_emoji": "🍊",
+      "parent_tip": {
+        "yue": "請小朋友睇下仲有幾個空格（2 個），再講出『8 加 2 等於 10』，幫佢內化湊十組合。",
+        "zh": "引导孩子先看空位（刚好空 2 格），再轻声说出『8 加 2 等于 10』，这是未来进位加法的核心桥梁。",
+        "en": "Look at the 2 empty spaces first to see '8 + 2 = 10'—bridging to 10 powers future mental addition!"
+      }
+    },
+    {
+      "prompt": {
+        "yue": "夜空已經掛咗 7 粒閃亮星星，快啲放多幾粒，點亮成排 10 粒星光啦！",
+        "zh": "夜空里已经挂着 7 颗闪亮星星，快来补上空位，点亮满满 10 颗星光吧！",
+        "en": "7 bright stars already shine in the sky. Place more stars to light up all 10!"
+      },
+      "preset_count": 7,
+      "target_count": 10,
+      "token_emoji": "⭐",
+      "parent_tip": {
+        "yue": "十格陣上面滿 5、下面有 2，仲空 3 個格：幫小朋友喺腦海留低『7 同 3 湊成 10』嘅畫面。",
+        "zh": "观察十格阵：上面满 5、下面有 2，还空 3 格，帮孩子用画面稳稳记住『7 和 3 是凑十搭档』。",
+        "en": "Notice 5 on top plus 2 below leaves 3 open squares—building a clear visual anchor for 7 + 3 = 10."
+      }
+    },
+    {
+      "prompt": {
+        "yue": "小點心碟擺好咗 6 粒藍莓，仲要加幾粒先可以湊夠 10 粒一齊分享呢？",
+        "zh": "小点心盘里摆好了 6 颗蓝莓，还要添上几颗才能凑够 10 颗一起分享呢？",
+        "en": "6 juicy blueberries are ready for snack time. Add more to fill all 10 spots!"
+      },
+      "preset_count": 6,
+      "target_count": 10,
+      "token_emoji": "🫐",
+      "parent_tip": {
+        "yue": "可以問小朋友：『下面一排已經有 1 粒，仲差幾粒先滿一排 5？』由湊 5 自然過渡到 6+4=10。",
+        "zh": "可以轻问：『下面一排已经放了 1 颗，还差几颗满 5？』把凑五经验自然迁移到 6+4=10 的凑十法。",
+        "en": "Ask 'The bottom row has 1—how many more to fill that row of 5?' Linking make-5 to 6 + 4 = 10 makes mental math click!"
+      }
+    },
+    {
+      "prompt": {
+        "yue": "小熊貓上面一排已經擺滿 5 棵小竹筍啦！下面要擺滿幾多棵先湊成 10 棵？",
+        "zh": "小熊猫上面一整排已经摆满 5 颗小竹笋啦！下面还要摆几颗就能凑满 10 颗？",
+        "en": "Little Panda filled the whole top row with 5 bamboo shoots! Fill the bottom row to make 10!"
+      },
+      "preset_count": 5,
+      "target_count": 10,
+      "token_emoji": "🎋",
+      "parent_tip": {
+        "yue": "上面滿排係 5，下面滿排又係 5，伸出雙手十隻手指一對照，小朋友一眼明『5 加 5 等於 10』！",
+        "zh": "上面一排 5 颗、下面一排 5 颗，正好对应我们的左手 5 根和右手 5 根手指，稳固『5+5=10』双倍锚点。",
+        "en": "Two full rows of 5 mirror our two hands of 5 fingers—cementing the doubles anchor 5 + 5 = 10!"
+      }
+    }
+  ]
+}

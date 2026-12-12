@@ -30,6 +30,7 @@ from fastapi.responses import FileResponse, RedirectResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 import db
+import learning_engine
 from pack_loader import PackRegistry
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -142,6 +143,28 @@ def _validate_hhmm(val: str, label: str) -> str:
 
 def _get_item_meta(item_id: str) -> dict[str, Any]:
     return registry.stories_by_id.get(item_id) or registry.activities_by_id.get(item_id) or {}
+
+
+def _resolve_child_row(conn, child_id: str | None) -> dict[str, Any]:
+    if child_id and child_id != "all":
+        row = conn.execute(
+            "SELECT id, name, avatar, birth_year, preferred_lang FROM children WHERE id = ?",
+            (child_id,),
+        ).fetchone()
+        if row:
+            return dict(row)
+    row = conn.execute(
+        "SELECT id, name, avatar, birth_year, preferred_lang FROM children ORDER BY created_at ASC LIMIT 1"
+    ).fetchone()
+    if row:
+        return dict(row)
+    return {
+        "id": "kid-1",
+        "name": "宝贝",
+        "avatar": "🐼",
+        "birth_year": 2022,
+        "preferred_lang": "yue",
+    }
 
 app = FastAPI(title="LittleStudy OS", docs_url=None, redoc_url=None, openapi_url=None)
 registry = PackRegistry()
@@ -390,6 +413,29 @@ class StudioBookIn(BaseModel):
     pages: list[StudioPageIn] = Field(..., min_length=1, max_length=20)
 
 
+class GardenWaterIn(BaseModel):
+    child_id: str = Field(default="kid-1", min_length=1, max_length=40)
+
+
+class PlacedStickerIn(BaseModel):
+    id: str = Field(..., min_length=1, max_length=32)
+    x: float
+    y: float
+
+
+class GardenStickersIn(BaseModel):
+    child_id: str = Field(default="kid-1", min_length=1, max_length=40)
+    placed: list[PlacedStickerIn] = Field(default_factory=list, max_length=24)
+
+
+class ParentAssignmentIn(BaseModel):
+    child_id: str = Field(..., min_length=1, max_length=40)
+    item_type: str = Field(..., pattern="^(book|activity|art)$")
+    item_id: str = Field(..., min_length=1, max_length=64)
+    domain: str = Field(..., pattern="^(book|phonics|math|science|habit|art|focus)$")
+    note: str = Field(default="", max_length=120)
+
+
 @app.get("/api/auth/status")
 def auth_status(request: Request, response: Response):
     sess = get_valid_session(request)
@@ -629,6 +675,7 @@ def create_creation(body: CreationIn, request: Request):
             "VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (f"creation-{cid}", resolved_child_id, cid, 0, body.lang, "creation_save", "art", 0.0, 0, now, now),
         )
+        reward = learning_engine.record_completion_and_reward(conn, resolved_child_id, cid, "art", now_ts=now)
         conn.commit()
     except Exception:
         target.unlink(missing_ok=True)
@@ -637,7 +684,7 @@ def create_creation(body: CreationIn, request: Request):
         conn.close()
 
     db.schedule_sync(2.0)
-    return {"ok": True, "id": cid, "image_url": f"/api/creations/{cid}/image"}
+    return {"ok": True, "id": cid, "image_url": f"/api/creations/{cid}/image", "reward": reward}
 
 
 @app.get("/api/creations/{creation_id}/image")
@@ -740,10 +787,11 @@ def track_batch(body: TrackBatchIn, request: Request, response: Response):
     sess = require_family_auth(request)
     maybe_refresh_session_cookie(sess, request, response)
     if not body.events:
-        return {"ok": True, "accepted": 0, "accepted_ids": []}
+        return {"ok": True, "accepted": 0, "accepted_ids": [], "rewards": []}
 
     now = int(time.time())
     accepted_ids = []
+    rewards_list: list[dict[str, Any]] = []
     conn = db.get_conn()
     try:
         valid_kids = {r["id"] for r in conn.execute("SELECT id FROM children")}
@@ -752,7 +800,7 @@ def track_batch(body: TrackBatchIn, request: Request, response: Response):
             cid = ev.child_id if ev.child_id in valid_kids else fallback_kid
             ev_ts = ev.ts if (ev.ts and 1_600_000_000 < ev.ts < now + 86400) else now
             ev_domain = ev.domain or registry.get_domain_for_item(ev.story_id)
-            conn.execute(
+            cur = conn.execute(
                 "INSERT OR IGNORE INTO reading_events"
                 "(event_id, child_id, story_id, page_index, lang, event_type, domain, duration_sec, audio_played, ts, created_at) "
                 "VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -771,12 +819,20 @@ def track_batch(body: TrackBatchIn, request: Request, response: Response):
                 ),
             )
             accepted_ids.append(ev.event_id)
+            if cur.rowcount == 1 and ev.event_type in ("story_complete", "activity_complete", "offline_mission_done"):
+                reward = learning_engine.record_completion_and_reward(conn, cid, ev.story_id, ev_domain, now_ts=ev_ts)
+                rewards_list.append(reward)
         conn.commit()
     finally:
         conn.close()
 
     db.schedule_sync(5.0)
-    return {"ok": True, "accepted": len(accepted_ids), "accepted_ids": accepted_ids}
+    return {
+        "ok": True,
+        "accepted": len(accepted_ids),
+        "accepted_ids": accepted_ids,
+        "rewards": rewards_list,
+    }
 
 
 # ==================== Parent Admin: Children, Sessions, Security ====================
@@ -1270,6 +1326,150 @@ def admin_export_csv(request: Request, child_id: str = "all"):
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": 'attachment; filename="littlestudy-reading-log.csv"'},
     )
+
+
+# ==================== Learning Center & Garden APIs ====================
+
+@app.get("/api/learning/plan")
+def learning_daily_plan(request: Request, response: Response, child_id: str | None = None):
+    sess = require_family_auth(request)
+    maybe_refresh_session_cookie(sess, request, response)
+    conn = db.get_conn()
+    try:
+        child_row = _resolve_child_row(conn, child_id)
+        return learning_engine.compute_daily_plan(
+            conn,
+            child_row,
+            registry.stories_catalog,
+            list(registry.activities_by_id.values()),
+            TZ_LOCAL,
+        )
+    finally:
+        conn.close()
+
+
+@app.post("/api/learning/garden/water")
+def learning_garden_water(body: GardenWaterIn, request: Request):
+    require_family_auth(request)
+    conn = db.get_conn()
+    try:
+        child_row = _resolve_child_row(conn, body.child_id)
+        result = learning_engine.water_garden_tree(conn, child_row["id"])
+    finally:
+        conn.close()
+    if result.get("ok"):
+        db.schedule_sync(2.0)
+    return result
+
+
+@app.put("/api/learning/garden/stickers")
+def learning_garden_stickers(body: GardenStickersIn, request: Request):
+    require_family_auth(request)
+    conn = db.get_conn()
+    try:
+        child_row = _resolve_child_row(conn, body.child_id)
+        garden = learning_engine.save_placed_stickers(
+            conn,
+            child_row["id"],
+            [p.model_dump() for p in body.placed],
+        )
+    finally:
+        conn.close()
+    db.schedule_sync(2.0)
+    return {"ok": True, "garden": garden}
+
+
+@app.get("/api/admin/insights")
+def admin_weekly_insights(request: Request, child_id: str | None = None):
+    require_parent_auth(request)
+    conn = db.get_conn()
+    try:
+        child_row = _resolve_child_row(conn, child_id)
+        result = learning_engine.compute_weekly_insights(
+            conn,
+            child_row,
+            registry.stories_by_id,
+            registry.activities_by_id,
+            TZ_LOCAL,
+        )
+    finally:
+        conn.close()
+
+    available_items: list[dict[str, Any]] = []
+    for story in registry.stories_catalog:
+        available_items.append(
+            {
+                "item_type": "book",
+                "item_id": story["id"],
+                "domain": "book",
+                "title": story.get("title", {}),
+                "level": story.get("level", 1),
+                "emoji": "📖",
+            }
+        )
+    sorted_acts = sorted(
+        registry.activities_by_id.values(),
+        key=lambda a: (str(a.get("domain") or ""), int(a.get("level") or 1), str(a.get("id") or "")),
+    )
+    for act in sorted_acts:
+        dom = str(act.get("domain") or "book")
+        available_items.append(
+            {
+                "item_type": "activity",
+                "item_id": act["id"],
+                "domain": dom,
+                "title": act.get("title", {}),
+                "level": act.get("level", 1),
+                "emoji": str(act.get("emoji") or act.get("icon") or learning_engine.domain_emoji(dom)),
+            }
+        )
+    available_items.append(
+        {
+            "item_type": "art",
+            "item_id": learning_engine.ART_STUDIO_ITEM_ID,
+            "domain": "art",
+            "title": dict(learning_engine.ART_STUDIO_TITLE),
+            "level": 1,
+            "emoji": "🎨",
+        }
+    )
+
+    result["available_items"] = available_items
+    return result
+
+
+@app.post("/api/admin/assignments")
+def admin_create_assignment(body: ParentAssignmentIn, request: Request):
+    require_parent_auth(request)
+    aid = f"asgn-{secrets.token_hex(6)}"
+    now = int(time.time())
+    conn = db.get_conn()
+    try:
+        child_row = _resolve_child_row(conn, body.child_id)
+        conn.execute(
+            "INSERT INTO parent_assignments"
+            "(id, child_id, item_type, item_id, domain, note, status, created_at, completed_at) "
+            "VALUES(?, ?, ?, ?, ?, ?, 'pending', ?, 0)",
+            (aid, child_row["id"], body.item_type, body.item_id.strip(), body.domain, body.note.strip(), now),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    db.schedule_sync(0)
+    return {"ok": True, "id": aid}
+
+
+@app.delete("/api/admin/assignments/{aid}")
+def admin_delete_assignment(aid: str, request: Request):
+    require_parent_auth(request)
+    conn = db.get_conn()
+    try:
+        conn.execute("DELETE FROM parent_assignments WHERE id = ?", (aid,))
+        conn.commit()
+    finally:
+        conn.close()
+    db.schedule_sync(0)
+    return {"ok": True}
 
 
 # ==================== Pages & Protected Static Web Assets ====================

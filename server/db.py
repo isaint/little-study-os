@@ -124,6 +124,38 @@ def init_db() -> None:
                     created_at INTEGER NOT NULL
                 );
                 CREATE INDEX IF NOT EXISTS idx_creations_child ON creations(child_id, created_at DESC);
+                CREATE TABLE IF NOT EXISTS garden_state (
+                    child_id TEXT PRIMARY KEY,
+                    water_drops INTEGER NOT NULL DEFAULT 1,
+                    tree_xp INTEGER NOT NULL DEFAULT 0,
+                    unlocked_stickers_json TEXT NOT NULL DEFAULT '["panda","sun"]',
+                    placed_stickers_json TEXT NOT NULL DEFAULT '[{"id":"sun","x":18,"y":20},{"id":"panda","x":50,"y":76}]',
+                    updated_at INTEGER NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS skill_mastery (
+                    child_id TEXT NOT NULL,
+                    item_id TEXT NOT NULL,
+                    domain TEXT NOT NULL,
+                    attempts INTEGER NOT NULL DEFAULT 0,
+                    completions INTEGER NOT NULL DEFAULT 0,
+                    mastery_level INTEGER NOT NULL DEFAULT 0,
+                    last_practiced_ts INTEGER NOT NULL DEFAULT 0,
+                    next_review_ts INTEGER NOT NULL DEFAULT 0,
+                    PRIMARY KEY (child_id, item_id)
+                );
+                CREATE INDEX IF NOT EXISTS idx_mastery_child ON skill_mastery(child_id, domain);
+                CREATE TABLE IF NOT EXISTS parent_assignments (
+                    id TEXT PRIMARY KEY,
+                    child_id TEXT NOT NULL,
+                    item_type TEXT NOT NULL,
+                    item_id TEXT NOT NULL,
+                    domain TEXT NOT NULL,
+                    note TEXT NOT NULL DEFAULT '',
+                    status TEXT NOT NULL DEFAULT 'pending',
+                    created_at INTEGER NOT NULL,
+                    completed_at INTEGER NOT NULL DEFAULT 0
+                );
+                CREATE INDEX IF NOT EXISTS idx_assign_child_status ON parent_assignments(child_id, status, created_at DESC);
                 """
             )
 

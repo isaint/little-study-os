@@ -1,7 +1,7 @@
 {
   "spec_version": "1.0",
   "id": "starter-focus-patterns",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "domain": "focus",
   "title": {
     "zh": "静心规律与逻辑实验室（CC0 示范包）",
@@ -9,9 +9,9 @@
     "en": "Calm Focus & Pattern Logic Lab (CC0 Demo Pack)"
   },
   "description": {
-    "zh": "零倒计时、无焦虑压力的视觉规律推演、分类找不同与温和翻牌配对，培养孩子专注力与逻辑思维。",
-    "yue": "零倒數計時、冇壓力嘅視覺規律推演、分類搵唔同同溫和翻牌配對，培養小朋友專注力同邏輯思維。",
-    "en": "Zero-timer, pressure-free visual patterns, odd-one-out reasoning, and gentle memory matching for calm focus."
+    "zh": "零倒计时、无焦虑压力的视觉规律推演、多维分类找不同与温和翻牌配对：从 L1 基础 AB/AAB 规律进阶到 L2 三色 ABC 规律与 6 对空间记忆。",
+    "yue": "零倒數計時、冇壓力嘅視覺規律推演、多維分類搵唔同同溫和翻牌配對：由 L1 基礎 AB/AAB 規律進階到 L2 三色 ABC 規律同 6 對空間記憶。",
+    "en": "Zero-timer, pressure-free visual patterns, attribute sorting, and gentle memory matching progressing from L1 basics to L2 ABC patterns and 6-pair spatial memory."
   },
   "languages": ["yue", "zh", "en"],
   "age_range": [4, 9],
@@ -27,6 +27,12 @@
       "file": "activities/calm-logic-lab.json",
       "level": 1,
       "tags": ["focus", "patterns", "logic", "memory", "calm"]
+    },
+    {
+      "id": "spatial-and-sorting",
+      "file": "activities/spatial-and-sorting.json",
+      "level": 2,
+      "tags": ["focus", "patterns", "abc-pattern", "sorting", "memory", "calm"]
     }
   ]
 }

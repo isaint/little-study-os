@@ -8,7 +8,8 @@
   var state = {
     catalog: [],
     activities: [],
-    activeDomain: 'book', // book | phonics | math | science | habit | art | focus
+    activeDomain: 'home', // home | garden | book | phonics | math | science | habit | art | focus
+    preferredActivityId: null,
     filter: 'all', // all | kids4 | fav
     lang: 'yue',     // yue | zh | en
     dual: false,     // 双语对照
@@ -149,6 +150,19 @@
         var rest = loadTrackQueue().filter(function (item) { return !doneSet[item.event_id]; });
         saveTrackQueue(rest);
       }
+      if (res && res.rewards && res.rewards.length) {
+        var lastReward = res.rewards[res.rewards.length - 1];
+        if (lastReward && lastReward.newly_unlocked_sticker) {
+          var st = lastReward.newly_unlocked_sticker;
+          var sname = moduleCtx.t(st.name, st.id || '');
+          showToast('💧 +1 水滴！解锁新贴纸 ' + (st.emoji || '⭐') + ' ' + sname + '，去「🌳 花园」看看吧！');
+        } else {
+          showToast('💧 收集到 1 滴成长水滴！可以去「🌳 花园」给小树浇水哦');
+        }
+        if (state.activeDomain === 'home') {
+          renderActiveDomain();
+        }
+      }
     }).catch(function () {
       // keep queued offline
     }).finally(function () {
@@ -184,7 +198,7 @@
     savePrefs();
     renderChildChip();
     showToast('已切换为 ' + next.avatar + ' ' + next.name);
-    if (state.activeDomain === 'art') {
+    if (state.activeDomain === 'home' || state.activeDomain === 'garden' || state.activeDomain === 'art') {
       renderActiveDomain();
     }
   }
@@ -228,17 +242,50 @@
       if (window.LSModules && window.LSModules.Safety && window.LSModules.Safety.notifyActivityComplete) {
         window.LSModules.Safety.notifyActivityComplete();
       }
+    },
+    navigateToDomain: function (domain, opts) {
+      if (!domain) return;
+      opts = opts || {};
+      if (opts.lang && (opts.lang === 'yue' || opts.lang === 'zh' || opts.lang === 'en') && opts.lang !== state.lang) {
+        state.lang = opts.lang;
+        savePrefs();
+        syncLangPills();
+      }
+      state.preferredActivityId = opts.activityId || null;
+      switchDomain(domain);
+      try { window.scrollTo(0, 0); } catch (e) {}
+    },
+    openBook: function (storyId, preferredLang) {
+      if (!storyId) return;
+      if (preferredLang && (preferredLang === 'yue' || preferredLang === 'zh' || preferredLang === 'en') && preferredLang !== state.lang) {
+        state.lang = preferredLang;
+        savePrefs();
+        syncLangPills();
+      }
+      openStory(storyId);
+    },
+    openBedtime: function () {
+      openBedtimeForStory(null);
     }
   };
 
   function filterActivitiesByDomain(domain) {
-    return state.activities.filter(function (a) {
+    var list = state.activities.filter(function (a) {
       return a && a.domain === domain;
     });
+    if (state.preferredActivityId && list.length > 1) {
+      var pref = state.preferredActivityId;
+      list.sort(function (a, b) {
+        if (a.id === pref) return -1;
+        if (b.id === pref) return 1;
+        return 0;
+      });
+    }
+    return list;
   }
 
   function renderActiveDomain() {
-    var dom = state.activeDomain || 'book';
+    var dom = state.activeDomain || 'home';
     var btns = document.querySelectorAll('.domain-btn');
     for (var i = 0; i < btns.length; i++) {
       var isAct = btns[i].getAttribute('data-domain') === dom;
@@ -257,7 +304,11 @@
     if (els.moduleStage) els.moduleStage.classList.remove('hidden');
 
     var mods = window.LSModules || {};
-    if (dom === 'phonics' && mods.renderPhonics) {
+    if (dom === 'home' && mods.renderHome) {
+      mods.renderHome(els.moduleStage, moduleCtx);
+    } else if (dom === 'garden' && mods.renderGarden) {
+      mods.renderGarden(els.moduleStage, moduleCtx);
+    } else if (dom === 'phonics' && mods.renderPhonics) {
       mods.renderPhonics(els.moduleStage, filterActivitiesByDomain('phonics'), moduleCtx);
     } else if (dom === 'math' && mods.renderMath) {
       mods.renderMath(els.moduleStage, filterActivitiesByDomain('math'), moduleCtx);
@@ -273,6 +324,11 @@
   function switchDomain(domain) {
     if (!domain) return;
     stopAudio();
+    if (domain !== state.activeDomain) {
+      if (domain === 'home' || domain === 'garden' || domain === 'book' || domain === 'art') {
+        state.preferredActivityId = null;
+      }
+    }
     state.activeDomain = domain;
     renderActiveDomain();
   }
@@ -495,7 +551,11 @@
     state.currentStory = null;
     els.readerOverlay.classList.add('hidden');
     document.body.style.overflow = '';
-    renderShelf();
+    if (state.activeDomain === 'book') {
+      renderShelf();
+    } else if (state.activeDomain === 'home' || state.activeDomain === 'garden') {
+      renderActiveDomain();
+    }
   }
 
   function renderJyutpingHtml(tokens) {
@@ -987,6 +1047,7 @@
         state.children = st.children || [];
         renderChildChip();
         flushTrackQueue(false);
+        renderActiveDomain();
         if (window.LSModules && window.LSModules.Safety) {
           Promise.resolve(window.LSModules.Safety.init(moduleCtx)).then(function () {
             if (els.btnBedtimeHeader && window.LSModules.Safety.isBedtimeWindow && window.LSModules.Safety.isBedtimeWindow()) {
@@ -999,12 +1060,17 @@
           .then(function (d) {
             if (d && d.activities) {
               state.activities = d.activities;
-              if (state.activeDomain !== 'book') renderActiveDomain();
+              if (state.activeDomain !== 'book' && state.activeDomain !== 'home' && state.activeDomain !== 'garden') {
+                renderActiveDomain();
+              }
             }
           })
           .catch(function () {});
       })
-      .catch(function () {});
+      .catch(function () {
+        state.activeDomain = 'book';
+        renderActiveDomain();
+      });
 
     setInterval(function () { flushTrackQueue(false); }, 15000);
     window.addEventListener('online', function () { flushTrackQueue(false); });
@@ -1025,7 +1091,7 @@
       .then(function (r) { return r.json(); })
       .then(function (data) {
         state.catalog = data.stories || [];
-        renderShelf();
+        if (state.activeDomain === 'book') renderShelf();
       })
       .catch(function (err) {
         els.bookGrid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:60px 20px;color:#B03020;">无法读取 catalog.json，请通过本地 HTTP 服务打开（不要用 file:// 直接双击）：' + escHtml(err.message) + '</div>';

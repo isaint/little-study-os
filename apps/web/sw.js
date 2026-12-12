@@ -1,5 +1,5 @@
 /* LittleStudy OS Offline Service Worker */
-var CACHE_SHELL = 'littlestudy-shell-v2';
+var CACHE_SHELL = 'littlestudy-shell-v3';
 var CACHE_MEDIA = 'littlestudy-media-v1';
 
 var SHELL_ASSETS = [
@@ -7,6 +7,8 @@ var SHELL_ASSETS = [
   './styles.css',
   './app.js',
   './modules/safety.js',
+  './modules/home.js',
+  './modules/garden.js',
   './modules/phonics.js',
   './modules/math.js',
   './modules/explore.js',

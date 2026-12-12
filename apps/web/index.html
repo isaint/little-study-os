@@ -39,10 +39,12 @@
     </div>
   </header>
 
-  <!-- 六大成长领域导航坞 -->
+  <!-- 成长学习中心导航坞 -->
   <nav class="domain-dock-wrap" aria-label="学习领域切换">
     <div class="domain-dock" id="domainDock" role="tablist">
-      <button class="domain-btn active" data-domain="book" role="tab" aria-selected="true">📚 绘本</button>
+      <button class="domain-btn active" data-domain="home" role="tab" aria-selected="true">🏠 今日</button>
+      <button class="domain-btn" data-domain="garden" role="tab" aria-selected="false">🌳 花园</button>
+      <button class="domain-btn" data-domain="book" role="tab" aria-selected="false">📚 绘本</button>
       <button class="domain-btn" data-domain="phonics" role="tab" aria-selected="false">🔤 拼读</button>
       <button class="domain-btn" data-domain="math" role="tab" aria-selected="false">🧮 数感</button>
       <button class="domain-btn" data-domain="science" role="tab" aria-selected="false">🔬 探索</button>
@@ -54,7 +56,7 @@
 
   <!-- 主内容区 -->
   <main class="shelf-wrap">
-    <div id="bookSection">
+    <div id="bookSection" class="hidden">
       <div class="filter-bar">
         <div class="filter-tabs" role="tablist">
           <button class="filter-tab active" data-filter="all">📚 全部绘本</button>
@@ -67,8 +69,8 @@
       <section class="book-grid" id="bookGrid" aria-label="绘本列表"></section>
     </div>
 
-    <!-- 互动学习模块舞台（拼读 / 数感 / 科学 / 习惯 / 创作 / 专注） -->
-    <section id="moduleStage" class="module-stage hidden" aria-live="polite"></section>
+    <!-- 互动学习模块舞台（今日中心 / 成长花园 / 拼读 / 数感 / 科学 / 习惯 / 创作 / 专注） -->
+    <section id="moduleStage" class="module-stage" aria-live="polite"></section>
   </main>
 
   <!-- 沉浸式绘本阅读器 -->
@@ -120,6 +122,8 @@
   <div class="toast hidden" id="toast"></div>
 
   <script src="./modules/safety.js"></script>
+  <script src="./modules/home.js"></script>
+  <script src="./modules/garden.js"></script>
   <script src="./modules/phonics.js"></script>
   <script src="./modules/math.js"></script>
   <script src="./modules/explore.js"></script>

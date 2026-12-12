@@ -1,7 +1,7 @@
 {
   "spec_version": "1.0",
   "id": "starter-habits-feelings",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "domain": "habit",
   "title": {
     "zh": "情绪天气站与好习惯（CC0 示范包）",
@@ -9,12 +9,12 @@
     "en": "Feelings Weather Station & Good Habits (CC0 Demo Pack)"
   },
   "description": {
-    "zh": "三语情绪认知、泡泡呼吸放松与睡前视觉打卡清单，温和陪伴孩子建立情绪调节力与生活规律。",
-    "yue": "三語情緒認知、泡泡呼吸放鬆同睡前視覺打卡清單，溫和陪伴小朋友建立情緒調節力同生活規律。",
-    "en": "Trilingual social-emotional check-in, bubble breathing calm-down, and visual bedtime routine checklist."
+    "zh": "三语情绪认知、社交友善选择、泡泡与海星五指呼吸放松，以及早晚视觉打卡清单，温和陪伴孩子建立情绪调节力与生活独立性。",
+    "yue": "三語情緒認知、社交友善選擇、泡泡同海星五指呼吸放鬆，以及早晚視覺打卡清單，溫和陪伴小朋友建立情緒調節力同生活獨立性。",
+    "en": "Progressive trilingual SEL & habits pack (L1 feelings weather & bedtime to L2 morning independence, kindness choices & starfish breathing)."
   },
   "languages": ["yue", "zh", "en"],
-  "age_range": [3, 7],
+  "age_range": [3, 8],
   "level": 1,
   "license": "CC0-1.0",
   "attribution": {
@@ -27,6 +27,12 @@
       "file": "activities/feelings-and-routines.json",
       "level": 1,
       "tags": ["sel", "emotions", "breathing", "bedtime-routine"]
+    },
+    {
+      "id": "morning-and-kindness",
+      "file": "activities/morning-and-kindness.json",
+      "level": 2,
+      "tags": ["sel", "morning-routine", "kindness", "independence", "breathing"]
     }
   ]
 }

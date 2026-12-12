@@ -1,7 +1,7 @@
 {
   "spec_version": "1.0",
   "id": "starter-phonics-garden",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "domain": "phonics",
   "title": {
     "zh": "自然拼读小花园（CC0 示范包）",
@@ -9,12 +9,12 @@
     "en": "Phonics Nature Garden (CC0 Demo Pack)"
   },
   "description": {
-    "zh": "三语自然拼读与识字点读卡片：配合英语自然拼读音素、普通话拼音、粤语粤拼与原创矢量插画，轻松开启语言启蒙。",
-    "yue": "三語自然拼讀同識字點讀卡片：配合英語自然拼讀音素、普通話拼音、粵語粵拼同原創插畫，輕鬆開啟語言啟蒙。",
-    "en": "Trilingual tap-to-learn phonics cards pairing English phonemes, Mandarin Pinyin, Cantonese Jyutping, and original CC0 SVG art."
+    "zh": "三语自然拼读与识字点读卡片：从 L1 大自然与动物启蒙词卡进阶到 L2 英语 CVC 三音素拼读，配合普通话拼音、粤语粤拼与原创矢量插画。",
+    "yue": "三語自然拼讀同識字點讀卡片：由 L1 大自然同動物啟蒙詞卡進階到 L2 英語 CVC 三音素拼讀，配合普通話拼音、粵語粵拼同原創插畫。",
+    "en": "Progressive trilingual phonics cards (L1 nature & animal vocabulary to L2 English CVC blending) with Mandarin Pinyin, Cantonese Jyutping, and original CC0 SVG art."
   },
   "languages": ["yue", "zh", "en"],
-  "age_range": [3, 7],
+  "age_range": [3, 8],
   "level": 1,
   "license": "CC0-1.0",
   "attribution": {
@@ -29,6 +29,19 @@
       "cover": "media/01.svg",
       "level": 1,
       "tags": ["phonics", "nature", "trilingual", "vocabulary"]
+    },
+    {
+      "id": "phonics-animals-friends",
+      "file": "activities/phonics-animals-friends.json",
+      "cover": "media/07.svg",
+      "level": 1,
+      "tags": ["phonics", "animals", "trilingual", "vocabulary"]
+    },
+    {
+      "id": "phonics-cvc-blending",
+      "file": "activities/phonics-cvc-blending.json",
+      "level": 2,
+      "tags": ["phonics", "cvc", "blending", "decodable", "trilingual"]
     }
   ]
 }

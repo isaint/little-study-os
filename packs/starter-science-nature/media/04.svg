@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560">
+  <defs>
+    <linearGradient id="spaceSplit" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FFF8E1"/>
+      <stop offset="45%" stop-color="#B3E5FC"/>
+      <stop offset="65%" stop-color="#3F51B5"/>
+      <stop offset="100%" stop-color="#1A237E"/>
+    </linearGradient>
+    <clipPath id="earthClip">
+      <circle cx="430" cy="285" r="142"/>
+    </clipPath>
+  </defs>
+  <rect width="800" height="560" fill="url(#spaceSplit)"/>
+  <!-- Twinkling stars on night side -->
+  <g fill="#FFF59D">
+    <circle cx="635" cy="95" r="5"/>
+    <circle cx="715" cy="148" r="6"/>
+    <circle cx="678" cy="235" r="4"/>
+    <circle cx="745" cy="312" r="5.5"/>
+    <circle cx="655" cy="422" r="5"/>
+    <circle cx="725" cy="468" r="4"/>
+    <circle cx="595" cy="482" r="3.5"/>
+  </g>
+  <!-- Crescent moon on right -->
+  <circle cx="696" cy="186" r="34" fill="#FFF176"/>
+  <circle cx="710" cy="176" r="28" fill="#283593"/>
+  <!-- Glowing Sun on left -->
+  <circle cx="112" cy="285" r="112" fill="#FFE082" opacity="0.38"/>
+  <circle cx="112" cy="285" r="84" fill="#FFD54F" stroke="#FFB300" stroke-width="5"/>
+  <!-- Light rays toward Earth -->
+  <g stroke="#FFB74D" stroke-width="8" stroke-linecap="round" opacity="0.88">
+    <line x1="214" y1="210" x2="270" y2="232"/>
+    <line x1="218" y1="285" x2="274" y2="285"/>
+    <line x1="214" y1="360" x2="270" y2="338"/>
+  </g>
+  <!-- Earth tilted axis line -->
+  <line x1="472" y1="108" x2="388" y2="462" stroke="#CFD8DC" stroke-width="6" stroke-dasharray="10 10" stroke-linecap="round"/>
+  <!-- Earth globe -->
+  <g clip-path="url(#earthClip)">
+    <!-- Ocean -->
+    <circle cx="430" cy="285" r="142" fill="#4FC3F7"/>
+    <!-- Friendly continents -->
+    <ellipse cx="362" cy="242" rx="56" ry="44" transform="rotate(-16 362 242)" fill="#81C784"/>
+    <ellipse cx="388" cy="355" rx="46" ry="38" transform="rotate(14 388 355)" fill="#66BB6A"/>
+    <ellipse cx="502" cy="250" rx="54" ry="48" transform="rotate(18 502 250)" fill="#81C784"/>
+    <ellipse cx="496" cy="356" rx="42" ry="32" fill="#66BB6A"/>
+    <!-- Night shadow half on the right side -->
+    <rect x="430" y="130" width="160" height="310" fill="#1A237E" opacity="0.52"/>
+  </g>
+  <!-- Earth outline -->
+  <circle cx="430" cy="285" r="142" fill="none" stroke="#FFFFFF" stroke-width="5" opacity="0.65"/>
+  <!-- Gentle curved spin arrow around Earth -->
+  <path d="M352 468 Q430 500 508 468" fill="none" stroke="#FFD54F" stroke-width="8" stroke-linecap="round"/>
+  <polygon points="522,462 498,456 506,480" fill="#FFD54F"/>
+  <!-- Cute smiling expression on day side -->
+  <circle cx="368" cy="272" r="7" fill="#3E2723"/>
+  <circle cx="404" cy="272" r="7" fill="#3E2723"/>
+  <path d="M372 292 Q386 306 400 292" fill="none" stroke="#3E2723" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- Sleepy closed eyes on night side -->
+  <path d="M462 276 Q472 284 482 276" fill="none" stroke="#E3F2FD" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M498 276 Q508 284 518 276" fill="none" stroke="#E3F2FD" stroke-width="4.5" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560">
+  <defs>
+    <linearGradient id="seedSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E1F5FE"/>
+      <stop offset="100%" stop-color="#FFFDE7"/>
+    </linearGradient>
+    <linearGradient id="soilGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#A1887F"/>
+      <stop offset="100%" stop-color="#795548"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="560" fill="url(#seedSky)"/>
+  <!-- Warm sun in top right -->
+  <circle cx="705" cy="96" r="54" fill="#FFD54F"/>
+  <circle cx="705" cy="96" r="74" fill="#FFE082" opacity="0.38"/>
+  <!-- Rich soil layer -->
+  <rect x="0" y="340" width="800" height="220" fill="url(#soilGrad)"/>
+  <path d="M0 340 Q100 328 200 340 T400 340 T600 340 T800 340 L800 356 L0 356 Z" fill="#8D6E63"/>
+  <!-- Soil pebbles -->
+  <g fill="#5D4037" opacity="0.35">
+    <circle cx="88" cy="472" r="9"/>
+    <circle cx="242" cy="505" r="7"/>
+    <circle cx="485" cy="492" r="10"/>
+    <circle cx="715" cy="470" r="8"/>
+  </g>
+  <!-- Stage 1: Seed + water drops (left) -->
+  <g fill="#4FC3F7">
+    <path d="M132 232 C132 232 122 252 122 260 A10 10 0 0 0 142 260 C142 252 132 232 132 232 Z"/>
+    <path d="M174 256 C174 256 165 274 165 281 A9 9 0 0 0 183 281 C183 274 174 256 174 256 Z"/>
+  </g>
+  <ellipse cx="152" cy="410" rx="34" ry="24" transform="rotate(-18 152 410)" fill="#D7A86E" stroke="#A16B36" stroke-width="4"/>
+  <circle cx="144" cy="406" r="3.5" fill="#4E342E"/>
+  <circle cx="160" cy="404" r="3.5" fill="#4E342E"/>
+  <path d="M146 416 Q153 422 160 415" fill="none" stroke="#4E342E" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Arrow 1 -> 2 -->
+  <path d="M235 285 Q272 266 304 285" fill="none" stroke="#90A4AE" stroke-width="6" stroke-linecap="round"/>
+  <polygon points="315,289 296,275 299,297" fill="#90A4AE"/>
+
+  <!-- Stage 2: Sprouting root & tiny shoot (center) -->
+  <g stroke="#FFF8E1" stroke-width="6" fill="none" stroke-linecap="round">
+    <path d="M396 426 Q390 462 372 486"/>
+    <path d="M396 426 Q406 468 424 490"/>
+    <path d="M396 446 Q396 474 398 502"/>
+  </g>
+  <path d="M396 392 Q396 336 404 294" fill="none" stroke="#81C784" stroke-width="10" stroke-linecap="round"/>
+  <ellipse cx="384" cy="294" rx="22" ry="12" transform="rotate(-28 384 294)" fill="#AED581"/>
+  <ellipse cx="422" cy="296" rx="20" ry="11" transform="rotate(26 422 296)" fill="#81C784"/>
+  <ellipse cx="396" cy="410" rx="34" ry="24" transform="rotate(-12 396 410)" fill="#D7A86E" stroke="#A16B36" stroke-width="4"/>
+
+  <!-- Arrow 2 -> 3 -->
+  <path d="M476 285 Q512 266 544 285" fill="none" stroke="#90A4AE" stroke-width="6" stroke-linecap="round"/>
+  <polygon points="555,289 536,275 539,297" fill="#90A4AE"/>
+
+  <!-- Stage 3: Tall leafy seedling (right) -->
+  <g stroke="#FFF8E1" stroke-width="6" fill="none" stroke-linecap="round">
+    <path d="M635 352 Q615 415 586 458"/>
+    <path d="M635 352 Q635 426 632 496"/>
+    <path d="M635 352 Q658 415 686 462"/>
+    <path d="M624 410 Q602 428 594 440"/>
+    <path d="M648 418 Q670 434 678 446"/>
+  </g>
+  <path d="M635 352 Q630 272 638 192" fill="none" stroke="#43A047" stroke-width="14" stroke-linecap="round"/>
+  <ellipse cx="592" cy="264" rx="46" ry="22" transform="rotate(-24 592 264)" fill="#66BB6A"/>
+  <ellipse cx="680" cy="252" rx="46" ry="22" transform="rotate(22 680 252)" fill="#81C784"/>
+  <ellipse cx="602" cy="190" rx="42" ry="20" transform="rotate(-32 602 190)" fill="#81C784"/>
+  <ellipse cx="672" cy="186" rx="42" ry="20" transform="rotate(30 672 186)" fill="#AED581"/>
+  <!-- Tiny flower bud on top -->
+  <circle cx="638" cy="166" r="14" fill="#FFD54F"/>
+</svg>

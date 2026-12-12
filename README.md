@@ -19,7 +19,10 @@ Commercial learning tablets often lock families into closed ROMs, repetitive dri
 - **Engine & Content Decoupled**: The codebase stays lightweight (MIT). Learning content lives in portable **Content Packs** (`packs/`), each carrying its own open license and attribution.
 - **Child-Safe by Design**: Zero ads, zero third-party trackers, zero dark patterns (no loot boxes, no streak-loss anxiety), natural stopping points, and parent PIN isolation. See [CHILD_SAFE_PLEDGE.md](CHILD_SAFE_PLEDGE.md).
 - **Trilingual & Voice-First**: Built for pre-readers and early readers with synchronized word-by-word karaoke highlighting, instant language switching (e.g., Cantonese `yue` / Mandarin `zh` / English `en`), and Web Speech fallback.
-- **Long-Term Family Memory**: Local SQLite stores multi-child profiles, reading duration, language exposure balance, streaks, and CSV exports—with optional cloud backup adapters.
+- **Learning Center Engine (v1.2)**: Guided **Today's 3-Step Adventure** ("今日 3 步小冒险") hosted by a voice-first Panda companion, balancing unread stories, underrepresented languages, and least-practiced domains alongside Montessori free-choice rooms.
+- **Growth Sticker Garden & Spaced Mastery**: Completing books, phonics, math, science missions, routines, or drawings earns water drops and deterministic collectible stickers (zero loot-box RNG, zero streak-loss anxiety) to decorate a never-wilting 5-stage Growing Tree, backed by gentle spaced-repetition reviews (1d → 3d → 7d → 14d).
+- **Parent Learning Coach**: Weekly coaching insights in `/dashboard` plus 1-click **Pin to Today's Adventure** so parents can weave upcoming real-world trips or family topics right into Step 1.
+- **Long-Term Family Memory**: Local SQLite stores multi-child profiles, reading duration, language exposure balance, mastery milestones, and CSV exports—with optional cloud backup adapters.
 - **BYO-AI Content Factory**: Create personalized multilingual picture books or learning packs using free local/Edge TTS or your own OpenAI / Azure / Ollama providers.
 
 ---

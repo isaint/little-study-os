@@ -71,7 +71,7 @@ def main() -> int:
                 except Exception:
                     time.sleep(0.1)
             assert health and health["status"] == "ok", health
-            assert health["packs"] == 6 and health["books"] == 1 and health["activities"] >= 6, health
+            assert health["packs"] == 6 and health["books"] == 1 and health["activities"] >= 13, health
             print("1. /healthz OK:", health)
 
             class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -108,10 +108,10 @@ def main() -> int:
             with opener.open(f"{base}/", timeout=5) as r:
                 html = r.read().decode("utf-8")
                 assert r.status == 200 and "LittleStudy" in html and "domainDock" in html
-            for mod in ("safety.js", "phonics.js", "math.js", "explore.js", "art.js"):
+            for mod in ("safety.js", "home.js", "garden.js", "phonics.js", "math.js", "explore.js", "art.js"):
                 with opener.open(f"{base}/modules/{mod}", timeout=5) as r:
                     assert r.status == 200 and len(r.read()) > 500
-            print("4. PWA shell + 5 frontend modules served OK")
+            print("4. PWA shell + 7 frontend modules served OK")
 
             st, _, cat = req_json("/data/catalog.json")
             assert st == 200 and len(cat["stories"]) == 1 and cat["stories"][0]["id"] == "cc0-little-panda-day"
@@ -239,7 +239,46 @@ def main() -> int:
             assert st == 200 and dl["ok"]
             print("11. Creation delete OK")
 
-            print("ALL 11 V1.0 E2E TESTS PASSED!")
+            # v1.2 Learning Center: Daily Plan, Parent Pinning, Sticker Garden & Weekly Insights
+            st, _, pin = req_json(
+                "/api/admin/assignments",
+                {
+                    "child_id": "kid-1",
+                    "item_type": "activity",
+                    "item_id": "make-ten-bridge",
+                    "domain": "math",
+                    "note": "Practice Make-10 together!",
+                },
+            )
+            assert st == 200 and pin["ok"] and pin["id"]
+
+            st, _, plan = req_json("/api/learning/plan?child_id=kid-1")
+            assert st == 200 and len(plan["today_steps"]) == 3
+            assert plan["today_steps"][0]["item_id"] == "make-ten-bridge"
+            assert plan["today_steps"][0]["pinned_by_parent"] is True
+            assert plan["garden"]["water_drops"] >= 2
+            assert len(plan["garden"]["unlocked_stickers"]) >= 3
+            print("12. Learning Center Daily Plan + Parent Pin + Mastery Rewards OK")
+
+            st, _, wt = req_json("/api/learning/garden/water", {"child_id": "kid-1"})
+            assert st == 200 and wt["ok"] and wt["garden"]["tree_xp"] >= 1
+            unlocked = wt["garden"]["unlocked_stickers"]
+            st, _, stk = req_json(
+                "/api/learning/garden/stickers",
+                {"child_id": "kid-1", "placed": [{"id": unlocked[0], "x": 25, "y": 30}, {"id": unlocked[-1], "x": 70, "y": 65}]},
+                method="PUT",
+            )
+            assert st == 200 and stk["ok"] and len(stk["garden"]["placed_stickers"]) == 2
+            print("13. Growth Garden watering + interactive sticker placement OK")
+
+            st, _, ins = req_json("/api/admin/insights?child_id=kid-1")
+            assert st == 200 and ins["summary_text"] and len(ins["insights"]) >= 1
+            assert len(ins["available_items"]) >= 14 and len(ins["pending_assignments"]) == 1
+            st, _, del_pin = req_json(f"/api/admin/assignments/{pin['id']}", method="DELETE")
+            assert st == 200 and del_pin["ok"]
+            print("14. Parent Weekly Coaching Insights + Assignment lifecycle OK")
+
+            print("ALL 14 V1.2 E2E TESTS PASSED!")
             return 0
         finally:
             server.should_exit = True

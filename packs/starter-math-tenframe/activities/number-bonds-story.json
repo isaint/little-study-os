@@ -1,0 +1,76 @@
+{
+  "id": "number-bonds-story",
+  "activity_type": "number_bonds",
+  "title": {
+    "yue": "生活故事數學：數嘅分合大冒險",
+    "zh": "生活故事数学：数的分合大冒险",
+    "en": "Real-Life Story Math: Number Bonds"
+  },
+  "level": 3,
+  "rounds": [
+    {
+      "whole": 7,
+      "part_a": 4,
+      "choices": [2, 3, 4],
+      "token_emoji": "🍎",
+      "prompt": {
+        "yue": "野餐籃一共有 7 個蘋果，其中 4 個係紅蘋果，咁另外有幾個係青蘋果呢？",
+        "zh": "野餐篮里一共有 7 个苹果，其中 4 个是红苹果，那另外有几个是青苹果呢？",
+        "en": "Our picnic basket has 7 apples in total. 4 are red apples—how many are green apples?"
+      },
+      "parent_tip": {
+        "yue": "陪小朋友把故事講成『全部 7 個，一邊 4 個，另一邊幾多個？』由生活情境自然理解減法同分合。",
+        "zh": "带孩子把应用题画成『整体 7，一部分 4，另一部分是几？』，不背口诀也能看懂加减互逆关系。",
+        "en": "Frame the story as 'whole = 7, one part = 4, missing part = ?' to connect word problems directly to number bonds."
+      }
+    },
+    {
+      "whole": 9,
+      "part_a": 5,
+      "choices": [3, 4, 5],
+      "token_emoji": "🦆",
+      "prompt": {
+        "yue": "公園池塘一共有 9 隻小鴨仔，有 5 隻落咗水游緊泳，仲有幾隻企喺草地上面？",
+        "zh": "公园池塘边一共有 9 只小鸭子，5 只正在水里游泳，还有几只在草地上玩呢？",
+        "en": "9 little ducks visit the pond. 5 are swimming in the water—how many are resting on the grass?"
+      },
+      "parent_tip": {
+        "yue": "試下用『接著數』策略：記住水入面有 5 隻，伸出手指由 6 數到 9（6、7、8、9），數咗 4 隻就係答案！",
+        "zh": "鼓励孩子从 5 接着往后数到 9（6、7、8、9），伸出了 4 根手指，就轻松找到草地上的 4 只小鸭。",
+        "en": "Try counting on from 5 to 9 ('6, 7, 8, 9')—4 fingers raised means 4 ducks are on the grass!"
+      }
+    },
+    {
+      "whole": 10,
+      "part_a": 6,
+      "choices": [3, 4, 5],
+      "token_emoji": "⭐",
+      "prompt": {
+        "yue": "今晚天上有 10 粒小星星，6 粒閃得好光亮，仲有幾粒怕醜躲喺雲朵後面呢？",
+        "zh": "今晚夜空有 10 颗小星星，6 颗闪得亮晶晶，还有几颗害羞地躲在云朵后面呢？",
+        "en": "10 stars live in the night sky. 6 shine brightly—how many shy stars are peeking behind a cloud?"
+      },
+      "parent_tip": {
+        "yue": "呢題正好用返剛剛學過嘅湊十法：諗起 6 同 4 係好朋友，一眼就知躲埋嘅係 4 粒小星星！",
+        "zh": "把前面学的凑十法用到故事里：想到 6 和 4 是凑十好朋友，马上就能算出藏着 4 颗小星星。",
+        "en": "Apply the Make-10 bridge in a story! Remembering 6 and 4 make 10 reveals the 4 shy stars right away."
+      }
+    },
+    {
+      "whole": 8,
+      "part_a": 3,
+      "choices": [4, 5, 6],
+      "token_emoji": "🎈",
+      "prompt": {
+        "yue": "生日會綁咗 8 個彩色氣球，其中 3 個係藍色氣球，咁黃色氣球有幾個呢？",
+        "zh": "生日会绑了 8 个彩色气球，其中 3 个是蓝色气球，那么黄色气球有几个呢？",
+        "en": "We tied 8 colorful balloons for a party. 3 are blue—how many are yellow balloons?"
+      },
+      "parent_tip": {
+        "yue": "答完之後可以同小朋友反過嚟講：『3 個藍色加 5 個黃色係 8 個，5 加 3 一樣係 8！』感受加法交換律。",
+        "zh": "答对后不妨反过来聊聊：『3 个蓝气球加 5 个黄气球是 8 个，5 加 3 也一样是 8！』体验加法交换律。",
+        "en": "After solving, swap the parts aloud ('3 blue + 5 yellow = 8, and 5 + 3 = 8 too!') to feel addition flexibility."
+      }
+    }
+  ]
+}

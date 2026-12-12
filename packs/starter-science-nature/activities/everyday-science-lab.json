@@ -1,0 +1,192 @@
+{
+  "id": "everyday-science-lab",
+  "activity_type": "science_explorer",
+  "title": {
+    "yue": "生活小科學實驗室：奇妙原理睇真啲",
+    "zh": "生活小科学实验室：奇妙原理看仔细",
+    "en": "Everyday Science Lab: Kitchen & Sky Wonders"
+  },
+  "level": 2,
+  "rounds": [
+    {
+      "question": {
+        "yue": "點解會有日頭同夜晚呢？",
+        "zh": "为什么会有白天和黑夜呢？",
+        "en": "Why do we have day and night?"
+      },
+      "emoji": "🌍",
+      "image": "media/04.svg",
+      "steps": [
+        {
+          "emoji": "☀️",
+          "title": {
+            "yue": "第一步：太陽好似一盞大燈照住地球",
+            "zh": "第一步：太阳像一盏大灯照亮地球",
+            "en": "Step 1: The Sun Shines Like a Giant Lamp"
+          },
+          "text": {
+            "yue": "太陽發出暖暖嘅光，但地球係圓波波，一次只係可以照到面向太陽嗰一半。",
+            "zh": "太阳发出明亮温暖的光，但地球是个大圆球，同一时间只能照亮朝向太阳的那一半。",
+            "en": "The sun shines bright warm light, but because Earth is round like a ball, sunlight only reaches half of it at once."
+          }
+        },
+        {
+          "emoji": "🔄",
+          "title": {
+            "yue": "第二步：地球每日慢慢自轉一圈",
+            "zh": "第二步：地球每天慢慢自转一圈",
+            "en": "Step 2: Earth Spins Gently Every Day"
+          },
+          "text": {
+            "yue": "地球就好似慢慢轉緊嘅陀螺，每日 24 小時穩定自轉一圈，帶住我哋輪流見到太陽同星空。",
+            "zh": "地球就像一个稳稳旋转的小陀螺，每 24 小时自转一圈，带着我们轮流迎接阳光和星空。",
+            "en": "Earth spins gently like a slow top, making one full turn every 24 hours so every place gets both sunshine and starlight."
+          }
+        },
+        {
+          "emoji": "🌙",
+          "title": {
+            "yue": "第三步：轉向陽光係日頭，背住係夜晚",
+            "zh": "第三步：面向太阳是白天，背向太阳是黑夜",
+            "en": "Step 3: Facing Light Is Day, Shade Is Night"
+          },
+          "text": {
+            "yue": "當我哋屋企轉到面向太陽就係日頭；轉到背向太陽嘅陰影面，就係安靜休息嘅夜晚啦！",
+            "zh": "当我们住的地方转到面向太阳时就是白天；转到背向太阳的影子里，就是安静睡觉的夜晚啦！",
+            "en": "When our home turns toward the sun, it is daytime; when it turns into Earth's cozy shadow, it is nighttime!"
+          }
+        }
+      ],
+      "offline_mission": {
+        "yue": "離開螢幕小實驗：搵個橙當地球、喺上面貼粒小貼紙代表屋企，熄燈後用手電筒當太陽照住個橙，慢慢轉動個橙，睇下小貼紙點樣由日頭變夜晚！",
+        "zh": "离开屏幕小实验：拿一个橙子当地球、贴一颗小贴纸代表我们家，拉上窗帘用手电筒当太阳照着橙子，慢慢转动橙子，看看小贴纸怎样从白天转进黑夜！",
+        "en": "Screen-to-Real Experiment: Stick a tiny dot on an orange to mark your home, dim the lights, shine a flashlight like the sun, and slowly spin the orange to watch day turn into night!"
+      },
+      "parent_tip": {
+        "yue": "問下小朋友：『當我哋依家夜晚準備瞓覺嗰陣，地球另一邊嘅小朋友係咪正喺度食早餐？』打開空間想像力！",
+        "zh": "顺便聊聊：『当我们晚上准备睡觉时，地球另一边的小朋友是不是正在吃早饭呢？』帮孩子建立空间概念。",
+        "en": "Ask 'While we get ready for bed, could a child on the opposite side of Earth be eating breakfast?' to spark spatial thinking!"
+      }
+    },
+    {
+      "question": {
+        "yue": "一粒細細粒種子點樣長成一棵植物呢？",
+        "zh": "一粒小小的种子怎么长成一棵植物呢？",
+        "en": "How does a tiny seed grow into a plant?"
+      },
+      "emoji": "🌱",
+      "image": "media/05.svg",
+      "steps": [
+        {
+          "emoji": "💧",
+          "title": {
+            "yue": "第一步：飲飽暖水，小種子醒啦",
+            "zh": "第一步：喝饱清水，小种子苏醒啦",
+            "en": "Step 1: Water Wakes Up the Sleepy Seed"
+          },
+          "text": {
+            "yue": "每粒種子入面都收埋一個植物寶寶同小便當。飲飽水分、感受到溫暖之後，外殼就會變軟打開！",
+            "zh": "每粒种子里都藏着一个植物宝宝和自带的营养小便当。喝饱水、感到温暖时，种皮就会变软醒来！",
+            "en": "Every seed holds a tiny baby plant and packed food inside. Warmth and water soften its coat and wake it up!"
+          }
+        },
+        {
+          "emoji": "🌿",
+          "title": {
+            "yue": "第二步：白白小根向下鑽，綠芽向上伸",
+            "zh": "第二步：小白根向下扎，嫩绿芽向上钻",
+            "en": "Step 2: Roots Reach Down, Sprout Reaches Up"
+          },
+          "text": {
+            "yue": "小根先向下伸展，企穩腳步吸收水分；跟著嫩綠色嘅小芽努力向上探頭，去搵陽光。",
+            "zh": "细细的白根先向下伸展，站稳脚跟并吸收水分；接着嫩绿的小芽使劲向上探出头，去寻找阳光。",
+            "en": "First, little white roots grow downward to drink water and hold tight. Next, a green sprout pushes upward toward the light!"
+          }
+        },
+        {
+          "emoji": "🌻",
+          "title": {
+            "yue": "第三步：打開綠葉，自己用陽光整營養",
+            "zh": "第三步：展开绿叶，用阳光自己做营养",
+            "en": "Step 3: Green Leaves Make Food From Sunshine"
+          },
+          "text": {
+            "yue": "葉仔展開之後，就可以接住陽光、空氣同水，源源不絕幫植物長高長大！",
+            "zh": "绿叶展开后，小苗就能用阳光、空气和水自己制造营养，一天天越长越强壮啦！",
+            "en": "Once green leaves open wide, the young plant turns sunshine, air, and water into food to grow taller every day!"
+          }
+        }
+      ],
+      "offline_mission": {
+        "yue": "離開螢幕小實驗：搵張摺疊濕廚房紙鋪喺透明杯入面，放幾粒綠豆或者紅豆貼喺杯壁，擺喺有光嘅窗邊保持濕潤，連續 5 日畫下佢發芽嘅變化！",
+        "zh": "离开屏幕小实验：把一张湿润的厨房纸铺在透明杯里，放 3 颗绿豆或黄豆靠在杯壁上，放在明亮窗边保持微湿，连续 5 天观察并画出小根和绿芽的成长！",
+        "en": "Screen-to-Real Experiment: Line a clear cup with a damp paper towel, tuck 3 dried beans against the glass near a bright window, keep the towel moist, and draw how the roots and sprouts grow over 5 days!"
+      },
+      "parent_tip": {
+        "yue": "每日朝早陪小朋友檢查濕紙巾仲濕唔濕、幫小豆豆量下高咗幾多，用耐心體會生命成長嘅奇蹟。",
+        "zh": "每天早晨一起看看湿纸巾干没干、给发芽的小豆拍张照或画张图，培养持续观察和照料生命的习惯。",
+        "en": "Check the damp towel together each morning and sketch the sprout—daily observation builds scientific patience and care."
+      }
+    },
+    {
+      "question": {
+        "yue": "點解番梘一碰到，細菌污糟就好似嚇走咁呢？",
+        "zh": "为什么肥皂一碰到，细菌和脏东西就像跑走了一样？",
+        "en": "Why does soap make germs run away?"
+      },
+      "emoji": "🫧",
+      "image": "media/06.svg",
+      "steps": [
+        {
+          "emoji": "💧",
+          "title": {
+            "yue": "第一步：水面有一層隱形嘅『拉手網』",
+            "zh": "第一步：水面有一层看不见的『拉手膜』",
+            "en": "Step 1: Water Holds Hands Across the Surface"
+          },
+          "text": {
+            "yue": "水分子喺水面會緊緊拖住手，形成一層有彈性嘅水面張力膜，令輕輕嘅灰塵同油脂浮喺表面。",
+            "zh": "水分子在水面紧紧手拉手，形成一层看不见的弹性薄膜（表面张力），让轻飘飘的灰尘和油脂浮在上面。",
+            "en": "Water molecules hold hands tightly at the surface like a stretchy skin—called surface tension—so tiny specks float on top."
+          }
+        },
+        {
+          "emoji": "🧼",
+          "title": {
+            "yue": "第二步：番梘有『親水』同『抓油』兩隻小手",
+            "zh": "第二步：肥皂有『拉水』和『抓油』两只小手",
+            "en": "Step 2: Soap Breaks the Skin and Grabs Grease"
+          },
+          "text": {
+            "yue": "番梘一落水，會馬上拉開水面張力，仲用抓油嗰邊包住污糟同細菌外殼，唔畀佢哋黐住皮膚。",
+            "zh": "肥皂一碰到水，就会迅速打破表面张力；它一手抓油污和细菌外膜、一手拉住清水，把脏东西包起来。",
+            "en": "Soap breaks that stretchy surface right away! One end grabs greasy dirt and germ coats while the other end holds onto water."
+          }
+        },
+        {
+          "emoji": "✨",
+          "title": {
+            "yue": "第三步：清水一沖，乾乾淨淨！",
+            "zh": "第三步：清水一冲，全部带走！",
+            "en": "Step 3: Rinsing Washes Them All Away!"
+          },
+          "text": {
+            "yue": "搓夠 20 秒泡泡再用清水沖乾淨，被番梘包住嘅細菌同污糟就會全部跟住水流走啦！",
+            "zh": "用肥皂认真搓出泡泡 20 秒再用流动清水冲一冲，被包裹住的细菌和灰尘就乖乖顺着水流走啦！",
+            "en": "Wash with soapy bubbles for 20 seconds and rinse with clean water—the trapped germs zoom right down the drain!"
+          }
+        }
+      ],
+      "offline_mission": {
+        "yue": "離開螢幕小實驗：喺淺碟裝滿清水，輕輕撒少少胡椒粉當『小灰塵』；先用乾淨手指點一下，再蘸一滴洗潔精點落水面中間，睇下胡椒粉係咪瞬間彈開晒去碟邊！",
+        "zh": "离开屏幕小实验：在浅盘里装满清水，轻轻撒一点胡椒粉当『小细菌』；手指蘸一滴洗洁精或洗手液轻点水面中央，看看胡椒粉是不是一秒钟齐刷刷逃到盘子边！",
+        "en": "Screen-to-Real Experiment: Fill a shallow bowl with water and sprinkle a pinch of black pepper on top. Dip one fingertip in a drop of dish soap and touch the center—watch the pepper zoom to the edges!"
+      },
+      "parent_tip": {
+        "yue": "做完胡椒粉實驗後，下次返屋企洗手唱住 20 秒生日歌，小朋友會自然記得點解一定要用番梘搓手！",
+        "zh": "做完胡椒粉表面张力实验后，孩子会直观明白『为什么单用清水冲不干净，要用肥皂认真搓 20 秒』。",
+        "en": "After the pepper-and-soap trick, kids naturally remember why 20 seconds of soapy handwashing works so much better than water alone!"
+      }
+    }
+  ]
+}

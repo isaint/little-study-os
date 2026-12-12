@@ -1,7 +1,7 @@
 {
   "spec_version": "1.0",
   "id": "starter-math-tenframe",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "domain": "math",
   "title": {
     "zh": "蒙氏十格阵与数的分合（CC0 示范包）",
@@ -9,17 +9,17 @@
     "en": "Montessori Ten-Frame & Number Bonds (CC0 Demo Pack)"
   },
   "description": {
-    "zh": "示范非绘本类学科内容包结构：通过具象十格阵与数的分合培养 1–10 数感、凑五与凑十心算基础。",
-    "yue": "示範非繪本類學科內容包結構：透過具象十格陣同數嘅分合培養 1–10 數感、湊五同湊十心算基礎。",
-    "en": "Demonstrates non-book Content Pack Spec v1 with concrete Ten-Frame counting and Number Bonds to 10."
+    "zh": "从 L1 十格阵点数到 L2 凑十魔法桥、再到 L3 生活故事数的分合，循序渐进建立 1–10 数感与心算策略。",
+    "yue": "由 L1 十格陣點數到 L2 湊十魔法橋、再到 L3 生活故事數嘅分合，循序漸進建立 1–10 數感同心算策略。",
+    "en": "Progressive Montessori math pack from L1 Ten-Frame counting to L2 Make-10 mental-math bridges and L3 real-life story Number Bonds."
   },
   "languages": ["yue", "zh", "en"],
-  "age_range": [4, 7],
+  "age_range": [4, 8],
   "level": 1,
   "license": "CC0-1.0",
   "attribution": {
     "author": "LittleStudy OS Contributors",
-    "notes": "Public domain math starter pack illustrating non-book Content Pack v1 structure."
+    "notes": "Public domain math starter pack illustrating progressive L1-L3 non-book Content Pack v1 structure."
   },
   "items": [
     {
@@ -29,10 +29,22 @@
       "tags": ["number-sense", "subitizing", "ten-frame", "counting-on"]
     },
     {
+      "id": "make-ten-bridge",
+      "file": "activities/make-ten-bridge.json",
+      "level": 2,
+      "tags": ["ten-frame", "make-ten", "mental-math", "bridge-ten"]
+    },
+    {
       "id": "number-bonds-to-10",
       "file": "activities/number-bonds-to-10.json",
       "level": 2,
       "tags": ["number-bonds", "make-ten", "early-addition"]
+    },
+    {
+      "id": "number-bonds-story",
+      "file": "activities/number-bonds-story.json",
+      "level": 3,
+      "tags": ["number-bonds", "story-math", "word-problems", "addition-subtraction"]
     }
   ]
 }

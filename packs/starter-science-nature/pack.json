@@ -1,7 +1,7 @@
 {
   "spec_version": "1.0",
   "id": "starter-science-nature",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "domain": "science",
   "title": {
     "zh": "自然十万个为什么（CC0 示范包）",
@@ -9,9 +9,9 @@
     "en": "Nature Wonder Explorer (CC0 Demo Pack)"
   },
   "description": {
-    "zh": "三语自然科普小探索：用三个生活里的好奇心问题配原创插画与『离开屏幕去做』小实验，点燃观察力。",
-    "yue": "三語自然科普小探索：用三個生活入面嘅好奇心問題配原創插畫同『離開螢幕去做』小實驗，點燃觀察力。",
-    "en": "Trilingual curiosity explorations with original CC0 SVG art and Screen-to-Real hands-on nature missions."
+    "zh": "三语自然与生活科普小探索：包含 L1 自然好奇问题与 L2 生活小科学实验室，配原创矢量插画与『离开屏幕去做』亲子小实验。",
+    "yue": "三語自然同生活科普小探索：包含 L1 自然好奇問題同 L2 生活小科學實驗室，配原創插畫同『離開螢幕去做』親子小實驗。",
+    "en": "Progressive trilingual science explorations (L1 nature wonders to L2 everyday experiments) with original CC0 SVG art and Screen-to-Real hands-on missions."
   },
   "languages": ["yue", "zh", "en"],
   "age_range": [4, 8],
@@ -29,6 +29,13 @@
       "cover": "media/01.svg",
       "level": 1,
       "tags": ["science", "nature", "curiosity", "screen-to-real"]
+    },
+    {
+      "id": "everyday-science-lab",
+      "file": "activities/everyday-science-lab.json",
+      "cover": "media/04.svg",
+      "level": 2,
+      "tags": ["science", "experiments", "earth", "plants", "hygiene", "screen-to-real"]
     }
   ]
 }

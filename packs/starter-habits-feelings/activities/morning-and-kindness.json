@@ -1,0 +1,180 @@
+{
+  "id": "morning-and-kindness",
+  "activity_type": "habit_routine",
+  "title": {
+    "yue": "晨間小幫手同友善好選擇",
+    "zh": "晨间小帮手与友善好选择",
+    "en": "Morning Little Helper & Kindness Choices"
+  },
+  "level": 2,
+  "rounds": [
+    {
+      "kind": "routine",
+      "title": {
+        "yue": "🌅 晨間小幫手清單",
+        "zh": "🌅 晨间小帮手清单",
+        "en": "🌅 Morning Little Helper"
+      },
+      "prompt": {
+        "yue": "早安晨間小幫手！完成每一步就輕輕剔一下，自己準備好迎接開心嘅一日啦！",
+        "zh": "早安晨间小帮手！每完成一步就轻轻打个勾，自己准备好迎接元气满满的一天吧！",
+        "en": "Good morning, Little Helper! Tap each step as you finish to start your day feeling proud and ready!"
+      },
+      "items": [
+        {
+          "id": "wake-up-smile",
+          "emoji": "☀️",
+          "label": {
+            "yue": "伸個懶腰起身微笑講早安",
+            "zh": "伸个懒腰起床微笑道早安",
+            "en": "Wake Up & Smile"
+          }
+        },
+        {
+          "id": "brush-teeth",
+          "emoji": "🪥",
+          "label": {
+            "yue": "認真刷牙洗乾淨塊面",
+            "zh": "认真刷牙洗净小脸",
+            "en": "Brush Teeth"
+          }
+        },
+        {
+          "id": "get-dressed",
+          "emoji": "👕",
+          "label": {
+            "yue": "自己著好整齊靚衫",
+            "zh": "自己穿好整齐衣服",
+            "en": "Get Dressed"
+          }
+        },
+        {
+          "id": "eat-breakfast",
+          "emoji": "🥣",
+          "label": {
+            "yue": "開開心心食營養早餐",
+            "zh": "开开心心吃营养早餐",
+            "en": "Eat Breakfast"
+          }
+        },
+        {
+          "id": "pack-backpack",
+          "emoji": "🎒",
+          "label": {
+            "yue": "執好水壺同小書包準備出發",
+            "zh": "装好水壶和小书包准备出发",
+            "en": "Pack Backpack"
+          }
+        }
+      ],
+      "parent_tip": {
+        "yue": "朝早由小朋友自己逐格剔完 5 步清單，減少催促，等佢喺獨立完成入面儲滿自信心！",
+        "zh": "早上把主动权交给孩子的 5 步视觉清单，用『你接下来准备勾选哪一项？』代替催促，培养自主感。",
+        "en": "Ask 'Which morning step do you want to check off next?' to build calm, child-led independence without rushing."
+      }
+    },
+    {
+      "kind": "feelings",
+      "title": {
+        "yue": "💛 友善同分享好選擇",
+        "zh": "💛 友善与分享好选择",
+        "en": "💛 Kindness & Sharing Choices"
+      },
+      "prompt": {
+        "yue": "友善小劇場：點一下每一個暖心好選擇，睇下點樣用溫柔嘅說話同朋友相處！",
+        "zh": "友善小剧场：点一点每一个暖心好选择，看看怎样用温柔的话语和伙伴友好相处！",
+        "en": "Kindness & Sharing Choices: Tap each warm choice to practice friendly words with others!"
+      },
+      "emotions": [
+        {
+          "id": "taking-turns",
+          "emoji": "🔄",
+          "label": {
+            "yue": "輪流一齊玩",
+            "zh": "轮流一起玩",
+            "en": "Taking Turns"
+          },
+          "tip": {
+            "yue": "可以笑住講：『你先玩完呢一次，下一次到我好嗎？』大家輪流玩更開心！",
+            "zh": "可以笑着说：『你先玩这一轮，下一轮换我好吗？』轮流玩让两个人都开心！",
+            "en": "Try saying warmly: 'You can go first, and may I have the next turn?' Taking turns keeps play fun for everyone!"
+          }
+        },
+        {
+          "id": "saying-sorry",
+          "emoji": "💛",
+          "label": {
+            "yue": "溫柔講聲對唔住",
+            "zh": "温柔说声对不起",
+            "en": "Saying Sorry Gently"
+          },
+          "tip": {
+            "yue": "唔小心撞到或者整喊朋友時，望住佢講：『對唔住，你有冇整親？我幫你吖。』真係好勇敢！",
+            "zh": "不小心碰到或让伙伴难过时，看着对方说：『对不起，你还好吗？我能帮什么忙？』真诚道歉最勇敢！",
+            "en": "Look kindly and say: 'I am sorry I bumped you. Are you okay? How can I help?' Gentle apologies show real courage!"
+          }
+        },
+        {
+          "id": "helping-friend",
+          "emoji": "🤝",
+          "label": {
+            "yue": "主動幫手小夥伴",
+            "zh": "主动帮助小伙伴",
+            "en": "Helping a Friend"
+          },
+          "tip": {
+            "yue": "見到朋友積木倒晒或者拎唔動嘢，伸出小手講：『我同你一齊執啦！』暖心又可靠！",
+            "zh": "看到小伙伴积木倒了或东西掉了，伸出小手说：『我来和你一起捡吧！』助人让人心里亮晶晶。",
+            "en": "Spot a friend whose blocks tumbled? Offer a hand: 'Want me to help pick these up with you?' Kindness grows joy!"
+          }
+        },
+        {
+          "id": "asking-politely",
+          "emoji": "🌸",
+          "label": {
+            "yue": "有禮貌輕聲問",
+            "zh": "有礼貌轻声问",
+            "en": "Asking Politely"
+          },
+          "tip": {
+            "yue": "想借蠟筆或者請人幫手嗰陣，加多句『唔該』同『多謝』，溫柔嘅聲音好似魔法咁有效！",
+            "zh": "想借蜡笔或请别人帮忙时，用温柔的声音加上『请问』和『谢谢』，礼貌的话语就像小魔法！",
+            "en": "Use a gentle voice with 'Please may I borrow this?' and 'Thank you!'—kind words open friendly doors."
+          }
+        }
+      ],
+      "parent_tip": {
+        "yue": "同小朋友角色扮演呢四個小場景，喺屋企輕鬆練習講友善句子，出到去遇見朋友就會自然用出嚟！",
+        "zh": "平时用玩偶和孩子角色扮演这四个社交小场景，把『轮流、道歉、帮忙、礼貌问』变成自然习惯。",
+        "en": "Role-play these four kindness moments with stuffed animals at home so gentle social words feel easy in real life."
+      }
+    },
+    {
+      "kind": "breathing",
+      "title": {
+        "yue": "⭐ 海星五指靜心呼吸",
+        "zh": "⭐ 海星五指静心呼吸",
+        "en": "⭐ Starfish 5-Finger Breathing"
+      },
+      "prompt": {
+        "yue": "海星五指平靜呼吸：張開一隻手好似小海星，用另一隻手嘅食指沿住手指慢慢爬山吸氣、停一停、落山呼氣！",
+        "zh": "海星五指平静呼吸：张开一只手像小海星，用另一只手的食指沿着手指慢慢上山吸气、停一停、下山呼气！",
+        "en": "Starfish 5-Finger Calm Breathing: Spread one hand like a starfish and slowly trace up each finger as you breathe in, pause at the tip, and trace down as you breathe out!"
+      },
+      "inhale_sec": 3,
+      "hold_sec": 2,
+      "exhale_sec": 4,
+      "cycles": 3,
+      "cue": {
+        "yue": "沿手指上山吸氣（3秒）→ 指尖停一停（2秒）→ 慢慢落山長長呼氣（4秒）",
+        "zh": "沿手指上山吸气（3秒）→ 指尖停一停（2秒）→ 慢慢下山长长呼气（4秒）",
+        "en": "Trace up a finger & inhale (3s) -> Pause at the tip (2s) -> Trace down & breathe out slowly (4s)"
+      },
+      "parent_tip": {
+        "yue": "呼氣時間比吸氣稍長（3-2-4），配搭手指觸覺描邊，無論喺學校定屋企，小朋友隨時攤開手就可以自我安撫。",
+        "zh": "比吸气略长的呼气（3-2-4 节拍）配合手指触觉追踪，能帮孩子快速放松神经，是一生受用的随身平静工具。",
+        "en": "Tracing fingers with a longer exhale (3-2-4) pairs gentle touch with slow breathing—a portable calm tool kids can use anywhere."
+      }
+    }
+  ]
+}

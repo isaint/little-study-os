@@ -1,0 +1,180 @@
+{
+  "id": "phonics-cvc-blending",
+  "activity_type": "phonics_cards",
+  "title": {
+    "yue": "自然拼讀進階：CVC 三音素拼讀",
+    "zh": "自然拼读进阶：CVC 三音素拼读",
+    "en": "Phonics Blending: CVC Decodable Words"
+  },
+  "level": 2,
+  "rounds": [
+    {
+      "word": {
+        "en": "cat",
+        "zh": "猫",
+        "yue": "貓"
+      },
+      "phonetic": {
+        "en": "/k/ + /æ/ + /t/ → cat",
+        "zh": "māo",
+        "yue": "maau1"
+      },
+      "syllables": {
+        "en": ["c", "a", "t"],
+        "zh": ["猫"],
+        "yue": ["貓"]
+      },
+      "emoji": "🐱",
+      "sentence": {
+        "en": "The cat sat on a soft mat.",
+        "zh": "小猫坐在软软的垫子上。",
+        "yue": "隻貓坐喺張軟墊上面。"
+      },
+      "parent_tip": {
+        "yue": "先逐個點讀 c-a-t 三個音素，再用手指由左至右掃過三個字母，一口氣拼成 cat！",
+        "zh": "先逐个点读 c-a-t 三个音素，再用手指从左往右划过三个字母，像滑滑梯一样连读成 cat！",
+        "en": "Tap each letter c-a-t, then slide a finger underneath left-to-right to blend them smoothly into 'cat'."
+      }
+    },
+    {
+      "word": {
+        "en": "dog",
+        "zh": "狗",
+        "yue": "狗"
+      },
+      "phonetic": {
+        "en": "/d/ + /ɒ/ + /g/ → dog",
+        "zh": "gǒu",
+        "yue": "gau2"
+      },
+      "syllables": {
+        "en": ["d", "o", "g"],
+        "zh": ["狗"],
+        "yue": ["狗"]
+      },
+      "emoji": "🐶",
+      "sentence": {
+        "en": "The dog can jog by the log.",
+        "zh": "小狗沿着圆木欢快地慢跑。",
+        "yue": "隻狗仔喺大木頭旁邊開心咁慢跑。"
+      },
+      "parent_tip": {
+        "yue": "發短元音 o (/ɒ/) 時嘴巴輕輕張圓，拼完 dog 可以試下把 d 換成 l，變成押韻詞 log！",
+        "zh": "发短元音 o (/ɒ/) 时嘴巴轻轻张圆；拼完 dog 后，可以一起玩换首字母游戏：dog → log。",
+        "en": "Make a round mouth for short 'o' (/ɒ/), then play a rhyme swap: change 'd' to 'l' for 'log'!"
+      }
+    },
+    {
+      "word": {
+        "en": "sun",
+        "zh": "太阳",
+        "yue": "太陽"
+      },
+      "phonetic": {
+        "en": "/s/ + /ʌ/ + /n/ → sun",
+        "zh": "tài yáng",
+        "yue": "taai3 joeng4"
+      },
+      "syllables": {
+        "en": ["s", "u", "n"],
+        "zh": ["太", "阳"],
+        "yue": ["太", "陽"]
+      },
+      "emoji": "☀️",
+      "sentence": {
+        "en": "We run and play in the warm sun.",
+        "zh": "我们在温暖的太阳下奔跑玩耍。",
+        "yue": "我哋喺暖笠笠嘅太陽下面跑嚟跑去玩。"
+      },
+      "parent_tip": {
+        "yue": "s 同 n 都係可以拖長嘅連續音，慢慢拉長 sss-uuu-nnn，小朋友好容易聽出整個詞！",
+        "zh": "s 和 n 都是可以拉长的连续音，试着慢慢连成 sss-uuu-nnn，孩子特别容易听懂拼读原理。",
+        "en": "Because /s/ and /n/ can stretch smoothly (sss-uuu-nnn), 'sun' is one of the easiest CVC words to blend!"
+      }
+    },
+    {
+      "word": {
+        "en": "bus",
+        "zh": "公交车",
+        "yue": "巴士"
+      },
+      "phonetic": {
+        "en": "/b/ + /ʌ/ + /s/ → bus",
+        "zh": "gōng jiāo chē",
+        "yue": "baa1 si2"
+      },
+      "syllables": {
+        "en": ["b", "u", "s"],
+        "zh": ["公", "交", "车"],
+        "yue": ["巴", "士"]
+      },
+      "emoji": "🚌",
+      "sentence": {
+        "en": "The bright yellow bus stops for us.",
+        "zh": "亮黄色的公交车慢慢停下来等我们。",
+        "yue": "架鮮黃色嘅巴士停低等我哋上車。"
+      },
+      "parent_tip": {
+        "yue": "比較下 sun 同 bus 中間同樣嘅短元音 u (/ʌ/)，順便留意粵語『巴士』同英語 bus 嘅趣味音譯！",
+        "zh": "比较 sun 和 bus 中间相同的短元音 u (/ʌ/)，还可以聊聊粤语『巴士』和英语 bus 的有趣联系。",
+        "en": "Spot the same short 'u' (/ʌ/) sound in 'sun' and 'bus'—and notice how Cantonese 'baa1 si2' sounds just like 'bus'!"
+      }
+    },
+    {
+      "word": {
+        "en": "hat",
+        "zh": "帽子",
+        "yue": "帽"
+      },
+      "phonetic": {
+        "en": "/h/ + /æ/ + /t/ → hat",
+        "zh": "mào zi",
+        "yue": "mou2"
+      },
+      "syllables": {
+        "en": ["h", "a", "t"],
+        "zh": ["帽", "子"],
+        "yue": ["帽"]
+      },
+      "emoji": "👒",
+      "sentence": {
+        "en": "Put on a sun hat before we go out.",
+        "zh": "出门前戴上一顶遮阳小帽子吧。",
+        "yue": "出街之前記得戴返頂太陽帽呀。"
+      },
+      "parent_tip": {
+        "yue": "發 /h/ 時好似冬天對手心輕輕哈氣；把 cat 嘅開頭換成 h 就變成 hat，認識 -at 詞族！",
+        "zh": "发 /h/ 就像对着手心轻轻哈一口暖气；把 cat 的首字母换成 h 就是 hat，认识 -at 词族！",
+        "en": "Feel a warm puff of air on your palm for /h/, then link 'hat' with 'cat' as part of the '-at' word family."
+      }
+    },
+    {
+      "word": {
+        "en": "cup",
+        "zh": "杯子",
+        "yue": "杯"
+      },
+      "phonetic": {
+        "en": "/k/ + /ʌ/ + /p/ → cup",
+        "zh": "bēi zi",
+        "yue": "bui1"
+      },
+      "syllables": {
+        "en": ["c", "u", "p"],
+        "zh": ["杯", "子"],
+        "yue": ["杯"]
+      },
+      "emoji": "🥤",
+      "sentence": {
+        "en": "Drink cool water from your own cup.",
+        "zh": "用自己的小杯子喝一杯清凉的水。",
+        "yue": "用自己隻小水杯飲啖清涼嘅水啦。"
+      },
+      "parent_tip": {
+        "yue": "結尾 /p/ 係輕輕吐氣嘅清輔音，唔好加多餘嘅『坡』尾音，可以拎起自己隻水杯講一次 cup！",
+        "zh": "词尾 /p/ 是轻吐气音，不要拖出多余的『坡』音；读完可以举起自己的水杯说一声 cup！",
+        "en": "Keep the final /p/ crisp and quiet (avoid adding 'uh'), then tap a real cup on the table and say 'cup'!"
+      }
+    }
+  ]
+}

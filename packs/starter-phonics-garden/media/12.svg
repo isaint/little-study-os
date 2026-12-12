@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560">
+  <defs>
+    <linearGradient id="beeSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E3F2FD"/>
+      <stop offset="100%" stop-color="#FFFDE7"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="560" fill="url(#beeSky)"/>
+  <!-- Meadow & flowers -->
+  <ellipse cx="400" cy="540" rx="480" ry="110" fill="#AED581"/>
+  <!-- Flower 1 -->
+  <line x1="185" y1="510" x2="185" y2="415" stroke="#66BB6A" stroke-width="10" stroke-linecap="round"/>
+  <g transform="translate(185,405)">
+    <circle cx="0" cy="-22" r="18" fill="#F48FB1"/>
+    <circle cx="21" cy="-7" r="18" fill="#F48FB1"/>
+    <circle cx="13" cy="18" r="18" fill="#F48FB1"/>
+    <circle cx="-13" cy="18" r="18" fill="#F48FB1"/>
+    <circle cx="-21" cy="-7" r="18" fill="#F48FB1"/>
+    <circle cx="0" cy="0" r="16" fill="#FFD54F"/>
+  </g>
+  <!-- Flower 2 -->
+  <line x1="628" y1="515" x2="628" y2="410" stroke="#66BB6A" stroke-width="10" stroke-linecap="round"/>
+  <g transform="translate(628,400)">
+    <circle cx="0" cy="-24" r="19" fill="#CE93D8"/>
+    <circle cx="22" cy="-7" r="19" fill="#CE93D8"/>
+    <circle cx="14" cy="19" r="19" fill="#CE93D8"/>
+    <circle cx="-14" cy="19" r="19" fill="#CE93D8"/>
+    <circle cx="-22" cy="-7" r="19" fill="#CE93D8"/>
+    <circle cx="0" cy="0" r="17" fill="#FFF176"/>
+  </g>
+  <!-- Dotted flight path -->
+  <path d="M120 260 Q210 185 268 242" fill="none" stroke="#90CAF9" stroke-width="6" stroke-dasharray="10 12" stroke-linecap="round"/>
+  <!-- Bee wings -->
+  <ellipse cx="385" cy="166" rx="44" ry="64" transform="rotate(-24 385 166)" fill="#FFFFFF" opacity="0.88" stroke="#B3E5FC" stroke-width="5"/>
+  <ellipse cx="452" cy="172" rx="40" ry="58" transform="rotate(20 452 172)" fill="#FFFFFF" opacity="0.82" stroke="#B3E5FC" stroke-width="5"/>
+  <!-- Cute stinger tip -->
+  <polygon points="274,262 246,274 278,284" fill="#5D4037"/>
+  <!-- Bee plump body -->
+  <ellipse cx="415" cy="264" rx="138" ry="96" fill="#FFD54F"/>
+  <!-- Brown stripes -->
+  <path d="M342 182 Q358 264 342 346" fill="none" stroke="#5D4037" stroke-width="26"/>
+  <path d="M404 170 Q420 264 404 358" fill="none" stroke="#5D4037" stroke-width="26"/>
+  <!-- Antennae -->
+  <path d="M510 190 Q528 145 554 142" fill="none" stroke="#5D4037" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="556" cy="142" r="8" fill="#5D4037"/>
+  <path d="M486 184 Q498 142 520 132" fill="none" stroke="#5D4037" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="522" cy="132" r="8" fill="#5D4037"/>
+  <!-- Smiling face -->
+  <circle cx="494" cy="244" r="14" fill="#3E2723"/>
+  <circle cx="498" cy="239" r="4.5" fill="#FFFFFF"/>
+  <circle cx="478" cy="272" r="14" fill="#FF8A65" opacity="0.55"/>
+  <path d="M498 282 Q518 296 534 276" fill="none" stroke="#3E2723" stroke-width="6" stroke-linecap="round"/>
+</svg>

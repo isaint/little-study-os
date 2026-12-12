@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560">
+  <defs>
+    <linearGradient id="dogSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E1F5FE"/>
+      <stop offset="100%" stop-color="#FFFDE7"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="560" fill="url(#dogSky)"/>
+  <!-- Soft lawn hills -->
+  <ellipse cx="260" cy="530" rx="360" ry="125" fill="#AED581"/>
+  <ellipse cx="590" cy="540" rx="340" ry="120" fill="#81C784"/>
+  <!-- Wagging tail -->
+  <path d="M512 405 Q586 362 598 308" fill="none" stroke="#D7995B" stroke-width="26" stroke-linecap="round"/>
+  <path d="M622 302 Q634 316 628 334 M638 296 Q652 314 644 336" fill="none" stroke="#FFB74D" stroke-width="5" stroke-linecap="round"/>
+  <!-- Puppy body -->
+  <ellipse cx="400" cy="402" rx="122" ry="90" fill="#E6AD70"/>
+  <ellipse cx="400" cy="422" rx="64" ry="54" fill="#FFF3E0"/>
+  <!-- Collar & gold tag -->
+  <path d="M322 328 Q400 364 478 328" fill="none" stroke="#EF5350" stroke-width="18" stroke-linecap="round"/>
+  <circle cx="400" cy="360" r="14" fill="#FFD54F" stroke="#F9A825" stroke-width="3"/>
+  <!-- Floppy ears -->
+  <ellipse cx="278" cy="250" rx="42" ry="82" transform="rotate(18 278 250)" fill="#B87A3D"/>
+  <ellipse cx="522" cy="250" rx="42" ry="82" transform="rotate(-18 522 250)" fill="#B87A3D"/>
+  <!-- Puppy head -->
+  <ellipse cx="400" cy="236" rx="114" ry="98" fill="#E6AD70"/>
+  <!-- Cute eye patch -->
+  <ellipse cx="348" cy="224" rx="40" ry="34" fill="#B87A3D" opacity="0.48"/>
+  <!-- Snout -->
+  <ellipse cx="400" cy="276" rx="58" ry="42" fill="#FFF3E0"/>
+  <!-- Eyes -->
+  <circle cx="352" cy="224" r="15" fill="#3E2723"/>
+  <circle cx="448" cy="224" r="15" fill="#3E2723"/>
+  <circle cx="357" cy="218" r="5" fill="#FFFFFF"/>
+  <circle cx="453" cy="218" r="5" fill="#FFFFFF"/>
+  <!-- Nose, smile & happy tongue -->
+  <ellipse cx="400" cy="260" rx="18" ry="13" fill="#4E342E"/>
+  <ellipse cx="395" cy="256" rx="5" ry="3" fill="#8D6E63"/>
+  <path d="M400 273 L400 284 M376 284 Q400 306 424 284" fill="none" stroke="#4E342E" stroke-width="6" stroke-linecap="round"/>
+  <path d="M388 292 Q400 322 412 292 Z" fill="#FF8A80"/>
+  <!-- Front paws -->
+  <ellipse cx="348" cy="472" rx="34" ry="22" fill="#FFF3E0" stroke="#D7995B" stroke-width="4"/>
+  <ellipse cx="452" cy="472" rx="34" ry="22" fill="#FFF3E0" stroke="#D7995B" stroke-width="4"/>
+  <!-- Playful ball -->
+  <circle cx="196" cy="458" r="36" fill="#4FC3F7"/>
+  <path d="M168 438 Q196 458 224 438 M168 478 Q196 458 224 478" fill="none" stroke="#FFF176" stroke-width="7" stroke-linecap="round"/>
+</svg>

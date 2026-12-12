@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560">
+  <defs>
+    <linearGradient id="duckSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E0F7FA"/>
+      <stop offset="100%" stop-color="#FFFDE7"/>
+    </linearGradient>
+    <linearGradient id="duckPond" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#81D4FA"/>
+      <stop offset="100%" stop-color="#4FC3F7"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="560" fill="url(#duckSky)"/>
+  <!-- Pond -->
+  <rect x="0" y="345" width="800" height="215" fill="url(#duckPond)"/>
+  <!-- Lily pads -->
+  <ellipse cx="145" cy="422" rx="68" ry="22" fill="#81C784"/>
+  <polygon points="188,422 215,412 215,432" fill="#4FC3F7"/>
+  <ellipse cx="662" cy="442" rx="74" ry="24" fill="#66BB6A"/>
+  <polygon points="612,442 586,432 586,452" fill="#4FC3F7"/>
+  <!-- Water ripples -->
+  <ellipse cx="400" cy="414" rx="185" ry="30" fill="none" stroke="#E1F5FE" stroke-width="5" opacity="0.8"/>
+  <ellipse cx="400" cy="424" rx="225" ry="38" fill="none" stroke="#E1F5FE" stroke-width="3.5" opacity="0.55"/>
+  <!-- Duck tail -->
+  <path d="M270 335 Q214 310 228 362 Q248 390 296 382 Z" fill="#FFD54F"/>
+  <!-- Duck body -->
+  <ellipse cx="388" cy="354" rx="126" ry="74" fill="#FFE082"/>
+  <!-- Wing -->
+  <ellipse cx="364" cy="356" rx="74" ry="42" transform="rotate(-8 364 356)" fill="#FFD54F" stroke="#FFCA28" stroke-width="4"/>
+  <!-- Head tuft -->
+  <path d="M446 144 Q456 112 476 130 Q494 114 494 146" fill="#FFE082"/>
+  <!-- Duck head -->
+  <circle cx="468" cy="222" r="78" fill="#FFE082"/>
+  <!-- Eye & cheek -->
+  <circle cx="496" cy="208" r="13" fill="#3E2723"/>
+  <circle cx="500" cy="203" r="4.5" fill="#FFFFFF"/>
+  <circle cx="476" cy="236" r="14" fill="#FFAB91" opacity="0.6"/>
+  <!-- Orange bill -->
+  <ellipse cx="556" cy="232" rx="44" ry="22" fill="#FF9800"/>
+  <path d="M524 234 Q556 248 594 230" fill="none" stroke="#E65100" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- Tiny water droplets -->
+  <circle cx="290" cy="245" r="7" fill="#B3E5FC"/>
+  <circle cx="264" cy="272" r="5" fill="#B3E5FC"/>
+  <circle cx="628" cy="295" r="6" fill="#B3E5FC"/>
+</svg>
