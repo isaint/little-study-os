@@ -157,6 +157,13 @@ def init_db() -> None:
                     completed_at INTEGER NOT NULL DEFAULT 0
                 );
                 CREATE INDEX IF NOT EXISTS idx_assign_child_status ON parent_assignments(child_id, status, created_at DESC);
+                CREATE TABLE IF NOT EXISTS imported_packs (
+                    id TEXT PRIMARY KEY,
+                    manifest_json TEXT NOT NULL,
+                    zip_blob BLOB NOT NULL,
+                    source_url TEXT NOT NULL DEFAULT '',
+                    installed_at INTEGER NOT NULL
+                );
                 """
             )
 

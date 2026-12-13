@@ -392,7 +392,85 @@ def main() -> int:
             assert st == 200 and del_pub["ok"]
             print("18. v1.8 AI One-Click Trilingual Picture Book Generator + BYO-AI Config OK")
 
-            print("ALL 18 V1.8 E2E TESTS PASSED!")
+            # v1.9 Community Content Pack Import / Export / Uninstall Lifecycle
+            import io as _io, zipfile as _zf
+            st, _, plist = req_json("/api/admin/packs")
+            assert st == 200 and len(plist["packs"]) >= 6
+            # Export a bundled starter pack as .zip
+            with opener.open(f"{base}/api/admin/packs/starter-little-panda/export.zip", timeout=5) as r:
+                exported_zip = r.read()
+                assert r.status == 200 and exported_zip[:2] == b"PK"
+            # Repack under a GitHub-style subfolder with a new community pack ID & story ID
+            repack = _io.BytesIO()
+            with _zf.ZipFile(_io.BytesIO(exported_zip), "r") as zsrc, _zf.ZipFile(repack, "w") as zdst:
+                for info in zsrc.infolist():
+                    raw = zsrc.read(info)
+                    if info.filename == "pack.json":
+                        m = json.loads(raw.decode("utf-8"))
+                        m["id"] = "community-e2e-pack"
+                        m["items"][0]["id"] = "community-e2e-story"
+                        raw = json.dumps(m).encode("utf-8")
+                    elif info.filename.startswith("stories/") and info.filename.endswith(".json"):
+                        sdata = json.loads(raw.decode("utf-8"))
+                        sdata["id"] = "community-e2e-story"
+                        raw = json.dumps(sdata).encode("utf-8")
+                    zdst.writestr("gh-repo-main/" + info.filename, raw)
+            # Upload & install community pack
+            st, _, imp = req_json(
+                "/api/admin/packs/import-upload",
+                {
+                    "filename": "community-e2e-pack.zip",
+                    "zip_base64": base64.b64encode(repack.getvalue()).decode("ascii"),
+                },
+            )
+            assert st == 200 and imp["ok"] and imp["pack_id"] == "community-e2e-pack"
+            st, _, cat_after = req_json("/data/catalog.json")
+            comm_stories = [s for s in cat_after["stories"] if s["id"] == "community-e2e-story"]
+            assert len(comm_stories) == 1
+            with opener.open(f"{base}/{comm_stories[0]['cover']}", timeout=5) as r:
+                assert r.status == 200 and b"<svg" in r.read()
+                assert "sandbox" in (r.headers.get("Content-Security-Policy") or "")
+            # Malicious SVG with <script> inside zip must be rejected
+            xss_buf = _io.BytesIO()
+            with _zf.ZipFile(xss_buf, "w") as xzf:
+                xzf.writestr("pack.json", json.dumps({"spec_version": "1.0", "id": "xss-pack", "domain": "book", "title": {"zh": "X"}, "license": "CC0-1.0", "items": [{"id": "x1", "file": "stories/x1.json"}]}))
+                xzf.writestr("stories/x1.json", json.dumps({"id": "x1", "title": {"zh": "X"}, "pages": []}))
+                xzf.writestr("media/bad.svg", "<svg xmlns='http://www.w3.org/2000/svg'><script>alert(1)</script></svg>")
+            xss_blocked = False
+            try:
+                req_json(
+                    "/api/admin/packs/import-upload",
+                    {"filename": "xss.zip", "zip_base64": base64.b64encode(xss_buf.getvalue()).decode("ascii")},
+                )
+            except urllib.error.HTTPError as e:
+                xss_blocked = e.code == 400
+            assert xss_blocked
+            # SSRF URL import must be rejected
+            url_blocked = False
+            try:
+                req_json("/api/admin/packs/import-url", {"url": "http://127.0.0.1/evil.zip"})
+            except urllib.error.HTTPError as e:
+                url_blocked = e.code == 400
+            assert url_blocked
+            # Bundled pack cannot be deleted
+            bundled_protected = False
+            try:
+                req_json("/api/admin/packs/starter-little-panda", method="DELETE")
+            except urllib.error.HTTPError as e:
+                bundled_protected = e.code == 400
+            assert bundled_protected
+            # Export family studio books as a portable Content Pack Spec v1 .zip
+            with opener.open(f"{base}/api/admin/studio/export-pack.zip", timeout=5) as r:
+                fam_zip = r.read()
+                assert r.status == 200 and fam_zip[:2] == b"PK"
+                with _zf.ZipFile(_io.BytesIO(fam_zip), "r") as fz:
+                    assert "pack.json" in fz.namelist()
+            # Uninstall community pack cleanly
+            st, _, uninst = req_json("/api/admin/packs/community-e2e-pack", method="DELETE")
+            assert st == 200 and uninst["ok"]
+            print("19. v1.9 Community Content Pack Import, Export, SSRF Guard & Uninstall OK")
+
+            print("ALL 19 V1.9 E2E TESTS PASSED!")
             return 0
         finally:
             server.should_exit = True

@@ -31,6 +31,7 @@ from pydantic import BaseModel, Field
 
 import db
 import learning_engine
+import pack_manager
 import story_ai
 from pack_loader import PackRegistry
 
@@ -216,9 +217,36 @@ app = FastAPI(title="LittleStudy OS", docs_url=None, redoc_url=None, openapi_url
 registry = PackRegistry()
 
 
+def _imported_packs_dir() -> Path:
+    return (db.DB_PATH.parent / "imported_packs").resolve()
+
+
+def _hydrate_imported_packs() -> None:
+    root = _imported_packs_dir()
+    root.mkdir(parents=True, exist_ok=True)
+    conn = db.get_conn()
+    try:
+        rows = conn.execute("SELECT id, zip_blob FROM imported_packs").fetchall()
+    finally:
+        conn.close()
+    for r in rows:
+        pid = r["id"]
+        blob = r["zip_blob"]
+        if not pid or not blob:
+            continue
+        target = root / pid / "pack.json"
+        if not target.is_file():
+            try:
+                pack_manager.materialize_pack(pid, bytes(blob), root)
+            except Exception:
+                pass
+
+
 @app.on_event("startup")
 def on_startup() -> None:
     db.init_db()
+    registry.extra_dirs = [_imported_packs_dir()]
+    _hydrate_imported_packs()
     registry.reload()
 
 
@@ -832,14 +860,14 @@ def serve_pack_asset(pack_id: str, asset_path: str, request: Request):
     if not target:
         raise HTTPException(status_code=404, detail="Pack asset not found")
     media_type, _ = mimetypes.guess_type(str(target))
-    return FileResponse(
-        target,
-        media_type=media_type,
-        headers={
-            "Cache-Control": "public, max-age=86400",
-            "X-Robots-Tag": "noindex, nofollow",
-        },
-    )
+    headers = {
+        "Cache-Control": "public, max-age=86400",
+        "X-Robots-Tag": "noindex, nofollow",
+        "X-Content-Type-Options": "nosniff",
+    }
+    if target.suffix.lower() == ".svg":
+        headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; sandbox"
+    return FileResponse(target, media_type=media_type, headers=headers)
 
 
 # ==================== Reading Telemetry Ingestion ====================
@@ -1843,6 +1871,185 @@ def admin_studio_ai_generate(body: AiGenerateBookIn, request: Request):
         draft["published"] = False
 
     return draft
+
+
+class PackImportUploadIn(BaseModel):
+    filename: str = Field(default="pack.zip", max_length=120)
+    zip_base64: str = Field(min_length=16, max_length=18_000_000)
+
+
+class PackImportUrlIn(BaseModel):
+    url: str = Field(min_length=8, max_length=500)
+
+
+def _install_validated_pack(zip_bytes: bytes, source_url: str = "") -> dict[str, Any]:
+    try:
+        manifest, clean_zip = pack_manager.validate_and_normalize_pack_zip(
+            zip_bytes, bundled_ids=set(registry.bundled_ids)
+        )
+    except pack_manager.PackImportError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+    pack_id = manifest["id"]
+    now = int(time.time())
+    pack_manager.materialize_pack(pack_id, clean_zip, _imported_packs_dir())
+
+    conn = db.get_conn()
+    try:
+        conn.execute(
+            """
+            INSERT INTO imported_packs(id, manifest_json, zip_blob, source_url, installed_at)
+            VALUES(?, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+                manifest_json = excluded.manifest_json,
+                zip_blob = excluded.zip_blob,
+                source_url = excluded.source_url,
+                installed_at = excluded.installed_at
+            """,
+            (pack_id, json.dumps(manifest, ensure_ascii=False), clean_zip, source_url[:500], now),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+    registry.extra_dirs = [_imported_packs_dir()]
+    registry.reload()
+    db.schedule_sync(1.0)
+    return {
+        "ok": True,
+        "pack_id": pack_id,
+        "title": manifest.get("title", {}),
+        "domain": manifest.get("domain", "book"),
+        "license": manifest.get("license", ""),
+        "item_count": len(manifest.get("items", [])),
+        "total_packs": len(registry.packs),
+        "total_books": len(registry.stories_catalog),
+        "total_activities": len(registry.activities_by_id),
+    }
+
+
+@app.get("/api/admin/packs")
+def admin_list_packs(request: Request):
+    require_parent_auth(request)
+    conn = db.get_conn()
+    try:
+        imported_meta = {
+            r["id"]: {"source_url": r["source_url"], "installed_at": r["installed_at"]}
+            for r in conn.execute("SELECT id, source_url, installed_at FROM imported_packs")
+        }
+    finally:
+        conn.close()
+
+    out = []
+    for p in registry.packs:
+        item = dict(p)
+        im = imported_meta.get(p["id"])
+        item["imported"] = bool(im) or not bool(p.get("bundled", True))
+        item["source_url"] = im["source_url"] if im else ""
+        item["installed_at"] = im["installed_at"] if im else 0
+        out.append(item)
+    return {
+        "packs": out,
+        "total_books": len(registry.stories_catalog),
+        "total_activities": len(registry.activities_by_id),
+    }
+
+
+@app.post("/api/admin/packs/import-upload")
+def admin_import_pack_upload(body: PackImportUploadIn, request: Request):
+    require_parent_auth(request)
+    raw_b64 = body.zip_base64.strip()
+    if "," in raw_b64[:80] and raw_b64.startswith("data:"):
+        raw_b64 = raw_b64.split(",", 1)[1]
+    try:
+        zip_bytes = base64.b64decode(raw_b64, validate=True)
+    except Exception:
+        raise HTTPException(status_code=400, detail="无效的 .zip 文件编码")
+    return _install_validated_pack(zip_bytes, source_url=f"upload:{body.filename}")
+
+
+@app.post("/api/admin/packs/import-url")
+def admin_import_pack_url(body: PackImportUrlIn, request: Request):
+    require_parent_auth(request)
+    try:
+        zip_bytes = pack_manager.download_pack_zip_from_url(body.url)
+    except pack_manager.PackImportError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    return _install_validated_pack(zip_bytes, source_url=body.url.strip())
+
+
+@app.delete("/api/admin/packs/{pack_id}")
+def admin_delete_pack(pack_id: str, request: Request):
+    require_parent_auth(request)
+    if pack_id in registry.bundled_ids:
+        raise HTTPException(status_code=400, detail="内置官方内容包不可删除")
+    conn = db.get_conn()
+    try:
+        cur = conn.execute("DELETE FROM imported_packs WHERE id = ?", (pack_id,))
+        conn.commit()
+        deleted = cur.rowcount
+    finally:
+        conn.close()
+    if not deleted:
+        raise HTTPException(status_code=404, detail="未找到该社区导入内容包")
+    pack_manager.remove_materialized_pack(pack_id, _imported_packs_dir())
+    registry.reload()
+    db.schedule_sync(1.0)
+    return {
+        "ok": True,
+        "pack_id": pack_id,
+        "total_packs": len(registry.packs),
+        "total_books": len(registry.stories_catalog),
+        "total_activities": len(registry.activities_by_id),
+    }
+
+
+@app.get("/api/admin/packs/{pack_id}/export.zip")
+def admin_export_pack_zip(pack_id: str, request: Request):
+    require_parent_auth(request)
+    pdir = registry.pack_dirs.get(pack_id)
+    if not pdir or not pdir.is_dir():
+        raise HTTPException(status_code=404, detail="内容包不存在")
+    try:
+        data = pack_manager.export_pack_dir_to_zip(pdir)
+    except pack_manager.PackImportError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    safe_name = re.sub(r"[^a-zA-Z0-9_-]+", "_", pack_id)
+    return Response(
+        content=data,
+        media_type="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="{safe_name}.zip"'},
+    )
+
+
+@app.get("/api/admin/studio/export-pack.zip")
+def admin_export_studio_pack_zip(request: Request):
+    require_parent_auth(request)
+    fam_dir = registry.pack_dirs.get("family-custom")
+    if not fam_dir or not (fam_dir / "pack.json").is_file():
+        raise HTTPException(status_code=404, detail="当前还没有可导出的家庭原创绘本")
+    books = [
+        registry.stories_by_id[st["id"]]
+        for st in registry.stories_catalog
+        if st.get("pack_id") == "family-custom" and st["id"] in registry.stories_by_id
+    ]
+    if not books:
+        raise HTTPException(status_code=404, detail="当前还没有可导出的家庭原创绘本")
+
+    def _loader(asset_url: str) -> bytes | None:
+        prefix = "packs/family-custom/"
+        rel = asset_url[len(prefix):] if asset_url.startswith(prefix) else asset_url.lstrip("/")
+        fp = (fam_dir / rel).resolve()
+        if str(fp).startswith(str(fam_dir.resolve())) and fp.is_file():
+            return fp.read_bytes()
+        return None
+
+    data = pack_manager.export_family_books_to_pack_zip(books, _loader)
+    return Response(
+        content=data,
+        media_type="application/zip",
+        headers={"Content-Disposition": 'attachment; filename="family-shared-stories.zip"'},
+    )
 
 
 @app.get("/api/family/print-kit")

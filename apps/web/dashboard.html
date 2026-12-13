@@ -148,6 +148,7 @@
         <button class="dash-tab active" data-view="stats">📊 阅读与成长看板</button>
         <button class="dash-tab" data-view="studio">✨ 家庭绘本工坊</button>
         <button class="dash-tab" data-view="print">🖨️ 亲子打印卡</button>
+        <button class="dash-tab" data-view="packs">📦 内容包管理</button>
         <button class="dash-tab" data-view="accounts">👨‍👩‍👧 护眼、档案与设备</button>
       </div>
       <a class="btn-ghost" id="btnExportCsv" href="/api/admin/export.csv" style="display:inline-flex;align-items:center;text-decoration:none;">⬇ 导出成长记录 CSV</a>
@@ -340,7 +341,10 @@
       <div class="panel">
         <h2 class="panel-title">
           <span>📚 已上架的家庭与宝贝原创绘本</span>
-          <button class="btn-ghost" id="btnRefreshStudioBooks" type="button">🔄 刷新列表</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="btn-ghost" href="/api/admin/studio/export-pack.zip" style="text-decoration:none;">📦 导出为 .zip 内容包</a>
+            <button class="btn-ghost" id="btnRefreshStudioBooks" type="button">🔄 刷新列表</button>
+          </div>
         </h2>
         <div id="studioBooksList" style="display:grid;gap:10px;">
           <div style="font-size:13px;color:var(--ink-soft);">加载中...</div>
@@ -386,6 +390,55 @@
         </div>
         <div style="margin-top:16px;padding:12px 16px;border-radius:14px;background:#EDF9F0;border:1.5px solid #B7DEC2;font-size:13px;color:#235747;font-weight:700;line-height:1.6;">
           💡 小贴士：没有家用打印机也可以在打开页面后点击「立即打印 / 存为 PDF」，将 PDF 发到微信或手机自带「文件」，去楼下文印店或公司用 A4 纸黑白/彩印出来即可。
+        </div>
+      </div>
+    </section>
+
+    <!-- 视图 2.8：社区内容包一键导入与导出 -->
+    <section id="viewPacks" class="hidden">
+      <div class="panel" style="background:linear-gradient(135deg,#F3FAF6,#FFFDF7);border-color:#B7DEC2;">
+        <h2 class="panel-title">
+          <span>📦 社区内容包一键导入（Content Pack Spec v1）</span>
+          <span id="packsSummaryBadge" style="font-size:12px;font-weight:800;color:#1D6B4A;">加载中...</span>
+        </h2>
+        <p style="margin:0 0 14px;font-size:13px;color:var(--ink-soft);line-height:1.6;">
+          支持导入任何符合 <strong>LittleStudy OS Content Pack Spec v1</strong> 规范的开源绘本、自然拼读、数学、科学或习惯养成 <code>.zip</code> 内容包（支持直接导入 GitHub Release / 仓库压缩包）。系统会自动执行安全沙箱校验（拦截非法后缀与路径穿越），持久化保存到家庭数据库并立即热重载到小朋友书架！
+        </p>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;">
+          <div id="packDropZone" style="background:#FFFFFF;border:2px dashed #8AC3A0;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;">
+            <div style="font-size:15px;font-weight:900;">📁 方式 1：上传本地 .zip 内容包</div>
+            <div style="font-size:12px;color:var(--ink-soft);">点击选择或将 <code>.zip</code> 文件拖拽到此区域（最大 12 MB）。</div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <label class="btn-sm" style="cursor:pointer;display:inline-flex;align-items:center;">
+                📂 选择 .zip 内容包并导入
+                <input type="file" id="packZipFileInput" accept=".zip,application/zip" style="display:none;">
+              </label>
+              <span id="packUploadStatus" style="font-size:12px;font-weight:700;color:var(--ink-soft);"></span>
+            </div>
+          </div>
+
+          <div style="background:#FFFFFF;border:2px solid var(--border);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;">
+            <div style="font-size:15px;font-weight:900;">🌐 方式 2：从链接 / GitHub 一键导入</div>
+            <div style="font-size:12px;color:var(--ink-soft);">粘贴公开的 <code>https://...zip</code> 链接（如 GitHub 仓库或 Release 压缩包）。</div>
+            <form id="packUrlImportForm" class="form-inline" style="margin-top:0;gap:8px;">
+              <input class="inp" id="packUrlInput" type="url" placeholder="https://github.com/.../archive/refs/heads/main.zip" style="flex:1;min-width:180px;" required>
+              <button class="btn-sm" type="submit" id="btnPackUrlImport">🌐 下载导入</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">
+          <span>📚 已安装内容包列表</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="btn-ghost" href="/api/admin/studio/export-pack.zip" style="text-decoration:none;">📤 打包导出我的家庭绘本 .zip</a>
+            <button class="btn-ghost" id="btnReloadPacksList" type="button">🔄 刷新 / 热重载</button>
+          </div>
+        </h2>
+        <div id="installedPacksList" style="display:grid;gap:10px;">
+          <div style="font-size:13px;color:var(--ink-soft);">加载内容包列表...</div>
         </div>
       </div>
     </section>
@@ -1404,6 +1457,158 @@
         });
       });
 
+      function loadInstalledPacks() {
+        var box = document.getElementById('installedPacksList');
+        var badge = document.getElementById('packsSummaryBadge');
+        if (!box) return;
+        fetch('/api/admin/packs')
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (!d || !Array.isArray(d.packs)) {
+              box.innerHTML = '<div style="font-size:13px;color:var(--ink-soft);">读取内容包失败</div>';
+              return;
+            }
+            if (badge) {
+              badge.textContent = '共 ' + d.packs.length + ' 套内容包 · ' + (d.total_books || 0) + ' 本绘本 · ' + (d.total_activities || 0) + ' 个互动活动';
+            }
+            box.innerHTML = d.packs.map(function (p) {
+              var t = p.title || {};
+              var title = (typeof t === 'string') ? t : (t.zh || t.yue || t.en || p.id);
+              var descObj = p.description || {};
+              var desc = (typeof descObj === 'string') ? descObj : (descObj.zh || descObj.yue || descObj.en || '');
+              var srcTag = p.imported
+                ? '<span style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#EDF9F0;color:#1D6B4A;border:1px solid #B7DEC2;">📦 社区导入</span>'
+                : '<span style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#FFF4E5;color:#A1540F;border:1px solid #F0D5B0;">⭐ 官方内置</span>';
+              var licTag = '<span style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#F3F1EC;color:var(--ink-soft);">' + esc(p.license || 'OPEN') + '</span>';
+              return '<div class="card-row">'
+                + '<div style="display:flex;flex-direction:column;gap:4px;min-width:0;flex:1;">'
+                + '  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">'
+                + '    <strong>' + esc(domLabel(p.domain || 'book')) + ' · ' + esc(title) + '</strong>'
+                + '    ' + srcTag + ' ' + licTag
+                + '  </div>'
+                + (desc ? '<div style="font-size:12px;color:var(--ink-soft);">' + esc(desc) + '</div>' : '')
+                + '  <div style="font-size:11px;color:var(--ink-soft);">ID: <code>' + esc(p.id) + '</code> · v' + esc(p.version || '1.0.0') + ' · ' + (p.item_count || 0) + ' 个内容项</div>'
+                + '</div>'
+                + '<div style="display:flex;gap:8px;align-items:center;flex-shrink:0;">'
+                + '  <a class="btn-ghost" href="/api/admin/packs/' + encodeURIComponent(p.id) + '/export.zip" style="text-decoration:none;font-size:12px;">⬇ 导出 .zip</a>'
+                + (p.imported ? ('  <button class="btn-danger" type="button" data-delpack="' + esc(p.id) + '">卸载</button>') : '')
+                + '</div>'
+                + '</div>';
+            }).join('');
+
+            box.querySelectorAll('[data-delpack]').forEach(function (btn) {
+              btn.addEventListener('click', function () {
+                var pid = btn.getAttribute('data-delpack');
+                if (!confirm('确认卸载社区内容包「' + pid + '」？卸载后其绘本/活动会从书架移除。')) return;
+                fetch('/api/admin/packs/' + encodeURIComponent(pid), { method: 'DELETE' })
+                  .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, data: j }; }); })
+                  .then(function (res) {
+                    if (res.ok && res.data && res.data.ok) {
+                      toast('已卸载内容包：' + pid);
+                      loadInstalledPacks();
+                    } else {
+                      toast('卸载失败：' + ((res.data && res.data.detail) || '请重试'));
+                    }
+                  });
+              });
+            });
+          });
+      }
+
+      function uploadPackFile(file) {
+        if (!file) return;
+        if (file.size > 12 * 1024 * 1024) {
+          toast('内容包体积不能超过 12 MB');
+          return;
+        }
+        var st = document.getElementById('packUploadStatus');
+        if (st) st.textContent = '⏳ 正在校验并导入 ' + file.name + '...';
+        var reader = new FileReader();
+        reader.onload = function () {
+          fetch('/api/admin/packs/import-upload', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ filename: file.name || 'pack.zip', zip_base64: reader.result || '' })
+          })
+            .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, data: j }; }); })
+            .then(function (res) {
+              if (res.ok && res.data && res.data.ok) {
+                if (st) st.textContent = '✅ 已导入：' + res.data.pack_id;
+                toast('🎉 内容包「' + res.data.pack_id + '」已通过规范校验并立即热重载上线！');
+                loadInstalledPacks();
+              } else {
+                if (st) st.textContent = '';
+                toast('导入失败：' + ((res.data && res.data.detail) || '请检查是否为有效的 Content Pack Spec v1 压缩包'));
+              }
+            })
+            .catch(function () {
+              if (st) st.textContent = '';
+              toast('上传失败，请检查网络连接');
+            });
+        };
+        reader.readAsDataURL(file);
+      }
+
+      document.getElementById('packZipFileInput').addEventListener('change', function (e) {
+        var f = e.target.files && e.target.files[0];
+        if (f) uploadPackFile(f);
+        e.target.value = '';
+      });
+
+      var dropZone = document.getElementById('packDropZone');
+      if (dropZone) {
+        dropZone.addEventListener('dragover', function (e) {
+          e.preventDefault();
+          dropZone.style.background = '#EDF9F0';
+        });
+        dropZone.addEventListener('dragleave', function () {
+          dropZone.style.background = '#FFFFFF';
+        });
+        dropZone.addEventListener('drop', function (e) {
+          e.preventDefault();
+          dropZone.style.background = '#FFFFFF';
+          var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (f) uploadPackFile(f);
+        });
+      }
+
+      document.getElementById('packUrlImportForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var url = document.getElementById('packUrlInput').value.trim();
+        if (!url) return;
+        var btn = document.getElementById('btnPackUrlImport');
+        if (btn) { btn.disabled = true; btn.textContent = '下载校验中...'; }
+        fetch('/api/admin/packs/import-url', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: url })
+        })
+          .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, data: j }; }); })
+          .then(function (res) {
+            if (btn) { btn.disabled = false; btn.textContent = '🌐 下载导入'; }
+            if (res.ok && res.data && res.data.ok) {
+              document.getElementById('packUrlInput').value = '';
+              toast('🎉 已成功导入远程内容包：' + res.data.pack_id + '（' + res.data.item_count + ' 项）');
+              loadInstalledPacks();
+            } else {
+              toast('导入失败：' + ((res.data && res.data.detail) || '请确认链接可公开下载 .zip'));
+            }
+          })
+          .catch(function () {
+            if (btn) { btn.disabled = false; btn.textContent = '🌐 下载导入'; }
+            toast('网络异常，请重试');
+          });
+      });
+
+      document.getElementById('btnReloadPacksList').addEventListener('click', function () {
+        fetch('/api/admin/packs/reload', { method: 'POST' })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d && d.ok) toast('已热重载 ' + d.packs + ' 套内容包');
+            loadInstalledPacks();
+          });
+      });
+
       document.querySelectorAll('.dash-tab').forEach(function (tab) {
         tab.addEventListener('click', function () {
           document.querySelectorAll('.dash-tab').forEach(function (t) { t.classList.remove('active'); });
@@ -1412,9 +1617,11 @@
           document.getElementById('viewStats').classList.toggle('hidden', v !== 'stats');
           document.getElementById('viewStudio').classList.toggle('hidden', v !== 'studio');
           document.getElementById('viewPrint').classList.toggle('hidden', v !== 'print');
+          document.getElementById('viewPacks').classList.toggle('hidden', v !== 'packs');
           document.getElementById('viewAccounts').classList.toggle('hidden', v !== 'accounts');
           if (v === 'accounts') { loadAccounts(); loadSafetySettings(); }
           if (v === 'studio') { initStudioForm(); }
+          if (v === 'packs') { loadInstalledPacks(); }
           if (v === 'print') {
             var targetKid = (curChild && curChild !== 'all') ? curChild : (activeInsightChildId || '');
             document.querySelectorAll('.print-launch-link').forEach(function (a) {

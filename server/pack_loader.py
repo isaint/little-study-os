@@ -20,8 +20,10 @@ PACKS_DIR = Path(os.environ.get("SF_PACKS_DIR", str(ROOT_DIR / "packs"))).resolv
 
 
 class PackRegistry:
-    def __init__(self, packs_dir: Path | None = None) -> None:
+    def __init__(self, packs_dir: Path | None = None, extra_dirs: list[Path] | None = None) -> None:
         self.packs_dir = (packs_dir or PACKS_DIR).resolve()
+        self.extra_dirs: list[Path] = [p.resolve() for p in (extra_dirs or [])]
+        self.bundled_ids: set[str] = set()
         self.packs: list[dict[str, Any]] = []
         self.pack_dirs: dict[str, Path] = {}
         self.stories_catalog: list[dict[str, Any]] = []
@@ -37,61 +39,82 @@ class PackRegistry:
         return f"packs/{pack_id}/{clean}"
 
     def reload(self) -> None:
+        self.bundled_ids.clear()
         self.packs.clear()
         self.pack_dirs.clear()
         self.stories_catalog.clear()
         self.stories_by_id.clear()
         self.activities_by_id.clear()
 
-        if not self.packs_dir.is_dir():
-            log.warning("Packs directory not found: %s", self.packs_dir)
-            return
+        scan_roots: list[tuple[Path, bool]] = [(self.packs_dir, True)]
+        for ed in self.extra_dirs:
+            scan_roots.append((ed, False))
 
-        for entry in sorted(self.packs_dir.iterdir()):
-            if not entry.is_dir() or entry.name.startswith("."):
-                continue
-            manifest_path = entry / "pack.json"
-            if not manifest_path.is_file():
-                continue
-            try:
-                manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-            except Exception as exc:
-                log.warning("Skipping invalid pack %s: %s", entry.name, exc)
+        for root_dir, is_bundled in scan_roots:
+            if not root_dir.is_dir():
+                if is_bundled:
+                    log.warning("Packs directory not found: %s", root_dir)
                 continue
 
-            pack_id = str(manifest.get("id", entry.name))
-            domain = manifest.get("domain", "book")
-            self.pack_dirs[pack_id] = entry.resolve()
-            self.packs.append(
-                {
-                    "id": pack_id,
-                    "version": manifest.get("version", "1.0.0"),
-                    "domain": domain,
-                    "title": manifest.get("title", {}),
-                    "description": manifest.get("description", {}),
-                    "languages": manifest.get("languages", []),
-                    "age_range": manifest.get("age_range", [3, 8]),
-                    "level": manifest.get("level", 1),
-                    "license": manifest.get("license", "UNKNOWN"),
-                    "attribution": manifest.get("attribution", {}),
-                    "item_count": len(manifest.get("items", [])),
-                }
-            )
-
-            for item in manifest.get("items", []):
-                item_file = (entry / item["file"]).resolve()
-                if not str(item_file).startswith(str(entry.resolve())) or not item_file.is_file():
+            for entry in sorted(root_dir.iterdir()):
+                if not entry.is_dir() or entry.name.startswith("."):
+                    continue
+                manifest_path = entry / "pack.json"
+                if not manifest_path.is_file():
                     continue
                 try:
-                    raw = json.loads(item_file.read_text(encoding="utf-8"))
+                    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
                 except Exception as exc:
-                    log.warning("Skipping invalid item %s: %s", item_file, exc)
+                    log.warning("Skipping invalid pack %s: %s", entry.name, exc)
                     continue
 
-                if domain == "book":
-                    self._register_book(pack_id, manifest, item, raw)
-                else:
-                    self._register_activity(pack_id, manifest, item, raw)
+                pack_id = str(manifest.get("id", entry.name))
+                if not is_bundled and pack_id in self.bundled_ids:
+                    log.warning("Skipping imported pack colliding with bundled id: %s", pack_id)
+                    continue
+                if is_bundled:
+                    self.bundled_ids.add(pack_id)
+                domain = manifest.get("domain", "book")
+                self.pack_dirs[pack_id] = entry.resolve()
+                self.packs.append(
+                    {
+                        "id": pack_id,
+                        "version": manifest.get("version", "1.0.0"),
+                        "domain": domain,
+                        "title": manifest.get("title", {}),
+                        "description": manifest.get("description", {}),
+                        "languages": manifest.get("languages", []),
+                        "age_range": manifest.get("age_range", [3, 8]),
+                        "level": manifest.get("level", 1),
+                        "license": manifest.get("license", "UNKNOWN"),
+                        "attribution": manifest.get("attribution", {}),
+                        "item_count": len(manifest.get("items", [])),
+                        "bundled": is_bundled,
+                    }
+                )
+
+                for item in manifest.get("items", []):
+                    item_file = (entry / item["file"]).resolve()
+                    if not str(item_file).startswith(str(entry.resolve())) or not item_file.is_file():
+                        continue
+                    try:
+                        raw = json.loads(item_file.read_text(encoding="utf-8"))
+                    except Exception as exc:
+                        log.warning("Skipping invalid item %s: %s", item_file, exc)
+                        continue
+
+                    if domain == "book":
+                        item_id = str(raw.get("id") or item.get("id") or "")
+                        if not is_bundled and item_id in self.stories_by_id:
+                            log.warning("Skipping imported book colliding with existing id: %s", item_id)
+                            continue
+                        self._register_book(pack_id, manifest, item, raw)
+                    else:
+                        item_id = str(raw.get("id") or item.get("id") or "")
+                        if not is_bundled and item_id in self.activities_by_id:
+                            log.warning("Skipping imported activity colliding with existing id: %s", item_id)
+                            continue
+                        self._register_activity(pack_id, manifest, item, raw)
 
         self.stories_catalog.sort(
             key=lambda s: (0 if s.get("pack_id") == "family-custom" else 1, s.get("level", 1), s.get("id", ""))
