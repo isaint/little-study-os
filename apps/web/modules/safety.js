@@ -440,6 +440,8 @@
         window.speechSynthesis.cancel();
         var utter = new SpeechSynthesisUtterance(String(text));
         utter.lang = lang === 'en' ? 'en-US' : (lang === 'yue' ? 'zh-HK' : 'zh-CN');
+        var v = window.LSSpeech && window.LSSpeech.pickVoice ? window.LSSpeech.pickVoice(lang) : null;
+        if (v) utter.voice = v;
         utter.rate = 0.84;
         utter.pitch = 0.96;
         var finished = false;

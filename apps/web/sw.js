@@ -1,5 +1,5 @@
 /* LittleStudy OS Offline Service Worker */
-var CACHE_SHELL = 'littlestudy-shell-v7';
+var CACHE_SHELL = 'littlestudy-shell-v8';
 var CACHE_MEDIA = 'littlestudy-media-v1';
 
 var SHELL_ASSETS = [
@@ -70,12 +70,33 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
-  // Content pack media and story JSON: cache-first, populate cache on fetch
+  // Story JSON and mutable pack/studio assets: stale-while-revalidate (instant offline + fresh edits)
   if (
-    url.pathname.indexOf('/packs/') === 0 ||
-    url.pathname.indexOf('/media/') !== -1 ||
-    url.pathname.indexOf('/data/stories/') !== -1
+    url.pathname.indexOf('/data/stories/') !== -1 ||
+    url.pathname.indexOf('/packs/') === 0
   ) {
+    event.respondWith(
+      caches.open(CACHE_MEDIA).then(function (cache) {
+        return cache.match(req).then(function (hit) {
+          var networkUpdate = fetch(req).then(function (res) {
+            if (res && res.status === 200) {
+              cache.put(req, res.clone());
+            }
+            return res;
+          }).catch(function () { return hit; });
+          if (hit) {
+            event.waitUntil(networkUpdate);
+            return hit;
+          }
+          return networkUpdate;
+        });
+      })
+    );
+    return;
+  }
+
+  // Immutable media assets: cache-first, populate cache on fetch
+  if (url.pathname.indexOf('/media/') !== -1) {
     event.respondWith(
       caches.open(CACHE_MEDIA).then(function (cache) {
         return cache.match(req).then(function (hit) {

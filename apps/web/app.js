@@ -4,19 +4,24 @@
 
   var STORAGE_KEY = 'littlestudy_prefs_v1';
   var TRACK_QUEUE_KEY = 'littlestudy_track_queue_v1';
+  var MEDIA_CACHE_NAME = 'littlestudy-media-v1';
 
   var state = {
     catalog: [],
     activities: [],
     activeDomain: 'home', // home | garden | book | phonics | math | science | habit | art | focus
     preferredActivityId: null,
-    filter: 'all', // all | kids4 | fav
+    filter: 'all', // all | kids4 | family | fav
+    searchQuery: '',
     lang: 'yue',     // yue | zh | en
     dual: false,     // 双语对照
     jyutping: true,  // 粤语页显示粤拼
     autoplay: true,  // 翻页自动播 + 读完自动翻页
+    slowMode: false, // 慢速朗读（0.8x，适合 3-5 岁跟读）
     favorites: {},
     completed: {},
+    lastPages: {},   // { [childId]: { [storyId]: pageIndex } }
+    cachedStories: {}, // { [storyId]: true }
     children: [],
     activeChildId: 'kid-1',
     backendOnline: false,
@@ -31,6 +36,60 @@
 
   var audio = new Audio();
   audio.preload = 'auto';
+  var preloadImg = new Image();
+  var preloadAudio = new Audio();
+  preloadAudio.preload = 'auto';
+  var cachedVoices = [];
+
+  function loadVoices() {
+    if (!window.speechSynthesis || !window.speechSynthesis.getVoices) return;
+    try {
+      var list = window.speechSynthesis.getVoices();
+      if (list && list.length) cachedVoices = list;
+    } catch (e) {}
+  }
+
+  function pickBestVoice(lang) {
+    loadVoices();
+    if (!cachedVoices.length) return null;
+    var l = lang || state.lang || 'yue';
+    var patterns = [];
+    if (l === 'yue') {
+      patterns = [
+        function (v) { return /zh[-_]hk|yue/i.test(v.lang) && /hiu|sin[- ]?ji|canton|natural|neural|google/i.test(v.name); },
+        function (v) { return /zh[-_]hk|yue/i.test(v.lang); },
+        function (v) { return /canton|香港|粵|粤/i.test(v.name); },
+        function (v) { return /zh[-_]tw/i.test(v.lang); }
+      ];
+    } else if (l === 'zh') {
+      patterns = [
+        function (v) { return /zh[-_]cn|cmn/i.test(v.lang) && /ting|xiao|yun|natural|neural|google/i.test(v.name); },
+        function (v) { return /zh[-_]cn|cmn/i.test(v.lang); },
+        function (v) { return /^zh/i.test(v.lang); }
+      ];
+    } else {
+      patterns = [
+        function (v) { return /en[-_](us|gb)/i.test(v.lang) && /samantha|jenny|aria|daniel|karen|natural|neural|google/i.test(v.name); },
+        function (v) { return /en[-_]us/i.test(v.lang); },
+        function (v) { return /^en/i.test(v.lang); }
+      ];
+    }
+    for (var p = 0; p < patterns.length; p++) {
+      for (var i = 0; i < cachedVoices.length; i++) {
+        if (patterns[p](cachedVoices[i])) return cachedVoices[i];
+      }
+    }
+    return null;
+  }
+
+  if (window.speechSynthesis) {
+    loadVoices();
+    try {
+      if ('onvoiceschanged' in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+      }
+    } catch (e) {}
+  }
 
   // ==================== 本地偏好 ====================
   function loadPrefs() {
@@ -42,8 +101,10 @@
       if (typeof saved.dual === 'boolean') state.dual = saved.dual;
       if (typeof saved.jyutping === 'boolean') state.jyutping = saved.jyutping;
       if (typeof saved.autoplay === 'boolean') state.autoplay = saved.autoplay;
+      if (typeof saved.slowMode === 'boolean') state.slowMode = saved.slowMode;
       if (saved.favorites) state.favorites = saved.favorites;
       if (saved.completed) state.completed = saved.completed;
+      if (saved.lastPages && typeof saved.lastPages === 'object') state.lastPages = saved.lastPages;
       if (saved.activeChildId) state.activeChildId = saved.activeChildId;
     } catch (e) {
       // ignore storage errors
@@ -57,13 +118,34 @@
         dual: state.dual,
         jyutping: state.jyutping,
         autoplay: state.autoplay,
+        slowMode: state.slowMode,
         favorites: state.favorites,
         completed: state.completed,
+        lastPages: state.lastPages,
         activeChildId: state.activeChildId
       }));
     } catch (e) {
       // ignore
     }
+  }
+
+  function getSavedPage(storyId) {
+    var cid = state.activeChildId || 'kid-1';
+    var map = state.lastPages && state.lastPages[cid];
+    if (!map || typeof map[storyId] !== 'number') return 0;
+    return map[storyId];
+  }
+
+  function setSavedPage(storyId, pageIdx) {
+    var cid = state.activeChildId || 'kid-1';
+    if (!state.lastPages || typeof state.lastPages !== 'object') state.lastPages = {};
+    if (!state.lastPages[cid] || typeof state.lastPages[cid] !== 'object') state.lastPages[cid] = {};
+    if (pageIdx > 0) {
+      state.lastPages[cid][storyId] = pageIdx;
+    } else {
+      delete state.lastPages[cid][storyId];
+    }
+    savePrefs();
   }
 
   // ==================== 阅读追踪（离线队列 + 自动补传） ====================
@@ -210,9 +292,16 @@
     var l = lang || state.lang || 'yue';
     var utter = new SpeechSynthesisUtterance(String(text));
     utter.lang = l === 'yue' ? 'zh-HK' : (l === 'zh' ? 'zh-CN' : 'en-US');
-    utter.rate = 0.88;
+    var voice = pickBestVoice(l);
+    if (voice) utter.voice = voice;
+    utter.rate = state.slowMode ? 0.72 : 0.88;
     try { window.speechSynthesis.speak(utter); } catch (e) {}
   }
+
+  window.LSSpeech = {
+    pickVoice: pickBestVoice,
+    speak: speakText
+  };
 
   var moduleCtx = {
     getLang: function () { return state.lang; },
@@ -457,12 +546,16 @@
     els.moduleStage = document.getElementById('moduleStage');
     els.bookGrid = document.getElementById('bookGrid');
     els.shelfStats = document.getElementById('shelfStats');
+    els.shelfSearchInput = document.getElementById('shelfSearchInput');
+    els.btnClearSearch = document.getElementById('btnClearSearch');
+    els.offlinePill = document.getElementById('offlinePill');
     els.btnBedtimeHeader = document.getElementById('btnBedtimeHeader');
     els.btnBedtimeReader = document.getElementById('btnBedtimeReader');
     els.readerOverlay = document.getElementById('readerOverlay');
     els.readerBookTitle = document.getElementById('readerBookTitle');
     els.artPane = document.getElementById('artPane');
     els.artImg = document.getElementById('artImg');
+    els.artTapHint = document.getElementById('artTapHint');
     els.pageCounter = document.getElementById('pageCounter');
     els.storyTextArea = document.getElementById('storyTextArea');
     els.btnPrev = document.getElementById('btnPrev');
@@ -471,6 +564,7 @@
     els.progressDots = document.getElementById('progressDots');
     els.btnDual = document.getElementById('btnDual');
     els.btnJyutping = document.getElementById('btnJyutping');
+    els.btnSpeed = document.getElementById('btnSpeed');
     els.btnAutoplay = document.getElementById('btnAutoplay');
     els.btnCacheStory = document.getElementById('btnCacheStory');
     els.btnChildSwitch = document.getElementById('btnChildSwitch');
@@ -519,12 +613,32 @@
     }
   }
 
+  function isFamilyStory(s) {
+    if (!s) return false;
+    var isKidArt = (s.tags && s.tags.indexOf('kid-art') !== -1) || s.source_label === '宝贝画作绘本';
+    return isKidArt || s.source === 'family-studio' || s.source === 'family-custom' || s.pack_id === 'family-custom';
+  }
+
   function getFilteredStories() {
+    var q = (state.searchQuery || '').trim().toLowerCase();
     return state.catalog.filter(function (s) {
-      if (state.filter === 'kids4') return s.level <= 2;
-      if (state.filter === 'sbhk') return s.source === 'sbhk';
-      if (state.filter === 'hbl') return s.source === 'hbl';
-      if (state.filter === 'fav') return !!state.favorites[s.id];
+      if (state.filter === 'kids4' && !(s.level <= 2)) return false;
+      if (state.filter === 'family' && !isFamilyStory(s)) return false;
+      if (state.filter === 'sbhk' && s.source !== 'sbhk') return false;
+      if (state.filter === 'hbl' && s.source !== 'hbl') return false;
+      if (state.filter === 'fav' && !state.favorites[s.id]) return false;
+      if (q) {
+        var hay = [
+          s.id || '',
+          (s.title && s.title.yue) || '',
+          (s.title && s.title.zh) || '',
+          (s.title && s.title.en) || '',
+          s.source_label || '',
+          s.pack_id || '',
+          Array.isArray(s.tags) ? s.tags.join(' ') : ''
+        ].join(' ').toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
       return true;
     });
   }
@@ -533,10 +647,16 @@
     syncLangPills();
     var list = getFilteredStories();
     var readCount = Object.keys(state.completed).length;
-    els.shelfStats.textContent = '共 ' + list.length + ' 本绘本 · 已读完 ' + readCount + ' 本';
+    var offlineCount = Object.keys(state.cachedStories).length;
+    els.shelfStats.textContent = '共 ' + list.length + ' 本绘本 · 已读完 ' + readCount + ' 本' + (offlineCount ? (' · 已离线 ' + offlineCount + ' 本') : '');
 
     if (!list.length) {
-      els.bookGrid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:60px 20px;color:#6E6256;font-size:18px;">这里还没有绘本，点上面的标签看看全部故事吧！</div>';
+      var emptyMsg = state.searchQuery
+        ? ('没有找到包含“' + escHtml(state.searchQuery) + '”的绘本，换个关键词试试吧！')
+        : (state.filter === 'family'
+          ? '还没有家庭原创绘本，去「🎨 小画室」画一幅画，或在「📊 家长 → ✨ 家庭绘本工坊」一键生成吧！'
+          : '这里还没有绘本，点上面的标签看看全部故事吧！');
+      els.bookGrid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:60px 20px;color:#6E6256;font-size:18px;">' + emptyMsg + '</div>';
       return;
     }
 
@@ -549,6 +669,8 @@
       if (subTitle === mainTitle) subTitle = s.title.zh || '';
       var isFav = !!state.favorites[s.id];
       var isDone = !!state.completed[s.id];
+      var savedPg = getSavedPage(s.id);
+      var isCached = !!state.cachedStories[s.id];
       var lvText = s.level === 1 ? 'L1 启蒙' : (s.level === 2 ? 'L2 进阶' : 'L' + s.level);
       var lvCls = s.level <= 2 ? 'lv' + s.level : '';
 
@@ -565,7 +687,7 @@
       }
 
       var isKidArt = (s.tags && s.tags.indexOf('kid-art') !== -1) || s.source_label === '宝贝画作绘本';
-      var isFamilyBook = isKidArt || s.source === 'family-studio' || s.source === 'family-custom';
+      var isFamilyBook = isFamilyStory(s);
       var badgeLabel = isKidArt ? '🎨 宝贝画作' : (isFamilyBook ? '✨ 家庭原创' : lvText);
       var badgeCls = isFamilyBook ? 'lv-badge lv-family' : ('lv-badge ' + lvCls);
 
@@ -577,6 +699,7 @@
         + '      <span class="' + badgeCls + '">' + badgeLabel + '</span>'
         + '      <button class="fav-btn" data-fav-id="' + escHtml(s.id) + '" aria-label="收藏">' + (isFav ? '⭐' : '☆') + '</button>'
         + '    </div>'
+        + (savedPg > 0 ? ('<span class="book-resume-ribbon">📖 续读 P.' + (savedPg + 1) + '</span>') : '')
         + (isDone ? '<span class="book-done-ribbon">★ 已读</span>' : '')
         + '  </div>'
         + '  <div class="book-body">'
@@ -584,6 +707,7 @@
         + '    <p class="book-subtitle">' + escHtml(subTitle) + '</p>'
         + '    <div class="book-meta-row">'
         + '      <span class="source-tag">' + escHtml(s.source_label || s.pack_id || 'LittleStudy') + ' · ' + s.page_count + '页</span>'
+        + (isCached ? '<span class="book-offline-pill" title="已缓存在本地，断网可看">📶 离线</span>' : '')
         + '      <div class="lang-dots">' + dots + '</div>'
         + '    </div>'
         + '  </div>'
@@ -612,10 +736,45 @@
     els.artPane.classList.toggle('playing', state.isPlaying);
     var pt = document.getElementById('primaryText');
     if (pt) pt.classList.toggle('speaking', state.isPlaying);
+    if (els.artTapHint) {
+      els.artTapHint.textContent = state.isPlaying ? '⏸ 点图暂停' : '🔊 点图朗读';
+    }
 
     els.btnPlay.classList.remove('lang-yue', 'lang-zh', 'lang-en');
     els.btnPlay.classList.add('lang-' + state.lang);
     els.btnPlay.textContent = state.isPlaying ? '⏸ 暂停' : '▶ 朗读';
+  }
+
+  function preloadNextPage() {
+    var st = state.currentStory;
+    if (!st || !st.pages) return;
+    var nextIdx = state.pageIndex + 1;
+    if (nextIdx >= st.pages.length) return;
+    var nextPg = st.pages[nextIdx];
+    if (nextPg && nextPg.image) {
+      preloadImg.src = './' + nextPg.image;
+    }
+    var nextMp3 = nextPg && nextPg.audio && nextPg.audio[state.lang];
+    if (nextMp3) {
+      var target = './' + nextMp3;
+      if (preloadAudio.getAttribute('data-src') !== target) {
+        preloadAudio.setAttribute('data-src', target);
+        preloadAudio.src = target;
+      }
+    }
+  }
+
+  function syncSpeedUI() {
+    if (!els.btnSpeed) return;
+    els.btnSpeed.classList.toggle('active', state.slowMode);
+    els.btnSpeed.textContent = state.slowMode ? '🐢 慢速' : '🐇 常速';
+  }
+
+  function syncCacheBtnUI(storyId) {
+    if (!els.btnCacheStory) return;
+    var isCached = !!(storyId && state.cachedStories[storyId]);
+    els.btnCacheStory.classList.toggle('cached', isCached);
+    els.btnCacheStory.textContent = isCached ? '✅ 已离线' : '离线存';
   }
 
   function openStory(storyId) {
@@ -630,7 +789,15 @@
       })
       .then(function (story) {
         state.currentStory = story;
-        state.pageIndex = 0;
+        var savedPg = getSavedPage(story.id);
+        if (savedPg > 0 && story.pages && savedPg < story.pages.length) {
+          state.pageIndex = savedPg;
+          var hasCov = !!(story.pages[0] && story.pages[0].is_cover);
+          var dispNum = hasCov ? savedPg : (savedPg + 1);
+          showToast('📖 已为你接着读第 ' + dispNum + ' 页（点第一个圆点可重读）');
+        } else {
+          state.pageIndex = 0;
+        }
         els.readerOverlay.classList.remove('hidden');
         document.body.style.overflow = 'hidden';
         renderReader();
@@ -690,6 +857,8 @@
     els.btnDual.classList.toggle('active', state.dual);
     els.btnJyutping.classList.toggle('active', state.jyutping);
     els.btnJyutping.classList.toggle('hidden', state.lang !== 'yue');
+    syncSpeedUI();
+    syncCacheBtnUI(st.id);
     els.btnAutoplay.classList.toggle('active', state.autoplay);
 
     var title = (st.title && st.title[state.lang]) || st.title.yue;
@@ -711,7 +880,8 @@
 
     if (isEndPage) {
       state.completed[st.id] = true;
-      savePrefs();
+      setSavedPage(st.id, 0);
+      if (els.artTapHint) els.artTapHint.classList.add('hidden');
       enqueueTrackEvent({
         event_id: genEventId(),
         child_id: state.activeChildId || 'kid-1',
@@ -764,10 +934,20 @@
     }
 
     els.btnPlay.disabled = false;
+    if (els.artTapHint) els.artTapHint.classList.remove('hidden');
     markPageEnter();
+    setSavedPage(st.id, state.pageIndex);
     var pg = st.pages[state.pageIndex];
     els.artImg.src = './' + pg.image;
-    els.pageCounter.textContent = (pg.is_cover ? '封面' : ('第 ' + state.pageIndex + ' / ' + (totalPages - 1) + ' 页'));
+    var hasCoverPage = !!(st.pages[0] && st.pages[0].is_cover);
+    if (pg.is_cover) {
+      els.pageCounter.textContent = '封面';
+    } else if (hasCoverPage) {
+      els.pageCounter.textContent = '第 ' + state.pageIndex + ' / ' + (totalPages - 1) + ' 页';
+    } else {
+      els.pageCounter.textContent = '第 ' + (state.pageIndex + 1) + ' / ' + totalPages + ' 页';
+    }
+    preloadNextPage();
 
     var primaryText = (pg.text && pg.text[state.lang]) || '';
     var fallbackNote = '';
@@ -900,6 +1080,12 @@
 
     if (mp3) {
       audio.src = './' + mp3;
+      try {
+        audio.preservesPitch = true;
+        audio.mozPreservesPitch = true;
+        audio.webkitPreservesPitch = true;
+        audio.playbackRate = state.slowMode ? 0.8 : 1.0;
+      } catch (e) {}
       state.isPlaying = true;
       state.pageAudioPlayed = true;
       updatePlayUI();
@@ -914,12 +1100,14 @@
       return;
     }
 
-    // 浏览器 Web Speech API 降级试读
+    // 浏览器 Web Speech API 降级试读（智能选择最佳语种音色 + 支持慢速）
     var txt = (pg.text && pg.text[state.lang]) || '';
     if (txt && window.speechSynthesis) {
       var utter = new SpeechSynthesisUtterance(txt);
       utter.lang = state.lang === 'yue' ? 'zh-HK' : (state.lang === 'zh' ? 'zh-CN' : 'en-US');
-      utter.rate = 0.88;
+      var bestVoice = pickBestVoice(state.lang);
+      if (bestVoice) utter.voice = bestVoice;
+      utter.rate = state.slowMode ? 0.72 : 0.88;
       utter.onend = onPageAudioEnded;
       utter.onerror = function () {
         state.isPlaying = false;
@@ -967,6 +1155,36 @@
     }
   }
 
+  // 扫描本地已离线缓存的绘本清单
+  function refreshCachedStories() {
+    if (!('caches' in window)) return;
+    caches.open(MEDIA_CACHE_NAME).then(function (cache) {
+      return cache.keys();
+    }).then(function (reqs) {
+      var map = {};
+      for (var i = 0; i < reqs.length; i++) {
+        var u = reqs[i].url || '';
+        var m = u.match(/\/data\/stories\/([^/?#]+)\.json/i);
+        if (m && m[1]) {
+          try {
+            map[decodeURIComponent(m[1])] = true;
+          } catch (e) {
+            map[m[1]] = true;
+          }
+        }
+      }
+      state.cachedStories = map;
+      if (state.currentStory) syncCacheBtnUI(state.currentStory.id);
+      if (state.activeDomain === 'book') renderShelf();
+    }).catch(function () {});
+  }
+
+  function updateOnlineStatus() {
+    if (!els.offlinePill) return;
+    var offline = (typeof navigator.onLine === 'boolean') && !navigator.onLine;
+    els.offlinePill.classList.toggle('hidden', !offline);
+  }
+
   // 一键离线缓存当前绘本（所有图片与三语 MP3）
   function cacheCurrentStoryOffline() {
     var st = state.currentStory;
@@ -974,7 +1192,7 @@
       showToast('当前浏览器不支持离线缓存');
       return;
     }
-    var urls = ['./data/stories/' + st.id + '.json'];
+    var urls = ['./data/stories/' + encodeURIComponent(st.id) + '.json'];
     for (var i = 0; i < st.pages.length; i++) {
       var pg = st.pages[i];
       if (pg.image) urls.push('./' + pg.image);
@@ -985,11 +1203,13 @@
       }
     }
     showToast('正在缓存本绘本离线资源（' + urls.length + ' 项）...');
-    caches.open('littlestudy-media-v1').then(function (cache) {
+    caches.open(MEDIA_CACHE_NAME).then(function (cache) {
       return Promise.all(urls.map(function (u) {
         return cache.add(u).catch(function () {});
       }));
     }).then(function () {
+      state.cachedStories[st.id] = true;
+      syncCacheBtnUI(st.id);
       showToast('✅ 已缓存离线！断网也能看这本绘本');
     });
   }
@@ -1077,6 +1297,27 @@
       }
     });
 
+    if (els.shelfSearchInput) {
+      els.shelfSearchInput.addEventListener('input', function () {
+        state.searchQuery = els.shelfSearchInput.value || '';
+        if (els.btnClearSearch) {
+          els.btnClearSearch.classList.toggle('hidden', !state.searchQuery.trim());
+        }
+        renderShelf();
+      });
+    }
+    if (els.btnClearSearch) {
+      els.btnClearSearch.addEventListener('click', function () {
+        state.searchQuery = '';
+        if (els.shelfSearchInput) {
+          els.shelfSearchInput.value = '';
+          els.shelfSearchInput.focus();
+        }
+        els.btnClearSearch.classList.add('hidden');
+        renderShelf();
+      });
+    }
+
     els.btnDual.addEventListener('click', function () {
       state.dual = !state.dual;
       savePrefs();
@@ -1089,6 +1330,19 @@
       renderReader();
     });
 
+    if (els.btnSpeed) {
+      els.btnSpeed.addEventListener('click', function () {
+        state.slowMode = !state.slowMode;
+        savePrefs();
+        syncSpeedUI();
+        try { audio.playbackRate = state.slowMode ? 0.8 : 1.0; } catch (e) {}
+        if (state.isPlaying && state.speechFallbackActive) {
+          playCurrentPage();
+        }
+        showToast(state.slowMode ? '🐢 已切换为慢速跟读（0.8×）' : '🐇 已恢复正常朗读语速');
+      });
+    }
+
     els.btnAutoplay.addEventListener('click', function () {
       state.autoplay = !state.autoplay;
       savePrefs();
@@ -1098,22 +1352,41 @@
 
     els.btnCacheStory.addEventListener('click', cacheCurrentStoryOffline);
 
-    // 触屏左右滑动翻页
+    // 触屏左右滑动翻页（带垂直滚动保护）+ 点插图直接朗读
     var touchX = 0;
+    var touchY = 0;
+    var lastSwipeAt = 0;
     els.readerOverlay.addEventListener('touchstart', function (e) {
       if (e.touches && e.touches.length === 1) {
         touchX = e.touches[0].clientX;
+        touchY = e.touches[0].clientY;
       }
     }, { passive: true });
 
     els.readerOverlay.addEventListener('touchend', function (e) {
       if (!e.changedTouches || !e.changedTouches.length) return;
       var dx = e.changedTouches[0].clientX - touchX;
-      if (Math.abs(dx) > 60) {
+      var dy = e.changedTouches[0].clientY - touchY;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+        lastSwipeAt = Date.now();
         if (dx < 0) goPage(1);
         else goPage(-1);
       }
     }, { passive: true });
+
+    if (els.artPane) {
+      els.artPane.addEventListener('click', function () {
+        if (Date.now() - lastSwipeAt < 350) return;
+        if (!state.currentStory || state.pageIndex >= state.currentStory.pages.length) return;
+        els.artPane.classList.add('tap-pulse');
+        setTimeout(function () { els.artPane.classList.remove('tap-pulse'); }, 220);
+        if (state.isPlaying) {
+          stopAudio();
+        } else {
+          playCurrentPage();
+        }
+      });
+    }
 
     // 键盘翻页与空格播放
     document.addEventListener('keydown', function (e) {
@@ -1178,7 +1451,16 @@
       });
 
     setInterval(function () { flushTrackQueue(false); }, 15000);
-    window.addEventListener('online', function () { flushTrackQueue(false); });
+    updateOnlineStatus();
+    refreshCachedStories();
+    window.addEventListener('online', function () {
+      updateOnlineStatus();
+      flushTrackQueue(false);
+    });
+    window.addEventListener('offline', function () {
+      updateOnlineStatus();
+      showToast('📶 当前已离线，已缓存的绘本仍可流畅阅读');
+    });
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) {
         flushPageDwell();

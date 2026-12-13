@@ -470,7 +470,26 @@ def main() -> int:
             assert st == 200 and uninst["ok"]
             print("19. v1.9 Community Content Pack Import, Export, SSRF Guard & Uninstall OK")
 
-            print("ALL 19 V1.9 E2E TESTS PASSED!")
+            # v1.10 Kid Reader & Offline Bookshelf Deep Upgrade
+            with opener.open(f"{base}/", timeout=5) as r:
+                home_html = r.read().decode("utf-8")
+                assert r.status == 200
+                assert 'data-filter="family"' in home_html
+                assert 'id="shelfSearchInput"' in home_html
+                assert 'id="btnSpeed"' in home_html
+                assert 'id="offlinePill"' in home_html
+                assert 'id="artTapHint"' in home_html
+            with opener.open(f"{base}/app.js", timeout=5) as r:
+                app_js = r.read().decode("utf-8")
+                assert "pickBestVoice" in app_js and "preloadNextPage" in app_js
+                assert "getSavedPage" in app_js and "refreshCachedStories" in app_js
+                assert "hasCoverPage" in app_js
+            with opener.open(f"{base}/sw.js", timeout=5) as r:
+                sw_js = r.read().decode("utf-8")
+                assert "littlestudy-shell-v8" in sw_js and "networkUpdate" in sw_js
+            print("20. v1.10 Smart Bookshelf Search, Slow Reading Mode, Preload, Resume & SWR Offline OK")
+
+            print("ALL 20 V1.10 E2E TESTS PASSED!")
             return 0
         finally:
             server.should_exit = True

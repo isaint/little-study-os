@@ -32,6 +32,7 @@
           <button class="lang-pill" data-lang="en">EN</button>
         </div>
 
+        <span class="offline-pill hidden" id="offlinePill" title="当前处于离线阅读模式">📶 离线</span>
         <button class="child-chip hidden" id="btnChildSwitch" title="切换小朋友档案">🐼 宝贝</button>
         <button class="child-chip bedtime-chip" id="btnBedtimeHeader" title="睡前暗屏听书模式" aria-label="睡前暗屏听书">🌙<span class="chip-hide-sm"> 睡前</span></button>
         <a class="parent-entry" id="btnParentDash" href="./dashboard" title="家长阅读看板与账户管理">📊<span class="chip-hide-sm"> 家长</span></a>
@@ -59,9 +60,17 @@
         <div class="filter-tabs" role="tablist">
           <button class="filter-tab active" data-filter="all">📚 全部绘本</button>
           <button class="filter-tab" data-filter="kids4">🌟 启蒙推荐 (L1–L2)</button>
+          <button class="filter-tab" data-filter="family">✨ 家庭原创</button>
           <button class="filter-tab" data-filter="fav">⭐ 收藏</button>
         </div>
-        <div class="shelf-stats" id="shelfStats">正在加载书架...</div>
+        <div class="shelf-toolbar-right">
+          <div class="shelf-search-wrap">
+            <span class="shelf-search-ico" aria-hidden="true">🔍</span>
+            <input type="search" id="shelfSearchInput" class="shelf-search-input" placeholder="搜绘本名 / 英文 / 内容包..." aria-label="搜索绘本" autocomplete="off">
+            <button type="button" id="btnClearSearch" class="shelf-search-clear hidden" aria-label="清空搜索">✕</button>
+          </div>
+          <div class="shelf-stats" id="shelfStats">正在加载书架...</div>
+        </div>
       </div>
 
       <section class="book-grid" id="bookGrid" aria-label="绘本列表"></section>
@@ -88,6 +97,7 @@
       <div class="reader-tools">
         <button class="tool-chip" id="btnJyutping" title="显示或隐藏粤语拼音">粤拼</button>
         <button class="tool-chip" id="btnDual" title="显示第二种语言对照">双语</button>
+        <button class="tool-chip" id="btnSpeed" title="切换慢速或正常朗读语速">🐇 常速</button>
         <button class="tool-chip" id="btnAutoplay" title="朗读完自动翻下一页">连播</button>
         <button class="tool-chip" id="btnBedtimeReader" title="切换暗屏睡前听书模式">🌙 听书</button>
         <button class="tool-chip" id="btnCacheStory" title="缓存这本绘本离线观看">离线存</button>
@@ -95,9 +105,10 @@
     </div>
 
     <div class="reader-stage">
-      <div class="art-pane" id="artPane">
+      <div class="art-pane" id="artPane" title="点击插图朗读或暂停">
         <img class="art-img" id="artImg" src="" alt="绘本插图">
-        <span class="page-counter-badge" id="pageCounter">封面</span>
+        <span class="page-counter-badge" id="pageCounter">第 1 页</span>
+        <span class="art-tap-hint" id="artTapHint">🔊 点图朗读</span>
       </div>
 
       <div class="text-pane">
