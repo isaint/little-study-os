@@ -252,9 +252,67 @@
 
     <!-- 视图 2：家庭绘本工坊（浏览器一键创作三语绘本） -->
     <section id="viewStudio" class="hidden">
+      <div class="panel" style="background:linear-gradient(135deg,#FFFBF3,#FFF4E6);border-color:#F2D2A9;">
+        <h2 class="panel-title">
+          <span>🪄 AI 一键生成三语有声绘本</span>
+          <span id="aiEngineBadge" style="font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:#FFFFFF;border:1.5px solid #EBD5B8;color:#7D5A36;">✨ 内置零配置三语引擎</span>
+        </h2>
+        <p style="margin:0 0 12px;font-size:13px;color:var(--ink-soft);line-height:1.6;">
+          输入今天想讲给宝贝听的主题，或点选下方灵感胶囊，自动生成 <strong>地道粤语 + 温暖普通话 + 自然英语</strong> 绘本正文、<strong>分层护眼矢量插画</strong> 与 <strong>每页亲子提问小贴士</strong>！无需任何 API Key 即可开箱即用，也支持接入你自己的 OpenAI / DeepSeek / Ollama 模型。
+        </p>
+        <div id="aiPresetChips" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;"></div>
+        <form id="aiGenForm">
+          <div class="form-inline" style="margin-top:0;gap:8px;">
+            <input class="inp" id="aiTopicInput" placeholder="输入绘本主题（如：勇敢刷牙、去动物园看长颈鹿、下雨天的小蜗牛）" maxlength="80" style="flex:2;min-width:240px;" required>
+            <input class="inp" id="aiChildNameInput" placeholder="主角昵称（默认当前宝贝）" maxlength="20" style="width:140px;">
+            <select class="inp" id="aiHeroEmoji" title="主角形象">
+              <option value="🐼">🐼 熊猫</option>
+              <option value="🐰">🐰 小兔</option>
+              <option value="🦖">🦖 恐龙</option>
+              <option value="🐻">🐻 小熊</option>
+              <option value="🦊">🦊 小狐狸</option>
+              <option value="🐨">🐨 考拉</option>
+              <option value="🦁">🦁 小狮</option>
+              <option value="🐱">🐱 小猫</option>
+            </select>
+            <select class="inp" id="aiLevel" title="适龄分级">
+              <option value="1">L1 启蒙 (2–4岁)</option>
+              <option value="2">L2 进阶 (4–6岁)</option>
+              <option value="3">L3 探险 (6–8岁)</option>
+            </select>
+            <select class="inp" id="aiPageCount" title="绘本页数">
+              <option value="4">4 页（睡前快读）</option>
+              <option value="6" selected>6 页（完整故事）</option>
+              <option value="8">8 页（周末冒险）</option>
+            </select>
+          </div>
+          <div class="form-inline" style="margin-top:12px;justify-content:space-between;flex-wrap:wrap;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-sm" type="submit" id="btnAiGenerateDraft">🪄 生成草稿并自动配图</button>
+              <button class="btn-ghost" type="button" id="btnAiQuickPublish" style="background:#FFF0E4;border-color:#E86A33;color:#B84214;font-weight:900;">⚡ 一键生成并直接上架书架</button>
+            </div>
+            <span id="aiGenStatus" style="font-size:12px;font-weight:700;color:var(--ink-soft);"></span>
+          </div>
+        </form>
+
+        <details id="aiConfigDetails" style="margin-top:14px;background:#FFFFFF;border:1.5px solid var(--border);border-radius:14px;padding:10px 14px;">
+          <summary style="cursor:pointer;font-size:13px;font-weight:800;color:var(--ink);">⚙️ 可选：配置外部 AI 大模型接口（BYO-AI · OpenAI / DeepSeek / Ollama 兼容）</summary>
+          <p style="margin:8px 0 10px;font-size:12px;color:var(--ink-soft);line-height:1.5;">
+            不配置也能用内置三语引擎免费生成。如需更天马行空的任意主题创作，可填写任意 OpenAI 兼容接口（如 <code>https://api.openai.com/v1</code>、<code>https://api.deepseek.com/v1</code> 或本地 <code>http://localhost:11434/v1</code>），密钥仅保存在你的私密家庭数据库中。
+          </p>
+          <form id="aiConfigForm" class="form-inline" style="margin-top:0;gap:8px;">
+            <input class="inp" id="aiCfgBaseUrl" placeholder="Base URL（如 https://api.openai.com/v1，留空切回内置引擎）" style="flex:1.5;min-width:220px;">
+            <input class="inp" id="aiCfgModel" placeholder="模型名（如 gpt-4o-mini）" value="gpt-4o-mini" style="width:150px;">
+            <input class="inp" id="aiCfgApiKey" type="password" placeholder="API Key（留空保持不变）" style="flex:1;min-width:170px;">
+            <button class="btn-sm" type="submit">保存 AI 配置</button>
+            <button class="btn-ghost" type="button" id="btnAiClearCfg">重置为内置引擎</button>
+          </form>
+        </details>
+      </div>
+
       <div class="panel">
         <h2 class="panel-title">
-          <span>✨ 家庭三语绘本工坊（Story Studio）</span>
+          <span>✨ 家庭三语绘本工坊（精修与真人配音）</span>
           <button class="btn-ghost" id="btnReloadPacksTop" type="button">🔄 重新扫描内容包</button>
         </h2>
         <p style="margin:0 0 14px;font-size:14px;color:var(--ink-soft);">
@@ -906,6 +964,11 @@
         var fileInp = row.querySelector('.st-file');
         var prevWrap = row.querySelector('.st-photo-preview');
         var thumbEl = row.querySelector('.st-thumb');
+        if (p.image_data_url) {
+          row._imageDataUrl = p.image_data_url;
+          thumbEl.src = p.image_data_url;
+          prevWrap.style.display = 'inline-flex';
+        }
         fileInp.addEventListener('change', function () {
           var f = fileInp.files && fileInp.files[0];
           if (!f) return;
@@ -1027,12 +1090,198 @@
           });
       }
 
+      var aiStatusLoaded = false;
+
+      function updateAiBadge(data) {
+        var badge = document.getElementById('aiEngineBadge');
+        if (!badge || !data) return;
+        if (data.configured) {
+          badge.textContent = '🤖 已接入外部 AI：' + (data.model || 'LLM');
+          badge.style.background = '#EDF9F0';
+          badge.style.borderColor = '#B7DEC2';
+          badge.style.color = '#1D6B4A';
+        } else {
+          badge.textContent = '✨ 内置零配置三语引擎';
+          badge.style.background = '#FFFFFF';
+          badge.style.borderColor = '#EBD5B8';
+          badge.style.color = '#7D5A36';
+        }
+        var urlInp = document.getElementById('aiCfgBaseUrl');
+        var modInp = document.getElementById('aiCfgModel');
+        var keyInp = document.getElementById('aiCfgApiKey');
+        if (urlInp) urlInp.value = data.base_url || '';
+        if (modInp) modInp.value = data.model || 'gpt-4o-mini';
+        if (keyInp) keyInp.placeholder = data.api_key_masked ? ('已保存：' + data.api_key_masked + '（留空不变）') : 'API Key（留空保持不变）';
+      }
+
+      function renderAiPresets(presets) {
+        var box = document.getElementById('aiPresetChips');
+        if (!box || !Array.isArray(presets)) return;
+        box.innerHTML = presets.map(function (pr, idx) {
+          return '<button type="button" class="mini-pill ai-preset-btn" data-idx="' + idx + '">'
+            + esc((pr.emoji || '✨') + ' ' + (pr.label || pr.topic)) + '</button>';
+        }).join('');
+        box.querySelectorAll('.ai-preset-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var pr = presets[parseInt(btn.getAttribute('data-idx'), 10)];
+            if (!pr) return;
+            document.getElementById('aiTopicInput').value = pr.topic || pr.label || '';
+            if (pr.hero) document.getElementById('aiHeroEmoji').value = pr.hero;
+            if (pr.level) document.getElementById('aiLevel').value = String(pr.level);
+            toast('✨ 已填入灵感主题，点击「生成草稿」或「一键上架」即可！');
+          });
+        });
+      }
+
+      function loadAiStatus() {
+        fetch('/api/admin/ai/status')
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            if (!data) return;
+            aiStatusLoaded = true;
+            updateAiBadge(data);
+            if (data.presets) renderAiPresets(data.presets);
+          })
+          .catch(function () {});
+      }
+
+      function runAiGenerate(autoPublish) {
+        var topic = (document.getElementById('aiTopicInput').value || '').trim();
+        if (!topic) {
+          toast('请先输入一个想讲的绘本主题，或点选上方灵感胶囊');
+          document.getElementById('aiTopicInput').focus();
+          return;
+        }
+        var btnDraft = document.getElementById('btnAiGenerateDraft');
+        var btnPub = document.getElementById('btnAiQuickPublish');
+        var stEl = document.getElementById('aiGenStatus');
+        if (btnDraft) btnDraft.disabled = true;
+        if (btnPub) btnPub.disabled = true;
+        if (stEl) stEl.textContent = autoPublish ? '🪄 正在创作三语绘本并上架书架...' : '🪄 正在生成三语正文与矢量插画...';
+
+        var targetKid = (curChild && curChild !== 'all') ? curChild : (activeInsightChildId || '');
+        var payload = {
+          topic: topic,
+          child_id: targetKid || null,
+          child_name: (document.getElementById('aiChildNameInput').value || '').trim() || null,
+          hero_emoji: document.getElementById('aiHeroEmoji').value || '🐼',
+          level: parseInt(document.getElementById('aiLevel').value, 10) || 1,
+          page_count: parseInt(document.getElementById('aiPageCount').value, 10) || 6,
+          use_llm: true,
+          auto_publish: !!autoPublish
+        };
+
+        fetch('/api/admin/studio/ai-generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+          .then(function (res) {
+            if (btnDraft) btnDraft.disabled = false;
+            if (btnPub) btnPub.disabled = false;
+            if (!res.ok || !res.data || !res.data.ok) {
+              if (stEl) stEl.textContent = '';
+              toast('生成失败：' + ((res.data && res.data.detail) || '请稍后重试'));
+              return;
+            }
+            var d = res.data;
+            if (stEl) stEl.textContent = d.engine_note || '✅ 已生成三语绘本！';
+
+            // Populate Story Studio editor so parents can also see/tweak every page
+            var t = d.title || {};
+            document.getElementById('stTitleZh').value = t.zh || '';
+            document.getElementById('stTitleYue').value = t.yue || t.zh || '';
+            document.getElementById('stTitleEn').value = t.en || t.zh || '';
+            document.getElementById('stLevel').value = String(d.level || 1);
+
+            var box = document.getElementById('studioPages');
+            if (box) {
+              stopStudioRec();
+              box.innerHTML = '';
+              (d.pages || []).forEach(function (pg) {
+                var tx = pg.text || {};
+                var tp = pg.parent_tip || {};
+                addStudioPageRow({
+                  emoji: pg.emoji || '✨',
+                  bg_color: pg.bg_color || '#FFF5E6',
+                  zh: tx.zh || '',
+                  yue: tx.yue || '',
+                  en: tx.en || '',
+                  tip: tp.zh || tp.yue || tp.en || '',
+                  image_data_url: pg.image_data_url || ''
+                });
+              });
+            }
+
+            if (d.published && d.story_id) {
+              toast('🎉 新三语绘本《' + (t.zh || topic) + '》已自动生成并上架书架！');
+              loadStudioBooks();
+            } else {
+              toast('✨ 草稿与插画已填入下方工坊！可微调、录制真人配音，或直接点击上架');
+            }
+          })
+          .catch(function () {
+            if (btnDraft) btnDraft.disabled = false;
+            if (btnPub) btnPub.disabled = false;
+            if (stEl) stEl.textContent = '';
+            toast('网络异常，请重试');
+          });
+      }
+
+      document.getElementById('aiGenForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        runAiGenerate(false);
+      });
+      document.getElementById('btnAiQuickPublish').addEventListener('click', function () {
+        runAiGenerate(true);
+      });
+      document.getElementById('aiConfigForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        fetch('/api/admin/ai/config', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            base_url: document.getElementById('aiCfgBaseUrl').value.trim(),
+            model: document.getElementById('aiCfgModel').value.trim() || 'gpt-4o-mini',
+            api_key: document.getElementById('aiCfgApiKey').value.trim(),
+            clear_key: false
+          })
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+          .then(function (res) {
+            if (res.ok && res.data && res.data.ok) {
+              document.getElementById('aiCfgApiKey').value = '';
+              updateAiBadge(res.data);
+              toast(res.data.configured ? '✅ 外部 AI 配置已保存' : '✅ 已切换为内置零配置三语引擎');
+            } else {
+              toast('保存失败：' + ((res.data && res.data.detail) || '请检查地址格式'));
+            }
+          });
+      });
+      document.getElementById('btnAiClearCfg').addEventListener('click', function () {
+        fetch('/api/admin/ai/config', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ base_url: '', model: 'gpt-4o-mini', api_key: '', clear_key: true })
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d && d.ok) {
+              document.getElementById('aiCfgApiKey').value = '';
+              updateAiBadge(d);
+              toast('已重置为内置零配置三语引擎');
+            }
+          });
+      });
+
       function initStudioForm() {
         var box = document.getElementById('studioPages');
         if (box && !box.children.length) {
           addStudioPageRow({ emoji: '🦊', bg_color: '#FFF3E0', zh: '早上好！小狐狸背起小书包去公园探险。', yue: '早晨！小狐狸揹起小書包去公園探險。', en: 'Good morning! Little Fox packs a bag for the park.', tip: '问问宝贝：如果去公园，你想在书包里装什么？' });
           addStudioPageRow({ emoji: '🌈', bg_color: '#E3F2FD', zh: '雨停了，天空出现了一道七色彩虹！', yue: '落完雨喇，天空出現咗一道七色彩虹！', en: 'The rain stops, and a bright rainbow appears in the sky!', tip: '一起数一数彩虹有哪些颜色。' });
         }
+        if (!aiStatusLoaded) loadAiStatus();
         loadStudioBooks();
       }
 

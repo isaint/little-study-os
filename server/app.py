@@ -31,6 +31,7 @@ from pydantic import BaseModel, Field
 
 import db
 import learning_engine
+import story_ai
 from pack_loader import PackRegistry
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -1717,6 +1718,131 @@ def login_page(request: Request):
     if get_valid_session(request):
         return RedirectResponse("/", status_code=302)
     return FileResponse(WEB_DIR / "login.html", headers={"Cache-Control": "no-cache", "X-Robots-Tag": "noindex, nofollow"})
+
+
+class AiConfigIn(BaseModel):
+    base_url: str = Field(default="", max_length=240)
+    api_key: str = Field(default="", max_length=240)
+    model: str = Field(default="gpt-4o-mini", max_length=80)
+    clear_key: bool = False
+
+
+class AiGenerateBookIn(BaseModel):
+    topic: str = Field(min_length=1, max_length=80)
+    child_id: str | None = Field(default=None, max_length=40)
+    child_name: str | None = Field(default=None, max_length=24)
+    hero_emoji: str | None = Field(default=None, max_length=8)
+    level: int = Field(default=1, ge=1, le=3)
+    page_count: int = Field(default=4, ge=4, le=8)
+    use_llm: bool = True
+    auto_publish: bool = False
+
+
+def _load_ai_db_settings(conn) -> dict[str, str]:
+    return {
+        "ai_base_url": db.get_setting(conn, "ai_base_url"),
+        "ai_api_key": db.get_setting(conn, "ai_api_key"),
+        "ai_model": db.get_setting(conn, "ai_model"),
+    }
+
+
+@app.get("/api/admin/ai/status")
+def admin_ai_status(request: Request):
+    require_parent_auth(request)
+    conn = db.get_conn()
+    try:
+        cfg = story_ai.resolve_ai_config(_load_ai_db_settings(conn))
+    finally:
+        conn.close()
+    return {
+        "configured": bool(cfg["base_url"]),
+        "base_url": cfg["base_url"],
+        "model": cfg["model"],
+        "api_key_masked": story_ai.mask_api_key(cfg["api_key"]),
+        "presets": story_ai.PRESET_INSPIRATIONS,
+    }
+
+
+@app.put("/api/admin/ai/config")
+def admin_ai_config(body: AiConfigIn, request: Request):
+    require_parent_auth(request)
+    clean_url = body.base_url.strip()
+    if clean_url and not story_ai._is_safe_ai_base_url(clean_url):
+        raise HTTPException(status_code=400, detail="AI 接口地址无效（仅支持安全的 http/https 地址）")
+    clean_model = (body.model or "gpt-4o-mini").strip()[:80] or "gpt-4o-mini"
+    conn = db.get_conn()
+    try:
+        db.set_setting(conn, "ai_base_url", clean_url)
+        db.set_setting(conn, "ai_model", clean_model)
+        if body.clear_key:
+            db.set_setting(conn, "ai_api_key", "")
+        elif body.api_key.strip():
+            db.set_setting(conn, "ai_api_key", body.api_key.strip())
+        conn.commit()
+        cfg = story_ai.resolve_ai_config(_load_ai_db_settings(conn))
+    finally:
+        conn.close()
+    db.schedule_sync(1.0)
+    return {
+        "ok": True,
+        "configured": bool(cfg["base_url"]),
+        "base_url": cfg["base_url"],
+        "model": cfg["model"],
+        "api_key_masked": story_ai.mask_api_key(cfg["api_key"]),
+    }
+
+
+@app.post("/api/admin/studio/ai-generate")
+def admin_studio_ai_generate(body: AiGenerateBookIn, request: Request):
+    require_parent_auth(request)
+    topic = body.topic.strip()
+    if not topic:
+        raise HTTPException(status_code=400, detail="请输入绘本主题")
+    conn = db.get_conn()
+    try:
+        ai_settings = _load_ai_db_settings(conn)
+        child_row = _resolve_child_row(conn, body.child_id) if body.child_id else _resolve_child_row(conn, None)
+    finally:
+        conn.close()
+
+    kid_name = (body.child_name or (child_row["name"] if child_row else "宝贝")).strip() or "宝贝"
+    hero = (body.hero_emoji or (child_row["avatar"] if child_row else "🐼")).strip() or "🐼"
+
+    draft = story_ai.generate_trilingual_book(
+        topic=topic,
+        child_name=kid_name,
+        hero_emoji=hero,
+        level=body.level,
+        page_count=body.page_count,
+        use_llm=body.use_llm,
+        db_settings=ai_settings,
+    )
+
+    if body.auto_publish:
+        pub_body = StudioBookIn(
+            title=draft["title"],
+            level=draft["level"],
+            child_id=child_row["id"] if child_row else None,
+            author_name=kid_name,
+            source_kind="family-studio",
+            pages=[
+                StudioPageIn(
+                    emoji=p.get("emoji") or "✨",
+                    bg_color=p.get("bg_color") or "#FFF5E6",
+                    text=p.get("text") or {},
+                    parent_tip=p.get("parent_tip") or {},
+                    image_data_url=p.get("image_data_url"),
+                )
+                for p in draft["pages"]
+            ],
+        )
+        pub_res = _create_studio_book_impl(pub_body)
+        draft["published"] = True
+        draft["story_id"] = pub_res["story_id"]
+    else:
+        draft["published"] = False
+
+    return draft
 
 
 @app.get("/api/family/print-kit")

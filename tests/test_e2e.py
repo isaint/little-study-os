@@ -344,7 +344,55 @@ def main() -> int:
                 assert r.status == 200 and "a4-sheet" in body and "btnPrintNow" in body
             print("17. v1.7 Printable Family Activity Cards Studio (/print + /api/family/print-kit) OK")
 
-            print("ALL 17 V1.7 E2E TESTS PASSED!")
+            # v1.8 AI One-Click Trilingual Picture Book Generator + BYO-AI Config
+            st, _, ai_st = req_json("/api/admin/ai/status")
+            assert st == 200 and len(ai_st.get("presets", [])) >= 6
+            # Verify SSRF metadata URL is rejected
+            ssrf_rejected = False
+            try:
+                req_json(
+                    "/api/admin/ai/config",
+                    {"base_url": "http://169.254.169.254/v1", "model": "test", "api_key": "sk-test"},
+                    method="PUT",
+                )
+            except urllib.error.HTTPError as e:
+                ssrf_rejected = e.code == 400
+            assert ssrf_rejected
+            # Verify valid BYO-AI config saves & masks API key, then resets cleanly
+            st, _, ai_cfg = req_json(
+                "/api/admin/ai/config",
+                {"base_url": "https://api.openai.com/v1", "model": "gpt-4o-mini", "api_key": "sk-test-12345678"},
+                method="PUT",
+            )
+            assert st == 200 and ai_cfg["configured"] and "5678" in ai_cfg["api_key_masked"] and "1234" not in ai_cfg["api_key_masked"]
+            st, _, ai_rst = req_json(
+                "/api/admin/ai/config",
+                {"base_url": "", "model": "gpt-4o-mini", "api_key": "", "clear_key": True},
+                method="PUT",
+            )
+            assert st == 200 and not ai_rst["configured"] and ai_rst["api_key_masked"] == ""
+            # Draft generation (offline built-in engine)
+            st, _, draft = req_json(
+                "/api/admin/studio/ai-generate",
+                {"topic": "下雨天打伞找小蜗牛", "child_name": "乐乐", "hero_emoji": "🐰", "level": 1, "page_count": 6, "use_llm": False, "auto_publish": False},
+            )
+            assert st == 200 and draft["ok"] and not draft["published"] and len(draft["pages"]) == 6
+            assert draft["pages"][0]["image_data_url"].startswith("data:image/svg+xml;base64,")
+            # Auto-publish generation straight to bookshelf + cleanup
+            st, _, pub = req_json(
+                "/api/admin/studio/ai-generate",
+                {"topic": "坐火箭飞去月亮吃草莓", "child_name": "乐乐", "hero_emoji": "🦖", "level": 2, "page_count": 4, "use_llm": False, "auto_publish": True},
+            )
+            assert st == 200 and pub["ok"] and pub["published"] and pub.get("story_id")
+            st, _, pub_story = req_json(f"/data/stories/{pub['story_id']}.json")
+            assert st == 200 and len(pub_story["pages"]) == 4
+            with opener.open(f"{base}/{pub_story['cover']}", timeout=5) as r:
+                assert r.status == 200 and b"<svg" in r.read()
+            st, _, del_pub = req_json(f"/api/admin/studio/books/{pub['story_id']}", method="DELETE")
+            assert st == 200 and del_pub["ok"]
+            print("18. v1.8 AI One-Click Trilingual Picture Book Generator + BYO-AI Config OK")
+
+            print("ALL 18 V1.8 E2E TESTS PASSED!")
             return 0
         finally:
             server.should_exit = True
