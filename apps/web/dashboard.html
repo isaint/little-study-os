@@ -257,7 +257,7 @@
           <button class="btn-ghost" id="btnReloadPacksTop" type="button">🔄 重新扫描内容包</button>
         </h2>
         <p style="margin:0 0 14px;font-size:14px;color:var(--ink-soft);">
-          在这里直接编写属于你们家庭的原创三语绘本（如周末郊游、刷牙冒险、小动物故事）。保存后自动生成护眼矢量插画并立即上架到小朋友书架，无需写代码。
+          在这里直接编写属于你们家庭的原创三语有声绘本（支持<b>📷 上传真实照片/插画</b>与<b>🎙️ 录制爸爸妈妈真人配音</b>，不传图则自动生成护眼矢量插画）。保存后立即上架到小朋友书架，无需写代码。
         </p>
         <form id="studioForm">
           <div class="form-inline" style="margin-bottom:14px;">
@@ -273,9 +273,19 @@
           <div id="studioPages"></div>
           <div class="form-inline" style="margin-top:16px;justify-content:space-between;">
             <button class="btn-ghost" type="button" id="btnAddStudioPage">＋ 添加一页</button>
-            <button class="btn-sm" type="submit" id="btnPublishBook">✨ 生成并立即上架书架</button>
+            <button class="btn-sm" type="submit" id="btnPublishBook">✨ 生成有声绘本并立即上架书架</button>
           </div>
         </form>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">
+          <span>📚 已上架的家庭与宝贝原创绘本</span>
+          <button class="btn-ghost" id="btnRefreshStudioBooks" type="button">🔄 刷新列表</button>
+        </h2>
+        <div id="studioBooksList" style="display:grid;gap:10px;">
+          <div style="font-size:13px;color:var(--ink-soft);">加载中...</div>
+        </div>
       </div>
     </section>
 
@@ -759,6 +769,51 @@
       var studioPageSeq = 0;
       var studioColors = ['#FFF3E0', '#E8F5E9', '#E3F2FD', '#F3E5F5', '#FFF8E1'];
       var studioEmojis = ['🦊', '🌳', '🌈', '🐼', '🚀', '🦋', '⭐', '🍎'];
+      var studioActiveRec = null;
+
+      function pickStudioAudioMime() {
+        if (!window.MediaRecorder || typeof window.MediaRecorder.isTypeSupported !== 'function') return '';
+        var cands = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/ogg'];
+        for (var i = 0; i < cands.length; i++) {
+          if (window.MediaRecorder.isTypeSupported(cands[i])) return cands[i];
+        }
+        return '';
+      }
+
+      function stopStudioRec() {
+        if (!studioActiveRec) return;
+        var r = studioActiveRec;
+        studioActiveRec = null;
+        try { if (r.mr && r.mr.state !== 'inactive') r.mr.stop(); } catch (e) {}
+        if (r.stream && r.stream.getTracks) {
+          r.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e2) {} });
+        }
+      }
+
+      function resizePhotoToDataUrl(file, cb) {
+        var reader = new FileReader();
+        reader.onload = function () {
+          var img = new Image();
+          img.onload = function () {
+            var maxW = 1200, maxH = 900;
+            var w = img.width, h = img.height;
+            var ratio = Math.min(1, maxW / (w || 1), maxH / (h || 1));
+            var cw = Math.max(1, Math.round(w * ratio));
+            var ch = Math.max(1, Math.round(h * ratio));
+            var c = document.createElement('canvas');
+            c.width = cw;
+            c.height = ch;
+            var ctx2d = c.getContext('2d');
+            ctx2d.fillStyle = '#FFFFFF';
+            ctx2d.fillRect(0, 0, cw, ch);
+            ctx2d.drawImage(img, 0, 0, cw, ch);
+            cb(c.toDataURL('image/jpeg', 0.84));
+          };
+          img.onerror = function () { cb(''); };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      }
 
       function addStudioPageRow(preset) {
         var box = document.getElementById('studioPages');
@@ -771,12 +826,16 @@
         row.className = 'card-row studio-page-row';
         row.style.flexDirection = 'column';
         row.style.alignItems = 'stretch';
+        row._imageDataUrl = '';
+        row._audioMap = { yue: '', zh: '', en: '' };
         row.innerHTML = ''
           + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">'
           + '  <strong>第 ' + (box.children.length + 1) + ' 页</strong>'
-          + '  <div style="display:flex;gap:8px;align-items:center;">'
-          + '    <input class="inp st-emoji" value="' + esc(emoji) + '" maxlength="4" style="width:62px;text-align:center;" title="插图主角图标">'
-          + '    <input class="inp st-bg" type="color" value="' + esc(color) + '" style="width:52px;padding:4px;" title="背景底色">'
+          + '  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">'
+          + '    <label class="btn-ghost" style="cursor:pointer;font-size:12px;">📷 上传照片/插画<input type="file" accept="image/*" class="st-file" style="display:none;"></label>'
+          + '    <span class="st-photo-preview" style="display:none;align-items:center;gap:6px;"><img class="st-thumb" style="width:48px;height:34px;object-fit:cover;border-radius:6px;border:1px solid var(--border);"><button type="button" class="btn-ghost st-clr-photo" style="padding:3px 8px;font-size:11px;">清除图</button></span>'
+          + '    <input class="inp st-emoji" value="' + esc(emoji) + '" maxlength="4" style="width:58px;text-align:center;" title="无照片时的插图主角">'
+          + '    <input class="inp st-bg" type="color" value="' + esc(color) + '" style="width:48px;padding:4px;" title="无照片时的背景底色">'
           + '    <button class="btn-danger st-del" type="button">删页</button>'
           + '  </div>'
           + '</div>'
@@ -785,12 +844,139 @@
           + '  <input class="inp st-yue" placeholder="粤语正文（选填）" value="' + esc(p.yue || '') + '" style="flex:1;min-width:200px;">'
           + '  <input class="inp st-en" placeholder="English text (optional)" value="' + esc(p.en || '') + '" style="flex:1;min-width:200px;">'
           + '</div>'
+          + '<div class="form-inline" style="margin-top:8px;gap:6px;">'
+          + '  <span style="font-size:12px;font-weight:800;color:var(--ink-soft);">🎙️ 真人配音：</span>'
+          + '  <button type="button" class="btn-ghost st-rec" data-lang="yue" style="font-size:12px;padding:5px 10px;">🎙️ 录粤语</button>'
+          + '  <button type="button" class="btn-ghost st-play" data-lang="yue" style="display:none;font-size:12px;padding:5px 9px;">▶ 粵</button>'
+          + '  <button type="button" class="btn-ghost st-rec" data-lang="zh" style="font-size:12px;padding:5px 10px;">🎙️ 录普通话</button>'
+          + '  <button type="button" class="btn-ghost st-play" data-lang="zh" style="display:none;font-size:12px;padding:5px 9px;">▶ 普</button>'
+          + '  <button type="button" class="btn-ghost st-rec" data-lang="en" style="font-size:12px;padding:5px 10px;">🎙️ 录英语</button>'
+          + '  <button type="button" class="btn-ghost st-play" data-lang="en" style="display:none;font-size:12px;padding:5px 9px;">▶ EN</button>'
+          + '</div>'
           + '<input class="inp st-tip" placeholder="💡 亲子共读小提示（选填，例如：指一指图里的小太阳）" value="' + esc(p.tip || '') + '" style="margin-top:8px;width:100%;">';
+
+        var fileInp = row.querySelector('.st-file');
+        var prevWrap = row.querySelector('.st-photo-preview');
+        var thumbEl = row.querySelector('.st-thumb');
+        fileInp.addEventListener('change', function () {
+          var f = fileInp.files && fileInp.files[0];
+          if (!f) return;
+          resizePhotoToDataUrl(f, function (dataUrl) {
+            if (!dataUrl) { toast('图片读取失败，请换一张照片'); return; }
+            row._imageDataUrl = dataUrl;
+            thumbEl.src = dataUrl;
+            prevWrap.style.display = 'inline-flex';
+            toast('📷 照片已添加到本页');
+          });
+        });
+        row.querySelector('.st-clr-photo').addEventListener('click', function () {
+          row._imageDataUrl = '';
+          fileInp.value = '';
+          prevWrap.style.display = 'none';
+        });
+
+        row.querySelectorAll('.st-rec').forEach(function (btn) {
+          var lg = btn.getAttribute('data-lang');
+          var lblDef = lg === 'yue' ? '🎙️ 录粤语' : (lg === 'zh' ? '🎙️ 录普通话' : '🎙️ 录英语');
+          btn.addEventListener('click', function () {
+            if (studioActiveRec && studioActiveRec.btn === btn) {
+              stopStudioRec();
+              return;
+            }
+            stopStudioRec();
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+              toast('当前浏览器不支持录音，上架后将自动使用智能朗读');
+              return;
+            }
+            navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+              var mime = pickStudioAudioMime();
+              var mr = new window.MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+              var chunks = [];
+              studioActiveRec = { mr: mr, stream: stream, btn: btn };
+              btn.textContent = '🔴 停止录音';
+              btn.style.background = '#D93829';
+              btn.style.color = '#FFFFFF';
+              mr.ondataavailable = function (ev) { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+              mr.onstop = function () {
+                btn.textContent = lblDef;
+                btn.style.background = '';
+                btn.style.color = '';
+                stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+                if (studioActiveRec && studioActiveRec.mr === mr) studioActiveRec = null;
+                if (!chunks.length) return;
+                var btype = (mr.mimeType && mr.mimeType.indexOf('audio/') === 0) ? mr.mimeType : (mime || 'audio/webm');
+                var reader = new FileReader();
+                reader.onloadend = function () {
+                  if (typeof reader.result === 'string' && reader.result.indexOf('data:audio/') === 0) {
+                    row._audioMap[lg] = reader.result;
+                    btn.textContent = '✅ 重录' + (lg === 'yue' ? '粤' : (lg === 'zh' ? '普' : 'EN'));
+                    var pBtn = row.querySelector('.st-play[data-lang="' + lg + '"]');
+                    if (pBtn) pBtn.style.display = 'inline-block';
+                    toast('✅ 本页配音已录好');
+                  }
+                };
+                reader.readAsDataURL(new Blob(chunks, { type: btype }));
+              };
+              mr.start();
+            }).catch(function () {
+              toast('未能开启麦克风，请允许浏览器录音权限');
+            });
+          });
+        });
+
+        row.querySelectorAll('.st-play').forEach(function (pBtn) {
+          var lg = pBtn.getAttribute('data-lang');
+          pBtn.addEventListener('click', function () {
+            var u = row._audioMap[lg];
+            if (!u) return;
+            var a = new Audio(u);
+            a.play().catch(function () {});
+          });
+        });
+
         row.querySelector('.st-del').addEventListener('click', function () {
           if (box.children.length <= 1) { toast('至少保留 1 页'); return; }
           row.remove();
         });
         box.appendChild(row);
+      }
+
+      function loadStudioBooks() {
+        var box = document.getElementById('studioBooksList');
+        if (!box) return;
+        fetch('/api/admin/studio/books')
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (!d || !Array.isArray(d.books) || !d.books.length) {
+              box.innerHTML = '<div style="font-size:13px;color:var(--ink-soft);">还没有家庭原创绘本。可以在上方制作，也可以在「🎨 自由小画室」里把宝贝画作一键变成有声绘本！</div>';
+              return;
+            }
+            box.innerHTML = d.books.map(function (b) {
+              var title = (b.title && (b.title.zh || b.title.yue || b.title.en)) || b.id;
+              var aud = (b.audio_langs && b.audio_langs.length) ? ('🎙️ 含真人配音: ' + b.audio_langs.map(langText).join('/')) : '🔊 智能朗读';
+              return '<div class="card-row">'
+                + '<div style="display:flex;align-items:center;gap:12px;">'
+                + (b.cover ? '<img src="/' + esc(b.cover) + '" style="width:62px;height:44px;object-fit:cover;border-radius:8px;border:1px solid var(--border);" alt="">' : '')
+                + '<div><strong>' + esc(title) + '</strong> <span style="font-size:12px;color:#9A4A08;background:#FFF3D4;padding:2px 8px;border-radius:999px;font-weight:800;">' + esc(b.source_label || '家庭原创') + '</span>'
+                + '<div style="font-size:12px;color:var(--ink-soft);margin-top:3px;">' + (b.page_count || 1) + ' 页 · ' + esc(aud) + '</div></div>'
+                + '</div>'
+                + '<div style="display:flex;gap:8px;align-items:center;">'
+                + '<a class="btn-ghost" href="/" style="text-decoration:none;">📖 去书架看</a>'
+                + '<button class="btn-danger" type="button" data-delbook="' + esc(b.id) + '">删除</button>'
+                + '</div></div>';
+            }).join('');
+            box.querySelectorAll('[data-delbook]').forEach(function (btn) {
+              btn.addEventListener('click', function () {
+                var bid = btn.getAttribute('data-delbook');
+                if (!confirm('确认从家庭书架删除这本原创绘本？')) return;
+                fetch('/api/admin/studio/books/' + encodeURIComponent(bid), { method: 'DELETE' })
+                  .then(function (r) {
+                    if (r.ok) { toast('已删除绘本'); loadStudioBooks(); }
+                    else { toast('删除失败'); }
+                  });
+              });
+            });
+          });
       }
 
       function initStudioForm() {
@@ -799,19 +985,23 @@
           addStudioPageRow({ emoji: '🦊', bg_color: '#FFF3E0', zh: '早上好！小狐狸背起小书包去公园探险。', yue: '早晨！小狐狸揹起小書包去公園探險。', en: 'Good morning! Little Fox packs a bag for the park.', tip: '问问宝贝：如果去公园，你想在书包里装什么？' });
           addStudioPageRow({ emoji: '🌈', bg_color: '#E3F2FD', zh: '雨停了，天空出现了一道七色彩虹！', yue: '落完雨喇，天空出現咗一道七色彩虹！', en: 'The rain stops, and a bright rainbow appears in the sky!', tip: '一起数一数彩虹有哪些颜色。' });
         }
+        loadStudioBooks();
       }
 
       document.getElementById('btnAddStudioPage').addEventListener('click', function () { addStudioPageRow(); });
+      document.getElementById('btnRefreshStudioBooks').addEventListener('click', function () { loadStudioBooks(); });
       document.getElementById('btnReloadPacksTop').addEventListener('click', function () {
         fetch('/api/admin/packs/reload', { method: 'POST' })
           .then(function (r) { return r.json(); })
           .then(function (d) {
             if (d && d.ok) toast('已重载 ' + d.packs + ' 套内容包（' + d.books + ' 本绘本，' + d.activities + ' 个活动）');
+            loadStudioBooks();
           });
       });
 
       document.getElementById('studioForm').addEventListener('submit', function (e) {
         e.preventDefault();
+        stopStudioRec();
         var titleZh = document.getElementById('stTitleZh').value.trim();
         var titleYue = document.getElementById('stTitleYue').value.trim() || titleZh;
         var titleEn = document.getElementById('stTitleEn').value.trim() || titleZh;
@@ -822,32 +1012,51 @@
           var yue = row.querySelector('.st-yue').value.trim() || zh;
           var en = row.querySelector('.st-en').value.trim() || zh;
           var tip = row.querySelector('.st-tip').value.trim();
-          pages.push({
+          var audMap = {};
+          if (row._audioMap) {
+            if (row._audioMap.yue) audMap.yue = row._audioMap.yue;
+            if (row._audioMap.zh) audMap.zh = row._audioMap.zh;
+            if (row._audioMap.en) audMap.en = row._audioMap.en;
+          }
+          var pgPayload = {
             emoji: row.querySelector('.st-emoji').value.trim() || '🐼',
             bg_color: row.querySelector('.st-bg').value || '#FFF5E6',
             text: { zh: zh, yue: yue, en: en },
-            parent_tip: tip ? { zh: tip, yue: tip, en: tip } : {}
-          });
+            parent_tip: tip ? { zh: tip, yue: tip, en: tip } : {},
+            audio_data_urls: audMap
+          };
+          if (row._imageDataUrl) {
+            pgPayload.image_data_url = row._imageDataUrl;
+          }
+          pages.push(pgPayload);
         });
+        var pubBtn = document.getElementById('btnPublishBook');
+        if (pubBtn) { pubBtn.disabled = true; pubBtn.textContent = '正在生成上架...'; }
         fetch('/api/admin/studio/create-book', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             title: { zh: titleZh, yue: titleYue, en: titleEn },
             level: parseInt(document.getElementById('stLevel').value, 10) || 1,
+            source_kind: 'family-studio',
             pages: pages
           })
         }).then(function (r) {
           return r.json().then(function (d) { return { ok: r.ok, data: d }; });
         }).then(function (res) {
+          if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = '✨ 生成有声绘本并立即上架书架'; }
           if (res.ok && res.data && res.data.ok) {
-            toast('🎉 新绘本已生成并上架书架！（ID: ' + res.data.story_id + '）');
+            toast('🎉 新有声绘本已生成并上架书架！（ID: ' + res.data.story_id + '）');
             document.getElementById('stTitleZh').value = '';
             document.getElementById('stTitleYue').value = '';
             document.getElementById('stTitleEn').value = '';
+            loadStudioBooks();
           } else {
             toast('生成失败：' + ((res.data && res.data.detail) || '请检查输入'));
           }
+        }).catch(function () {
+          if (pubBtn) { pubBtn.disabled = false; pubBtn.textContent = '✨ 生成有声绘本并立即上架书架'; }
+          toast('网络异常，请重试');
         });
       });
 

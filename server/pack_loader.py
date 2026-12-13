@@ -93,7 +93,9 @@ class PackRegistry:
                 else:
                     self._register_activity(pack_id, manifest, item, raw)
 
-        self.stories_catalog.sort(key=lambda s: (s.get("level", 1), s.get("id", "")))
+        self.stories_catalog.sort(
+            key=lambda s: (0 if s.get("pack_id") == "family-custom" else 1, s.get("level", 1), s.get("id", ""))
+        )
         log.info(
             "Loaded %d pack(s): %d book(s), %d activity item(s)",
             len(self.packs),
@@ -124,10 +126,16 @@ class PackRegistry:
         threshold = max(1, len(pages) // 2)
         audio_langs = [l for l in manifest.get("languages", ["yue", "zh", "en"]) if audio_counts.get(l, 0) >= threshold]
 
+        text_langs = [
+            l
+            for l in ("yue", "zh", "en")
+            if any(isinstance(p.get("text"), dict) and p["text"].get(l) for p in pages)
+        ] or ["yue", "zh", "en"]
         story_obj = {
             "id": sid,
             "pack_id": pack_id,
             "source": pack_id,
+            "source_label": raw.get("source_label") or ("宝贝画作绘本" if "kid-art" in (raw.get("tags") or []) else ("家庭绘本工坊" if pack_id == "family-custom" else "")),
             "title": raw.get("title", {}),
             "level": raw.get("level", item.get("level", manifest.get("level", 1))),
             "age_range": raw.get("age_range", manifest.get("age_range", [3, 6])),
@@ -137,6 +145,7 @@ class PackRegistry:
             "attribution": raw.get("attribution") or manifest.get("attribution", {}),
             "pages": pages,
             "audio_langs": audio_langs,
+            "text_langs": text_langs,
         }
         self.stories_by_id[sid] = story_obj
         self.stories_catalog.append(
@@ -144,11 +153,13 @@ class PackRegistry:
                 "id": sid,
                 "pack_id": pack_id,
                 "source": pack_id,
+                "source_label": story_obj["source_label"],
                 "title": story_obj["title"],
                 "level": story_obj["level"],
                 "page_count": len(pages),
                 "cover": cover,
                 "audio_langs": audio_langs,
+                "text_langs": text_langs,
                 "license": story_obj["license"],
                 "tags": story_obj["tags"],
             }

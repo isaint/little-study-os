@@ -266,6 +266,20 @@
     },
     openBedtime: function () {
       openBedtimeForStory(null);
+    },
+    refreshCatalog: function () {
+      return fetch('./data/catalog.json?t=' + Date.now(), { credentials: 'same-origin' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (data && Array.isArray(data.stories)) {
+            state.catalog = data.stories;
+            if (state.activeDomain === 'book') {
+              renderShelf();
+            }
+          }
+          return state.catalog;
+        })
+        .catch(function () { return state.catalog; });
     }
   };
 
@@ -550,12 +564,17 @@
         }
       }
 
+      var isKidArt = (s.tags && s.tags.indexOf('kid-art') !== -1) || s.source_label === '宝贝画作绘本';
+      var isFamilyBook = isKidArt || s.source === 'family-studio' || s.source === 'family-custom';
+      var badgeLabel = isKidArt ? '🎨 宝贝画作' : (isFamilyBook ? '✨ 家庭原创' : lvText);
+      var badgeCls = isFamilyBook ? 'lv-badge lv-family' : ('lv-badge ' + lvCls);
+
       html += ''
         + '<div class="book-card" data-story-id="' + escHtml(s.id) + '" role="button" tabindex="0">'
         + '  <div class="book-cover-box">'
         + '    <img class="book-cover" loading="lazy" src="./' + escHtml(s.cover) + '" alt="' + escHtml(mainTitle) + '">'
         + '    <div class="book-badges-top">'
-        + '      <span class="lv-badge ' + lvCls + '">' + lvText + '</span>'
+        + '      <span class="' + badgeCls + '">' + badgeLabel + '</span>'
         + '      <button class="fav-btn" data-fav-id="' + escHtml(s.id) + '" aria-label="收藏">' + (isFav ? '⭐' : '☆') + '</button>'
         + '    </div>'
         + (isDone ? '<span class="book-done-ribbon">★ 已读</span>' : '')

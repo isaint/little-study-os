@@ -42,12 +42,20 @@ REFRESH_WINDOW_SEC = 358 * 24 * 3600 # Refresh whenever >7 days elapsed since la
 PARENT_TTL_SEC = 2 * 3600            # 2 hours for parent dashboard
 TZ_LOCAL = timezone(timedelta(hours=int(os.environ.get("SF_TZ_OFFSET_HOURS", "8"))))
 ALL_DOMAINS = ("book", "phonics", "math", "science", "habit", "art", "focus")
-MAX_IMAGE_BYTES = 600 * 1024
+MAX_IMAGE_BYTES = 1_500_000
+MAX_AUDIO_BYTES = 2_500_000
 _HEX_COLOR_RE = re.compile(r"^#[0-9a-fA-F]{3,8}$")
-_PNG_PREFIX = "data:image/png;base64,"
-_SVG_PREFIX = "data:image/svg+xml;base64,"
+_IMG_DATA_RE = re.compile(r"^data:image/(png|jpeg|jpg|webp|svg\+xml);base64,", re.IGNORECASE)
+_AUDIO_DATA_RE = re.compile(
+    r"^data:audio/(webm|mp4|x-m4a|m4a|ogg|mpeg|mp3|wav)(?:;codecs=[a-zA-Z0-9.,_-]+)?;base64,",
+    re.IGNORECASE,
+)
 
 mimetypes.add_type("application/manifest+json", ".webmanifest")
+mimetypes.add_type("audio/webm", ".webm")
+mimetypes.add_type("audio/mp4", ".m4a")
+mimetypes.add_type("audio/ogg", ".ogg")
+mimetypes.add_type("image/webp", ".webp")
 
 
 def _creations_dir() -> Path:
@@ -55,17 +63,15 @@ def _creations_dir() -> Path:
 
 
 def _decode_image_data_url(data_url: str, max_bytes: int = MAX_IMAGE_BYTES) -> tuple[bytes, str]:
-    if data_url.startswith(_PNG_PREFIX):
-        ext = "png"
-        b64_part = data_url[len(_PNG_PREFIX):]
-    elif data_url.startswith(_SVG_PREFIX):
-        ext = "svg"
-        b64_part = data_url[len(_SVG_PREFIX):]
-    else:
-        raise HTTPException(status_code=400, detail="仅支持 PNG 或 SVG base64 图片数据")
+    m = _IMG_DATA_RE.match(data_url or "")
+    if not m:
+        raise HTTPException(status_code=400, detail="仅支持 PNG / JPEG / WebP / SVG base64 图片数据")
+    subtype = m.group(1).lower()
+    ext = {"png": "png", "jpeg": "jpg", "jpg": "jpg", "webp": "webp", "svg+xml": "svg"}[subtype]
+    b64_part = data_url[m.end():]
 
     if len(b64_part) > int(max_bytes * 1.4) + 64:
-        raise HTTPException(status_code=400, detail="图片体积超过 600 KB 限制")
+        raise HTTPException(status_code=400, detail="图片体积超过 1.5 MB 限制")
 
     try:
         raw = base64.b64decode(b64_part, validate=True)
@@ -73,10 +79,14 @@ def _decode_image_data_url(data_url: str, max_bytes: int = MAX_IMAGE_BYTES) -> t
         raise HTTPException(status_code=400, detail="无效的 base64 图片数据")
 
     if not raw or len(raw) > max_bytes:
-        raise HTTPException(status_code=400, detail="图片为空或超过 600 KB 限制")
+        raise HTTPException(status_code=400, detail="图片为空或超过 1.5 MB 限制")
 
     if ext == "png" and not raw.startswith(b"\x89PNG\r\n\x1a\n"):
         raise HTTPException(status_code=400, detail="无效的 PNG 图片格式")
+    if ext == "jpg" and not raw.startswith(b"\xff\xd8\xff"):
+        raise HTTPException(status_code=400, detail="无效的 JPEG 图片格式")
+    if ext == "webp" and not (len(raw) >= 12 and raw[:4] == b"RIFF" and raw[8:12] == b"WEBP"):
+        raise HTTPException(status_code=400, detail="无效的 WebP 图片格式")
 
     if ext == "svg":
         try:
@@ -84,10 +94,44 @@ def _decode_image_data_url(data_url: str, max_bytes: int = MAX_IMAGE_BYTES) -> t
         except UnicodeDecodeError:
             raise HTTPException(status_code=400, detail="无效的 SVG 编码")
         lower_svg = svg_text.lower()
-        if "<svg" not in lower_svg or "<script" in lower_svg or "javascript:" in lower_svg:
+        if (
+            "<svg" not in lower_svg
+            or "<script" in lower_svg
+            or "javascript:" in lower_svg
+            or "onload=" in lower_svg
+            or "onerror=" in lower_svg
+        ):
             raise HTTPException(status_code=400, detail="无效或不安全的 SVG 内容")
 
     return raw, ext
+
+
+def _decode_audio_data_url(data_url: str, max_bytes: int = MAX_AUDIO_BYTES) -> tuple[bytes, str, str]:
+    m = _AUDIO_DATA_RE.match(data_url or "")
+    if not m:
+        raise HTTPException(status_code=400, detail="仅支持 WebM / M4A / MP4 / OGG / MP3 / WAV base64 音频数据")
+    subtype = m.group(1).lower()
+    ext_map = {
+        "webm": ("webm", "audio/webm"),
+        "mp4": ("m4a", "audio/mp4"),
+        "x-m4a": ("m4a", "audio/mp4"),
+        "m4a": ("m4a", "audio/mp4"),
+        "ogg": ("ogg", "audio/ogg"),
+        "mpeg": ("mp3", "audio/mpeg"),
+        "mp3": ("mp3", "audio/mpeg"),
+        "wav": ("wav", "audio/wav"),
+    }
+    ext, mime = ext_map[subtype]
+    b64_part = data_url[m.end():]
+    if len(b64_part) > int(max_bytes * 1.4) + 64:
+        raise HTTPException(status_code=400, detail="单页配音超过 2.5 MB 限制")
+    try:
+        raw = base64.b64decode(b64_part, validate=True)
+    except Exception:
+        raise HTTPException(status_code=400, detail="无效的 base64 音频数据")
+    if not raw or len(raw) > max_bytes:
+        raise HTTPException(status_code=400, detail="配音为空或超过 2.5 MB 限制")
+    return raw, ext, mime
 
 
 def _generate_studio_svg(bg_color: str, emoji: str, page_num: int) -> str:
@@ -400,17 +444,22 @@ class CreationIn(BaseModel):
 
 
 class StudioPageIn(BaseModel):
-    text: dict[str, str]
+    text: dict[str, str] = Field(default_factory=dict)
     parent_tip: dict[str, str] = Field(default_factory=dict)
     bg_color: str = Field(default="#FFF5E6", max_length=24)
     emoji: str = Field(default="🐼", max_length=16)
     image_data_url: str | None = None
+    creation_id: str | None = Field(default=None, max_length=64)
+    audio_data_urls: dict[str, str] = Field(default_factory=dict)
 
 
 class StudioBookIn(BaseModel):
     title: dict[str, str]
     level: int = Field(default=1, ge=1, le=5)
     slug: str | None = Field(default=None, max_length=64)
+    child_id: str | None = Field(default=None, max_length=40)
+    author_name: str | None = Field(default=None, max_length=40)
+    source_kind: str = Field(default="family-studio", pattern="^(family-studio|kid-art)$")
     pages: list[StudioPageIn] = Field(..., min_length=1, max_length=20)
 
 
@@ -719,7 +768,8 @@ def get_creation_image(creation_id: str, request: Request):
     if not target.is_relative_to(cdir) or not target.is_file():
         raise HTTPException(status_code=404, detail="Creation image not found")
 
-    media_type = "image/svg+xml" if target.suffix.lower() == ".svg" else "image/png"
+    media_type, _ = mimetypes.guess_type(str(target))
+    media_type = media_type or ("image/svg+xml" if target.suffix.lower() == ".svg" else "image/png")
     return FileResponse(
         target,
         media_type=media_type,
@@ -1003,12 +1053,29 @@ def admin_reload_packs(request: Request):
     }
 
 
-# ==================== Parent Browser Story Studio API ====================
+# ==================== Parent & Kid Browser Story Studio API ====================
 
-@app.post("/api/admin/studio/create-book")
-def admin_studio_create_book(body: StudioBookIn, request: Request):
-    require_parent_auth(request)
+def _load_creation_image_bytes(creation_id: str) -> tuple[bytes, str]:
+    conn = db.get_conn()
+    try:
+        row = conn.execute("SELECT image_rel FROM creations WHERE id = ?", (creation_id,)).fetchone()
+    finally:
+        conn.close()
+    if not row:
+        raise HTTPException(status_code=404, detail=f"未找到画作 {creation_id}")
+    rel = row["image_rel"]
+    parts = Path(rel).parts
+    if not parts or any(p in ("..", "") or p.startswith(".") for p in parts):
+        raise HTTPException(status_code=400, detail="无效的画作路径")
+    cdir = _creations_dir()
+    target = (cdir / rel).resolve()
+    if not target.is_relative_to(cdir) or not target.is_file():
+        raise HTTPException(status_code=404, detail="画作图片文件不存在")
+    ext = target.suffix.lstrip(".").lower() or "png"
+    return target.read_bytes(), ext
 
+
+def _create_studio_book_impl(body: StudioBookIn, *, award_child: bool = False) -> dict[str, Any]:
     clean_title = {
         k: v.strip()[:120]
         for k, v in (body.title or {}).items()
@@ -1016,20 +1083,34 @@ def admin_studio_create_book(body: StudioBookIn, request: Request):
     }
     if not clean_title:
         raise HTTPException(status_code=400, detail="绘本标题至少需要填写中文、粤语或英文中的一种")
+    fallback_title = clean_title.get("zh") or clean_title.get("yue") or clean_title.get("en") or "我的小绘本"
+    for lg in ("yue", "zh", "en"):
+        clean_title.setdefault(lg, fallback_title)
 
     raw_slug = (body.slug or "").strip().lower()
     sanitized = re.sub(r"[^a-z0-9-]+", "-", raw_slug).strip("-")[:48]
-    story_id = sanitized or f"family-{secrets.token_hex(3)}"
+    prefix = "kidbook" if body.source_kind == "kid-art" else "family"
+    story_id = sanitized or f"{prefix}-{secrets.token_hex(4)}"
 
-    # Pre-validate all page images before writing files to disk
+    # Pre-validate all page images & audio payloads before writing files to disk
     prepared_media: list[tuple[bytes, str]] = []
+    prepared_audio: list[dict[str, tuple[bytes, str]]] = []
     for idx, page in enumerate(body.pages, start=1):
-        if page.image_data_url:
+        if page.creation_id:
+            prepared_media.append(_load_creation_image_bytes(page.creation_id))
+        elif page.image_data_url:
             raw_bytes, ext = _decode_image_data_url(page.image_data_url, max_bytes=MAX_IMAGE_BYTES)
             prepared_media.append((raw_bytes, ext))
         else:
             svg_str = _generate_studio_svg(page.bg_color, page.emoji, idx)
             prepared_media.append((svg_str.encode("utf-8"), "svg"))
+
+        page_audio_map: dict[str, tuple[bytes, str]] = {}
+        for lg, aurl in (page.audio_data_urls or {}).items():
+            if lg in ("yue", "zh", "en") and isinstance(aurl, str) and aurl.strip():
+                ab, aext, _ = _decode_audio_data_url(aurl.strip(), max_bytes=MAX_AUDIO_BYTES)
+                page_audio_map[lg] = (ab, aext)
+        prepared_audio.append(page_audio_map)
 
     pack_id = "family-custom"
     pack_dir = (registry.packs_dir / pack_id).resolve()
@@ -1041,38 +1122,67 @@ def admin_studio_create_book(body: StudioBookIn, request: Request):
     stories_dir.mkdir(parents=True, exist_ok=True)
 
     built_pages: list[dict[str, Any]] = []
-    for idx, (page, (raw_bytes, ext)) in enumerate(zip(body.pages, prepared_media), start=1):
+    for idx, (page, (raw_bytes, ext), aud_map) in enumerate(zip(body.pages, prepared_media, prepared_audio), start=1):
         fname = f"{story_id}-p{idx:02d}.{ext}"
         (media_dir / fname).write_bytes(raw_bytes)
         img_rel = f"media/{fname}"
         clean_text = {
             k: v.strip()[:500]
             for k, v in (page.text or {}).items()
-            if isinstance(v, str) and v.strip()
+            if k in ("yue", "zh", "en") and isinstance(v, str) and v.strip()
         }
+        if not clean_text:
+            clean_text = {
+                "yue": f"第 {idx} 頁",
+                "zh": f"第 {idx} 页",
+                "en": f"Page {idx}",
+            }
+        else:
+            ft = clean_text.get("yue") or clean_text.get("zh") or clean_text.get("en") or ""
+            for lg in ("yue", "zh", "en"):
+                clean_text.setdefault(lg, ft)
         clean_tip = {
             k: v.strip()[:300]
             for k, v in (page.parent_tip or {}).items()
-            if isinstance(v, str) and v.strip()
+            if k in ("yue", "zh", "en") and isinstance(v, str) and v.strip()
         }
+        audio_rels: dict[str, str] = {}
+        # Deduplicate identical voice tracks across languages so we only write one audio file on disk
+        written_hashes: dict[str, str] = {}
+        for lg, (ab, aext) in aud_map.items():
+            h = hashlib.sha256(ab).hexdigest()[:12]
+            if h in written_hashes:
+                audio_rels[lg] = written_hashes[h]
+            else:
+                afname = f"{story_id}-p{idx:02d}-{lg}.{aext}"
+                (media_dir / afname).write_bytes(ab)
+                rel_a = f"media/{afname}"
+                written_hashes[h] = rel_a
+                audio_rels[lg] = rel_a
+
         page_obj: dict[str, Any] = {
             "image": img_rel,
             "text": clean_text,
+            "audio": audio_rels,
         }
         if clean_tip:
             page_obj["parent_tip"] = clean_tip
         built_pages.append(page_obj)
 
     cover_rel = built_pages[0]["image"]
+    tags = ["family-custom", "kid-art" if body.source_kind == "kid-art" else "studio"]
+    author = (body.author_name or "").strip()[:40] or ("小画家宝贝" if body.source_kind == "kid-art" else "Family Studio")
+    source_label = "宝贝画作绘本" if body.source_kind == "kid-art" else "家庭绘本工坊"
     story_data = {
         "id": story_id,
+        "source_label": source_label,
         "title": clean_title,
         "level": body.level,
         "age_range": [3, 8],
-        "tags": ["family-custom", "studio"],
+        "tags": tags,
         "cover": cover_rel,
         "attribution": {
-            "author": "Family Studio",
+            "author": author,
             "license": "CC0-1.0",
         },
         "pages": built_pages,
@@ -1093,9 +1203,9 @@ def admin_studio_create_book(body: StudioBookIn, request: Request):
     manifest.setdefault(
         "description",
         {
-            "zh": "家长在家庭工坊创作的专属故事绘本。",
-            "yue": "家長喺家庭工坊創作嘅專屬故事繪本。",
-            "en": "Custom picture books created in the Family Studio.",
+            "zh": "家长与宝贝在家庭工坊创作的专属有声绘本。",
+            "yue": "家長同寶貝喺家庭工坊創作嘅專屬有聲繪本。",
+            "en": "Custom talking picture books created by your family.",
         },
     )
     manifest.setdefault("languages", ["yue", "zh", "en"])
@@ -1109,25 +1219,99 @@ def admin_studio_create_book(body: StudioBookIn, request: Request):
     manifest["attribution"] = {"author": "Family Studio"}
 
     items = [it for it in manifest.get("items", []) if isinstance(it, dict) and it.get("id") != story_id]
-    items.append(
+    items.insert(
+        0,
         {
             "id": story_id,
             "file": f"stories/{story_id}.json",
             "cover": cover_rel,
             "level": body.level,
-            "tags": ["family-custom", "studio"],
-        }
+            "tags": tags,
+        },
     )
     manifest["items"] = items
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     registry.reload()
+
+    reward = None
+    if award_child:
+        now = int(time.time())
+        conn = db.get_conn()
+        try:
+            child_row = _resolve_child_row(conn, body.child_id)
+            kid = child_row["id"]
+            conn.execute(
+                "INSERT OR IGNORE INTO reading_events"
+                "(event_id, child_id, story_id, page_index, lang, event_type, domain, duration_sec, audio_played, ts, created_at) "
+                "VALUES(?, ?, ?, 0, ?, 'creation_save', 'art', 60, 1, ?, ?)",
+                (f"bookpub-{story_id}", kid, story_id, child_row.get("preferred_lang") or "yue", now, now),
+            )
+            reward = learning_engine.record_completion_and_reward(conn, kid, story_id, "art", now_ts=now)
+            conn.commit()
+        finally:
+            conn.close()
+        db.schedule_sync(2.0)
+
+    has_audio_langs = sorted({lg for p in built_pages for lg in (p.get("audio") or {}).keys()})
     return {
         "ok": True,
         "story_id": story_id,
         "pack_id": pack_id,
         "page_count": len(built_pages),
+        "audio_langs": has_audio_langs,
+        "reward": reward,
     }
+
+
+@app.post("/api/family/books/from-art")
+def family_create_book_from_art(body: StudioBookIn, request: Request):
+    require_family_auth(request)
+    if body.source_kind != "kid-art":
+        body.source_kind = "kid-art"
+    return _create_studio_book_impl(body, award_child=True)
+
+
+@app.post("/api/admin/studio/create-book")
+def admin_studio_create_book(body: StudioBookIn, request: Request):
+    require_parent_auth(request)
+    return _create_studio_book_impl(body, award_child=False)
+
+
+@app.get("/api/admin/studio/books")
+def admin_list_studio_books(request: Request):
+    require_parent_auth(request)
+    books = [s for s in registry.stories_catalog if s.get("pack_id") == "family-custom"]
+    return {"books": books}
+
+
+@app.delete("/api/admin/studio/books/{story_id}")
+def admin_delete_studio_book(story_id: str, request: Request):
+    require_parent_auth(request)
+    if not re.match(r"^[a-zA-Z0-9_-]{2,64}$", story_id):
+        raise HTTPException(status_code=400, detail="Invalid story id")
+    pack_dir = (registry.packs_dir / "family-custom").resolve()
+    manifest_path = pack_dir / "pack.json"
+    if not manifest_path.is_file():
+        raise HTTPException(status_code=404, detail="Family studio pack not found")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    items = manifest.get("items", [])
+    new_items = [it for it in items if not (isinstance(it, dict) and it.get("id") == story_id)]
+    if len(new_items) == len(items):
+        raise HTTPException(status_code=404, detail="Book not found")
+    manifest["items"] = new_items
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    story_file = (pack_dir / "stories" / f"{story_id}.json").resolve()
+    if story_file.is_relative_to(pack_dir):
+        story_file.unlink(missing_ok=True)
+    media_dir = pack_dir / "media"
+    if media_dir.is_dir():
+        for mf in media_dir.glob(f"{story_id}-p*"):
+            if mf.is_file():
+                mf.unlink(missing_ok=True)
+    registry.reload()
+    return {"ok": True}
 
 
 # ==================== Parent Analytics Dashboard API ====================

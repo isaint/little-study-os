@@ -291,7 +291,50 @@ def main() -> int:
             assert plan2.get("weekly_theme") and len(plan2.get("interest_catalog", [])) == 6
             print("15. v1.4 Interest-Led Personalization & Weekly Thematic Engine OK")
 
-            print("ALL 15 V1.4 E2E TESTS PASSED!")
+            # v1.6 Drawing + Voice -> Talking Picture Book (Family & Studio APIs)
+            fake_webm_b64 = base64.b64encode(b"\x1a\x45\xdf\xa3" + b"test-voice-audio").decode("ascii")
+            audio_url = f"data:audio/webm;codecs=opus;base64,{fake_webm_b64}"
+            st, _, cr2 = req_json(
+                "/api/creations",
+                {
+                    "child_id": "kid-1",
+                    "title": "Rainbow Dino",
+                    "caption": "Dino sees a rainbow!",
+                    "lang": "yue",
+                    "image_data_url": f"data:image/png;base64,{SAMPLE_PNG_B64}",
+                },
+            )
+            assert st == 200 and cr2["ok"]
+            st, _, kb = req_json(
+                "/api/family/books/from-art",
+                {
+                    "title": {"zh": "彩虹小恐龙", "yue": "彩虹小恐龍", "en": "Rainbow Dino"},
+                    "level": 1,
+                    "child_id": "kid-1",
+                    "source_kind": "kid-art",
+                    "pages": [
+                        {
+                            "creation_id": cr2["id"],
+                            "text": {"zh": "小恐龙看到彩虹！", "yue": "小恐龍見到彩虹！", "en": "Dino sees a rainbow!"},
+                            "audio_data_urls": {"yue": audio_url, "zh": audio_url, "en": audio_url},
+                        }
+                    ],
+                },
+            )
+            assert st == 200 and kb["ok"] and kb["story_id"] and set(kb["audio_langs"]) == {"yue", "zh", "en"}
+            assert kb.get("reward") and kb["reward"]["garden"]["water_drops"] >= 1
+            st, _, kb_story = req_json(f"/data/stories/{kb['story_id']}.json")
+            assert st == 200 and len(kb_story["pages"]) == 1
+            aud_path = kb_story["pages"][0]["audio"]["yue"]
+            with opener.open(f"{base}/{aud_path}", timeout=5) as r:
+                assert r.status == 200 and r.read().startswith(b"\x1a\x45\xdf\xa3")
+            st, _, sbooks = req_json("/api/admin/studio/books")
+            assert st == 200 and any(b["id"] == kb["story_id"] for b in sbooks["books"])
+            st, _, del_kb = req_json(f"/api/admin/studio/books/{kb['story_id']}", method="DELETE")
+            assert st == 200 and del_kb["ok"]
+            print("16. v1.6 Drawing + Voice -> Talking Picture Book + Audio Serve + Delete OK")
+
+            print("ALL 16 V1.6 E2E TESTS PASSED!")
             return 0
         finally:
             server.should_exit = True

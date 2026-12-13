@@ -292,6 +292,7 @@ button:focus-visible {
 }
 
 .lv-badge.lv1 { color: #1E7E5A; }
+.lv-badge.lv-family { background: linear-gradient(135deg, #FFF3D4, #FFE3B3); color: #9A4A08; border: 1.5px solid #F2B134; }
 .lv-badge.lv2 { color: #C96A10; }
 
 .fav-btn {
