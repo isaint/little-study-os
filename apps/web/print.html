@@ -1,0 +1,1230 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>可打印亲子游戏卡 · LittleStudy OS</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --bg: #F6F1E7;
+      --surface: #FFFFFF;
+      --ink: #2C2620;
+      --ink-soft: #6E6256;
+      --border: #E6DAC8;
+      --accent: #E86A33;
+      --teal: #2A8C7A;
+      --gold: #F2B134;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "PingFang HK", "Microsoft YaHei", sans-serif;
+    }
+
+    /* Screen Control Bar (hidden on print) */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid var(--border);
+      padding: 12px 18px;
+      box-shadow: 0 4px 16px rgba(72, 50, 24, 0.06);
+    }
+    .toolbar-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .tb-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 900;
+    }
+    .tb-links {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .btn-ghost {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #FFF9F0;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn-print {
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #E86A33, #D98A16);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(232, 106, 51, 0.25);
+    }
+    .btn-print:active { transform: scale(0.97); }
+    .kit-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .kit-tab {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background: #FFFFFF;
+      color: var(--ink-soft);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .kit-tab.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFFFF;
+    }
+    .tb-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .ctrl-select {
+      padding: 7px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+    }
+    .ctrl-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+      background: #FFF9F0;
+      border: 1.5px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    /* A4 Sheet Preview Wrapper */
+    .stage {
+      padding: 24px 16px 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+    .a4-sheet {
+      width: 210mm;
+      min-height: 287mm;
+      background: #FFFFFF;
+      border-radius: 10px;
+      box-shadow: 0 14px 40px rgba(44, 38, 32, 0.14);
+      padding: 12mm 13mm;
+      display: flex;
+      flex-direction: column;
+      gap: 5mm;
+      position: relative;
+      overflow: hidden;
+    }
+    @media (max-width: 860px) {
+      .a4-sheet {
+        width: 100%;
+        min-height: auto;
+        padding: 16px;
+      }
+    }
+
+    /* Sheet Header & Footer */
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2.5px solid #F2D6B3;
+      padding-bottom: 4mm;
+      gap: 10px;
+    }
+    .sheet-title-wrap h2 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 900;
+      color: #2C2620;
+    }
+    .sheet-title-wrap p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: #6E6256;
+      font-weight: 700;
+    }
+    .sheet-meta {
+      text-align: right;
+      font-size: 12px;
+      font-weight: 800;
+      color: #6E6256;
+      line-height: 1.7;
+      white-space: nowrap;
+    }
+    .sheet-foot {
+      margin-top: auto;
+      padding-top: 3mm;
+      border-top: 1.5px dashed #DFCBB0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #6E6256;
+      font-weight: 700;
+      gap: 10px;
+    }
+
+    /* Kit 1: Scavenger Hunt Bingo 3x3 */
+    .bingo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4.5mm;
+      flex: 1;
+    }
+    .bingo-cell {
+      border: 2.5px solid #EBD8BE;
+      border-radius: 16px;
+      background: #FFFBF4;
+      padding: 4mm 3mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      position: relative;
+      min-height: 60mm;
+    }
+    .bingo-check {
+      position: absolute;
+      top: 3mm;
+      right: 3mm;
+      width: 9mm;
+      height: 9mm;
+      border-radius: 50%;
+      border: 2.5px dashed #C7A882;
+      background: #FFFFFF;
+    }
+    .bingo-emoji {
+      font-size: 46px;
+      line-height: 1.1;
+      margin-top: 2mm;
+    }
+    .bingo-zh {
+      font-size: 17px;
+      font-weight: 900;
+      color: #2C2620;
+      margin-top: 2mm;
+    }
+    .bingo-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: #6E6256;
+      margin-top: 1mm;
+    }
+    .bingo-banner {
+      background: #EDF9F0;
+      border: 2px solid #B7DEC2;
+      border-radius: 14px;
+      padding: 3.5mm 4.5mm;
+      font-size: 13px;
+      font-weight: 800;
+      color: #235747;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Kit 2: Montessori Tracing Rows */
+    .trace-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4mm;
+      flex: 1;
+    }
+    .trace-row {
+      display: grid;
+      grid-template-columns: 38mm repeat(4, 1fr);
+      gap: 3mm;
+      align-items: center;
+    }
+    .trace-info {
+      background: #FFF8EC;
+      border: 2px solid #EED9BC;
+      border-radius: 14px;
+      padding: 2.5mm;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 33mm;
+    }
+    .trace-info-em { font-size: 28px; line-height: 1.1; }
+    .trace-info-w { font-size: 13px; font-weight: 900; margin-top: 1.5mm; color: #2C2620; }
+    .trace-info-sub { font-size: 11px; font-weight: 700; color: #6E6256; }
+    .trace-dots {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2.5px;
+      margin-top: 2mm;
+      max-width: 30mm;
+    }
+    .trace-dot {
+      width: 4.5mm;
+      height: 4.5mm;
+      border-radius: 50%;
+      border: 1.5px solid #2C2620;
+      background: #FFFFFF;
+    }
+    .trace-box {
+      border: 2px solid #D7C6B0;
+      border-radius: 12px;
+      background: #FFFFFF;
+      aspect-ratio: 1 / 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .trace-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Kit 3: Cut-Out Trilingual Flashcards (2x4 = 8 cards) */
+    .cut-hint {
+      font-size: 12px;
+      font-weight: 800;
+      color: #6E6256;
+      text-align: center;
+      margin: -2mm 0 0;
+    }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4mm;
+      flex: 1;
+    }
+    .flash-card {
+      border: 2px dashed #A79885;
+      border-radius: 16px;
+      background: #FFFDF9;
+      padding: 4mm 5mm;
+      display: flex;
+      align-items: center;
+      gap: 5mm;
+      min-height: 52mm;
+      position: relative;
+    }
+    .fc-badge {
+      position: absolute;
+      top: 2.5mm;
+      right: 3.5mm;
+      font-size: 11px;
+      font-weight: 900;
+      color: #B45A1C;
+      background: #FFF0DA;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .fc-emoji {
+      width: 24mm;
+      height: 24mm;
+      border-radius: 16px;
+      background: #FFF4E2;
+      border: 1.5px solid #F0D9B5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 46px;
+      flex-shrink: 0;
+    }
+    .fc-words {
+      display: flex;
+      flex-direction: column;
+      gap: 2mm;
+      min-width: 0;
+    }
+    .fc-primary { font-size: 20px; font-weight: 900; color: #2C2620; }
+    .fc-secondary { font-size: 15px; font-weight: 800; color: #2A8C7A; }
+    .fc-tertiary { font-size: 14px; font-weight: 700; color: #6E6256; }
+    .fc-hint { font-size: 11px; font-weight: 700; color: #9A7D5B; }
+
+    /* Kit 4: Weekly Habit Star Chart */
+    .chart-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 3.5mm;
+    }
+    .chart-table th {
+      font-size: 13px;
+      font-weight: 900;
+      color: #6E6256;
+      padding: 2mm 1mm;
+      text-align: center;
+    }
+    .chart-table th:first-child { text-align: left; padding-left: 3mm; }
+    .chart-habit-cell {
+      background: #FFF9EF;
+      border: 2px solid #EED9BC;
+      border-right: none;
+      border-radius: 14px 0 0 14px;
+      padding: 4mm 3.5mm;
+      font-size: 15px;
+      font-weight: 900;
+      color: #2C2620;
+      min-width: 54mm;
+    }
+    .chart-day-cell {
+      background: #FFFFFF;
+      border-top: 2px solid #EED9BC;
+      border-bottom: 2px solid #EED9BC;
+      padding: 2.5mm 1mm;
+      text-align: center;
+    }
+    .chart-day-cell:last-child {
+      border-right: 2px solid #EED9BC;
+      border-radius: 0 14px 14px 0;
+    }
+    .star-slot {
+      width: 13mm;
+      height: 13mm;
+      margin: 0 auto;
+      border-radius: 50%;
+      border: 2px dashed #D6B98E;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: #EAD8BE;
+    }
+    .wish-box {
+      border: 2.5px dashed #E86A33;
+      border-radius: 18px;
+      background: #FFF9F2;
+      padding: 5mm 6mm;
+      display: flex;
+      flex-direction: column;
+      gap: 3mm;
+      margin-top: 2mm;
+    }
+    .wish-title { font-size: 16px; font-weight: 900; color: #C24819; }
+    .wish-line {
+      border-bottom: 2px solid #DFC5A6;
+      height: 10mm;
+      display: flex;
+      align-items: flex-end;
+      padding-bottom: 1.5mm;
+      font-size: 14px;
+      color: #6E6256;
+      font-weight: 700;
+    }
+    .habit-editor {
+      max-width: 210mm;
+      width: 100%;
+      background: #FFFFFF;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .habit-editor input {
+      flex: 1;
+      min-width: 150px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+    }
+
+    /* Ink-Saver Black & White Mode */
+    body.ink-saver .a4-sheet,
+    body.ink-saver .bingo-cell,
+    body.ink-saver .bingo-banner,
+    body.ink-saver .trace-info,
+    body.ink-saver .flash-card,
+    body.ink-saver .fc-emoji,
+    body.ink-saver .fc-badge,
+    body.ink-saver .chart-habit-cell,
+    body.ink-saver .wish-box {
+      background: #FFFFFF !important;
+      border-color: #444444 !important;
+      color: #111111 !important;
+    }
+    body.ink-saver .sheet-head { border-bottom-color: #222222 !important; }
+    body.ink-saver .fc-secondary,
+    body.ink-saver .wish-title,
+    body.ink-saver .bingo-banner { color: #111111 !important; }
+
+    /* Print Media Query: Crisp A4 Output */
+    @page {
+      size: A4 portrait;
+      margin: 8mm;
+    }
+    @media print {
+      body { background: #FFFFFF !important; }
+      .no-print { display: none !important; }
+      .stage { padding: 0 !important; gap: 0 !important; }
+      .a4-sheet {
+        width: 100% !important;
+        min-height: 277mm !important;
+        margin: 0 !important;
+        padding: 4mm 5mm !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        break-after: page;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="toolbar no-print">
+    <div class="toolbar-inner">
+      <div class="tb-row">
+        <div class="tb-brand">🖨️ 可打印无屏幕亲子游戏卡 · A4 打印工坊</div>
+        <div class="tb-links">
+          <a class="btn-ghost" href="/dashboard">❮ 返回家长中心</a>
+          <a class="btn-ghost" href="/">🏠 回书架</a>
+          <button class="btn-print" id="btnPrintNow" type="button">🖨️ 立即打印 / 存为 PDF</button>
+        </div>
+      </div>
+      <div class="tb-row">
+        <div class="kit-tabs" id="kitTabs">
+          <button class="kit-tab active" data-kit="bingo" type="button">🔍 寻宝 Bingo</button>
+          <button class="kit-tab" data-kit="tracing" type="button">✍️ 蒙氏描红纸</button>
+          <button class="kit-tab" data-kit="cards" type="button">🃏 三语剪贴闪卡</button>
+          <button class="kit-tab" data-kit="chart" type="button">🌟 好习惯星星表</button>
+        </div>
+        <div class="tb-controls">
+          <select class="ctrl-select" id="selSub" aria-label="内容分组"></select>
+          <select class="ctrl-select" id="selChild" aria-label="小朋友档案"></select>
+          <select class="ctrl-select" id="selLangMode" aria-label="语言显示">
+            <option value="all">三语对照（粵/普/EN）</option>
+            <option value="yue_en">粵語 + English</option>
+            <option value="zh_en">普通话 + English</option>
+          </select>
+          <label class="ctrl-check">
+            <input type="checkbox" id="chkInkSaver"> 🖤 省墨黑白
+          </label>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="habit-editor no-print" id="habitEditor" style="display:none;">
+      <strong style="font-size:13px;">✏️ 自定义本周 5 个小习惯（实时同步下方打印表）：</strong>
+      <div id="habitInputs" style="display:flex;gap:8px;flex-wrap:wrap;width:100%;"></div>
+    </div>
+    <section class="a4-sheet" id="sheetCanvas" aria-label="A4 打印预览页"></section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var BINGO_PACKS = {
+        nature: {
+          title: '公园与大自然寻宝 Bingo',
+          tip: '带着这张纸去楼下公园或阳台，边找边用三语说出它们的名字吧！',
+          items: [
+            { em: '🍃', zh: '绿树叶', yue: '綠樹葉', en: 'Green Leaf' },
+            { em: '🌼', zh: '小花朵', yue: '小花朵', en: 'Flower' },
+            { em: '☁️', zh: '白云朵', yue: '白雲朵', en: 'Cloud' },
+            { em: '🐜', zh: '小蚂蚁', yue: '小螞蟻', en: 'Ant' },
+            { em: '🐦', zh: '小鸟儿', yue: '小鳥仔', en: 'Bird' },
+            { em: '🪨', zh: '小石头', yue: '小石頭', en: 'Pebble' },
+            { em: '🦋', zh: '小蝴蝶', yue: '小蝴蝶', en: 'Butterfly' },
+            { em: '🌳', zh: '大树干', yue: '大樹幹', en: 'Big Tree' },
+            { em: '☀️', zh: '温暖阳光', yue: '溫暖陽光', en: 'Sunlight' }
+          ]
+        },
+        animals: {
+          title: '动物好朋友大搜查 Bingo',
+          tip: '在绘本、公园或家里玩具中找找这些动物朋友，一起学学它们的叫声！',
+          items: [
+            { em: '🐶', zh: '小狗狗', yue: '狗仔', en: 'Puppy' },
+            { em: '🐱', zh: '小猫咪', yue: '貓仔', en: 'Kitten' },
+            { em: '🦆', zh: '小鸭子', yue: '鴨仔', en: 'Duck' },
+            { em: '🐟', zh: '小鱼儿', yue: '魚仔', en: 'Fish' },
+            { em: '🐌', zh: '小蜗牛', yue: '蝸牛', en: 'Snail' },
+            { em: '🐸', zh: '小青蛙', yue: '青蛙', en: 'Frog' },
+            { em: '🐼', zh: '大熊猫', yue: '熊貓', en: 'Panda' },
+            { em: '🐰', zh: '小白兔', yue: '兔仔', en: 'Rabbit' },
+            { em: '🐻', zh: '小棕熊', yue: '熊仔', en: 'Bear' }
+          ]
+        },
+        home: {
+          title: '居家小小科学家寻宝 Bingo',
+          tip: '下雨天在家也能玩！比一比谁能最快摸到并说出这些日常小发现。',
+          items: [
+            { em: '⭕', zh: '圆形的东西', yue: '圓形嘅嘢', en: 'Round Shape' },
+            { em: '🥄', zh: '亮亮的小勺', yue: '匙羹', en: 'Spoon' },
+            { em: '🧣', zh: '软软的布', yue: '軟綿綿嘅布', en: 'Soft Cloth' },
+            { em: '🧊', zh: '冰冰的东西', yue: '凍冰冰嘅嘢', en: 'Cold Thing' },
+            { em: '🪞', zh: '小镜子', yue: '鏡仔', en: 'Mirror' },
+            { em: '📖', zh: '一本绘本', yue: '一本繪本', en: 'Storybook' },
+            { em: '🪴', zh: '绿色植物', yue: '綠色植物', en: 'House Plant' },
+            { em: '🥛', zh: '小水杯', yue: '水杯', en: 'Water Cup' },
+            { em: '⏰', zh: '会滴答的钟', yue: '時鐘', en: 'Clock' }
+          ]
+        },
+        supermarket: {
+          title: '超市蔬果小帮手 Bingo',
+          tip: '周末逛超市时让宝贝当「采购小队长」，找到一样就划一个勾！',
+          items: [
+            { em: '🍎', zh: '红苹果', yue: '紅蘋果', en: 'Apple' },
+            { em: '🍌', zh: '黄香蕉', yue: '香蕉', en: 'Banana' },
+            { em: '🥕', zh: '胡萝卜', yue: '紅蘿蔔', en: 'Carrot' },
+            { em: '🥦', zh: '西兰花', yue: '西蘭花', en: 'Broccoli' },
+            { em: '🥛', zh: '鲜牛奶', yue: '鮮牛奶', en: 'Milk' },
+            { em: '🥚', zh: '圆鸡蛋', yue: '雞蛋', en: 'Eggs' },
+            { em: '🍞', zh: '香面包', yue: '麵包', en: 'Bread' },
+            { em: '🍅', zh: '红番茄', yue: '番茄', en: 'Tomato' },
+            { em: '🫐', zh: '小蓝莓', yue: '藍莓', en: 'Blueberry' }
+          ]
+        },
+        colors: {
+          title: '彩虹颜色大搜查 Bingo',
+          tip: '在房间或户外寻找这 9 种颜色，问问宝贝「你还见过什么是这个颜色？」',
+          items: [
+            { em: '❤️', zh: '红色', yue: '紅色', en: 'Red' },
+            { em: '🧡', zh: '橙色', yue: '橙色', en: 'Orange' },
+            { em: '💛', zh: '黄色', yue: '黃色', en: 'Yellow' },
+            { em: '💚', zh: '绿色', yue: '綠色', en: 'Green' },
+            { em: '💙', zh: '蓝色', yue: '藍色', en: 'Blue' },
+            { em: '💜', zh: '紫色', yue: '紫色', en: 'Purple' },
+            { em: '🤍', zh: '白色', yue: '白色', en: 'White' },
+            { em: '🤎', zh: '棕色', yue: '啡色', en: 'Brown' },
+            { em: '🩷', zh: '粉色', yue: '粉紅色', en: 'Pink' }
+          ]
+        },
+        feelings: {
+          title: '温暖小天使行动 Bingo',
+          tip: '不需要完美，每完成一件温暖的小事，就和爸爸妈妈击掌庆祝吧！',
+          items: [
+            { em: '🤗', zh: '给一个抱抱', yue: '攬一攬', en: 'Give a Hug' },
+            { em: '🙏', zh: '大声说谢谢', yue: '講唔該/多謝', en: 'Say Thank You' },
+            { em: '👟', zh: '自己穿鞋子', yue: '自己著鞋', en: 'Put On Shoes' },
+            { em: '🥢', zh: '帮忙摆筷子', yue: '幫手擺碗筷', en: 'Set the Table' },
+            { em: '🧸', zh: '分享小玩具', yue: '分享玩具', en: 'Share a Toy' },
+            { em: '🌬️', zh: '吹气深呼吸', yue: '慢慢深呼吸', en: 'Deep Breath' },
+            { em: '🎨', zh: '画一幅小画', yue: '畫一幅畫', en: 'Draw a Picture' },
+            { em: '📖', zh: '讲一句故事', yue: '講一句故事', en: 'Tell a Story' },
+            { em: '😊', zh: '微笑打招呼', yue: '微笑打招呼', en: 'Smile & Say Hi' }
+          ]
+        }
+      };
+
+      var TRACING_SETS = {
+        'letters-1': {
+          title: '蒙氏字母描红 · A – F',
+          tip: '先用小手指顺着虚线描一遍，再拿粗蜡笔描红，边描边发出自然拼读音！',
+          kind: 'letter',
+          items: [
+            { ch: 'A', em: '🍎', zh: '苹果', yue: '蘋果', en: 'Apple' },
+            { ch: 'B', em: '🐻', zh: '小熊', yue: '熊仔', en: 'Bear' },
+            { ch: 'C', em: '🐱', zh: '小猫', yue: '貓仔', en: 'Cat' },
+            { ch: 'D', em: '🐶', zh: '小狗', yue: '狗仔', en: 'Dog' },
+            { ch: 'E', em: '🐘', zh: '大象', yue: '大象', en: 'Elephant' },
+            { ch: 'F', em: '🐟', zh: '小鱼', yue: '魚仔', en: 'Fish' }
+          ]
+        },
+        'letters-2': {
+          title: '蒙氏字母描红 · G – L',
+          tip: '大字轮廓零压力，鼓励孩子多描几遍感受转弯与直线。',
+          kind: 'letter',
+          items: [
+            { ch: 'G', em: '🍇', zh: '葡萄', yue: '提子', en: 'Grapes' },
+            { ch: 'H', em: '🎩', zh: '帽子', yue: '帽仔', en: 'Hat' },
+            { ch: 'I', em: '🍦', zh: '冰淇淋', yue: '雪糕', en: 'Ice Cream' },
+            { ch: 'J', em: '🧃', zh: '果汁', yue: '果汁', en: 'Juice' },
+            { ch: 'K', em: '🪁', zh: '风筝', yue: '風箏', en: 'Kite' },
+            { ch: 'L', em: '🦁', zh: '狮子', yue: '獅子', en: 'Lion' }
+          ]
+        },
+        'letters-3': {
+          title: '蒙氏字母描红 · M – R',
+          tip: '读出每个单词的开头音（/m/ Moon, /n/ Nest...），把听觉和手部动作连起来！',
+          kind: 'letter',
+          items: [
+            { ch: 'M', em: '🌙', zh: '月亮', yue: '月亮', en: 'Moon' },
+            { ch: 'N', em: '🪺', zh: '鸟窝', yue: '鳥巢', en: 'Nest' },
+            { ch: 'O', em: '🍊', zh: '橙子', yue: '橙', en: 'Orange' },
+            { ch: 'P', em: '🐼', zh: '熊猫', yue: '熊貓', en: 'Panda' },
+            { ch: 'Q', em: '👑', zh: '女王', yue: '女王', en: 'Queen' },
+            { ch: 'R', em: '🌈', zh: '彩虹', yue: '彩虹', en: 'Rainbow' }
+          ]
+        },
+        'letters-4': {
+          title: '蒙氏字母描红 · S – Z',
+          tip: '这一页收齐最后的字母好朋友，描完可以在空白格自己试写一个！',
+          kind: 'letter',
+          items: [
+            { ch: 'S', em: '☀️', zh: '太阳', yue: '太陽', en: 'Sun' },
+            { ch: 'T', em: '🐯', zh: '老虎', yue: '老虎', en: 'Tiger' },
+            { ch: 'U', em: '☂️', zh: '雨伞', yue: '雨遮', en: 'Umbrella' },
+            { ch: 'W', em: '🐋', zh: '鲸鱼', yue: '鯨魚', en: 'Whale' },
+            { ch: 'Y', em: '🧶', zh: '毛线', yue: '毛冷', en: 'Yarn' },
+            { ch: 'Z', em: '🦓', zh: '斑马', yue: '斑馬', en: 'Zebra' }
+          ]
+        },
+        'numbers-1': {
+          title: '蒙氏数感描红 · 数字 1 – 5（含点数涂色）',
+          tip: '先给左边对应数量的小圆圈涂上喜欢的颜色，再描一描大数字吧！',
+          kind: 'number',
+          items: [
+            { ch: '1', count: 1, em: '🌟', zh: '一', yue: '一', en: 'One' },
+            { ch: '2', count: 2, em: '🍒', zh: '二', yue: '二', en: 'Two' },
+            { ch: '3', count: 3, em: '🍀', zh: '三', yue: '三', en: 'Three' },
+            { ch: '4', count: 4, em: '🦋', zh: '四', yue: '四', en: 'Four' },
+            { ch: '5', count: 5, em: '🖐️', zh: '五', yue: '五', en: 'Five' }
+          ]
+        },
+        'numbers-2': {
+          title: '蒙氏数感描红 · 数字 6 – 10（含点数涂色）',
+          tip: '每数一个点就涂一个圆圈，帮宝贝建立「数与量」的一一对应！',
+          kind: 'number',
+          items: [
+            { ch: '6', count: 6, em: '🐞', zh: '六', yue: '六', en: 'Six' },
+            { ch: '7', count: 7, em: '🌈', zh: '七', yue: '七', en: 'Seven' },
+            { ch: '8', count: 8, em: '🐙', zh: '八', yue: '八', en: 'Eight' },
+            { ch: '9', count: 9, em: '🎈', zh: '九', yue: '九', en: 'Nine' },
+            { ch: '10', count: 10, em: '🙌', zh: '十', yue: '十', en: 'Ten' }
+          ]
+        },
+        'hanzi-1': {
+          title: '象形汉字大字描红 · 日 月 山 水 木',
+          tip: '讲讲每个象形字怎么长得像大自然里的样子：圆圆太阳是「日」，三座山峰是「山」！',
+          kind: 'hanzi',
+          items: [
+            { ch: '日', em: '☀️', zh: '太阳', yue: '太陽', en: 'Sun' },
+            { ch: '月', em: '🌙', zh: '月亮', yue: '月亮', en: 'Moon' },
+            { ch: '山', em: '⛰️', zh: '大山', yue: '大山', en: 'Mountain' },
+            { ch: '水', em: '💧', zh: '流水', yue: '流水', en: 'Water' },
+            { ch: '木', em: '🌳', zh: '树木', yue: '樹木', en: 'Tree / Wood' }
+          ]
+        },
+        'hanzi-2': {
+          title: '象形汉字大字描红 · 火 人 口 大 小',
+          tip: '边描边用身体比划动作：张开双臂是「大」，轻轻抱紧自己是「小」！',
+          kind: 'hanzi',
+          items: [
+            { ch: '火', em: '🔥', zh: '火焰', yue: '火焰', en: 'Fire' },
+            { ch: '人', em: '🚶', zh: '小人', yue: '小人', en: 'Person' },
+            { ch: '口', em: '👄', zh: '嘴巴', yue: '嘴巴', en: 'Mouth' },
+            { ch: '大', em: '🐘', zh: '大大', yue: '大大', en: 'Big' },
+            { ch: '小', em: '🐜', zh: '小小', yue: '小小', en: 'Small' }
+          ]
+        }
+      };
+
+      var BUILTIN_CARDS = {
+        animals: {
+          title: '三语动物与自然剪贴闪卡（8张）',
+          items: [
+            { em: '🐼', yue: '熊貓', zh: '大熊猫', en: 'Panda', hint: 'hung4 maau1' },
+            { em: '🦊', yue: '小狐狸', zh: '小狐狸', en: 'Little Fox', hint: 'wu4 lei2' },
+            { em: '🦋', yue: '蝴蝶', zh: '蝴蝶', en: 'Butterfly', hint: 'wu4 dip6' },
+            { em: '🐋', yue: '鯨魚', zh: '鲸鱼', en: 'Whale', hint: 'king4 jyu4' },
+            { em: '🌈', yue: '彩虹', zh: '彩虹', en: 'Rainbow', hint: 'coi2 hung4' },
+            { em: '🌻', yue: '太陽花', zh: '向日葵', en: 'Sunflower', hint: 'taai3 joeng4 faa1' },
+            { em: '🐢', yue: '烏龜', zh: '小乌龟', en: 'Turtle', hint: 'wu1 gwai1' },
+            { em: '🦉', yue: '貓頭鷹', zh: '猫头鹰', en: 'Owl', hint: 'maau1 tau4 jing1' }
+          ]
+        },
+        daily: {
+          title: '生活好习惯与情绪三语闪卡（8张）',
+          items: [
+            { em: '🪥', yue: '刷牙', zh: '刷牙', en: 'Brush Teeth', hint: 'caat3 ngaa4' },
+            { em: '🧼', yue: '洗手', zh: '洗手', en: 'Wash Hands', hint: 'sai2 sau2' },
+            { em: '🍎', yue: '食生果', zh: '吃水果', en: 'Eat Fruit', hint: 'sik6 saang1 gwo2' },
+            { em: '📚', yue: '睇繪本', zh: '看绘本', en: 'Read Books', hint: 'tai2 kui2 bun2' },
+            { em: '😊', yue: '開心', zh: '开心', en: 'Happy', hint: 'hoi1 sam1' },
+            { em: '😢', yue: '唔開心', zh: '难过', en: 'Sad', hint: 'm4 hoi1 sam1' },
+            { em: '🤗', yue: '攬一攬', zh: '抱一抱', en: 'Warm Hug', hint: 'laam2 jat1 laam2' },
+            { em: '🌙', yue: '早唞', zh: '晚安', en: 'Good Night', hint: 'zou2 tau2' }
+          ]
+        },
+        numbers: {
+          title: '形状与数感启蒙三语闪卡（8张）',
+          items: [
+            { em: '🔴', yue: '圓形', zh: '圆形', en: 'Circle', hint: 'jyun4 jing4' },
+            { em: '🟦', yue: '正方形', zh: '正方形', en: 'Square', hint: 'zing3 fong1 jing4' },
+            { em: '🔺', yue: '三角形', zh: '三角形', en: 'Triangle', hint: 'saam1 gok3 jing4' },
+            { em: '⭐', yue: '星形', zh: '星形', en: 'Star', hint: 'sing1 jing4' },
+            { em: '❤️', yue: '心形', zh: '心形', en: 'Heart', hint: 'sam1 jing4' },
+            { em: '➕', yue: '合埋一齊', zh: '加起来', en: 'Add Together', hint: 'More!' },
+            { em: '⚖️', yue: '一樣多', zh: '一样多', en: 'Equal', hint: 'Same!' },
+            { em: '🔟', yue: '湊成十', zh: '凑成十', en: 'Make Ten', hint: '5 + 5 = 10' }
+          ]
+        }
+      };
+
+      var state = {
+        kit: 'bingo',
+        sub: 'nature',
+        langMode: 'all',
+        inkSaver: false,
+        children: [{ id: 'kid-1', name: '宝贝', avatar: '🐼' }],
+        childId: 'kid-1',
+        weeklyTheme: null,
+        phonicsCards: [],
+        habits: [
+          '🪥 开心刷牙洗脸',
+          '📚 每天听读 10 分钟',
+          '🧸 自己收拾小玩具',
+          '🥦 乖乖喝水吃蔬果',
+          '🌙 睡前晚安抱抱'
+        ]
+      };
+
+      function esc(s) {
+        return String(s || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getActiveChild() {
+        for (var i = 0; i < state.children.length; i++) {
+          if (state.children[i].id === state.childId) return state.children[i];
+        }
+        return state.children[0] || { id: 'kid-1', name: '宝贝', avatar: '🐼' };
+      }
+
+      function formatWords(item) {
+        if (state.langMode === 'yue_en') {
+          return { main: item.yue || item.zh || '', sub: item.en || '', third: '' };
+        }
+        if (state.langMode === 'zh_en') {
+          return { main: item.zh || item.yue || '', sub: item.en || '', third: '' };
+        }
+        return {
+          main: item.yue || item.zh || '',
+          sub: (item.zh && item.zh !== item.yue) ? ('普：' + item.zh) : '',
+          third: item.en || ''
+        };
+      }
+
+      function populateSubOptions() {
+        var sel = document.getElementById('selSub');
+        var opts = [];
+        if (state.kit === 'bingo') {
+          opts = [
+            { v: 'nature', l: '🌿 公园与大自然寻宝' },
+            { v: 'animals', l: '🐼 动物好朋友大搜查' },
+            { v: 'home', l: '🔬 居家小小科学家' },
+            { v: 'supermarket', l: '🛒 超市蔬果小帮手' },
+            { v: 'colors', l: '🌈 彩虹颜色大搜查' },
+            { v: 'feelings', l: '💛 温暖小天使行动' }
+          ];
+        } else if (state.kit === 'tracing') {
+          opts = [
+            { v: 'letters-1', l: '🔤 字母描红 A – F' },
+            { v: 'letters-2', l: '🔤 字母描红 G – L' },
+            { v: 'letters-3', l: '🔤 字母描红 M – R' },
+            { v: 'letters-4', l: '🔤 字母描红 S – Z' },
+            { v: 'numbers-1', l: '🔢 数字描红 1 – 5' },
+            { v: 'numbers-2', l: '🔢 数字描红 6 – 10' },
+            { v: 'hanzi-1', l: '🪴 象形汉字：日月山水木' },
+            { v: 'hanzi-2', l: '🪴 象形汉字：火人口大小' }
+          ];
+        } else if (state.kit === 'cards') {
+          opts = [
+            { v: 'phonics', l: '🔤 自然拼读三语卡' },
+            { v: 'animals', l: '🐼 动物与自然三语卡' },
+            { v: 'daily', l: '💛 生活习惯与情绪卡' },
+            { v: 'numbers', l: '🔺 形状与数感启蒙卡' }
+          ];
+        } else {
+          opts = [{ v: 'weekly', l: '📅 本周 7 天贴纸星星表' }];
+        }
+
+        var found = false;
+        for (var i = 0; i < opts.length; i++) {
+          if (opts[i].v === state.sub) { found = true; break; }
+        }
+        if (!found) state.sub = opts[0].v;
+
+        sel.innerHTML = opts.map(function (o) {
+          return '<option value="' + esc(o.v) + '"' + (o.v === state.sub ? ' selected' : '') + '>' + esc(o.l) + '</option>';
+        }).join('');
+        sel.style.display = opts.length > 1 ? '' : 'none';
+      }
+
+      function renderTraceSvg(ch, boxIdx, kind) {
+        var gridLines = ''
+          + '<line x1="0" y1="50" x2="100" y2="50" stroke="#EAE0D2" stroke-width="1" stroke-dasharray="3 3"/>'
+          + '<line x1="50" y1="0" x2="50" y2="100" stroke="#EAE0D2" stroke-width="1" stroke-dasharray="3 3"/>';
+        if (boxIdx === 3) {
+          // 4th box: blank for independent try!
+          return '<svg viewBox="0 0 100 100">' + gridLines
+            + '<text x="92" y="92" text-anchor="end" font-size="9" fill="#B5A694" font-family="sans-serif">自己写</text>'
+            + '</svg>';
+        }
+        var fontSize = kind === 'hanzi' ? 66 : (ch.length > 1 ? 56 : 72);
+        var yPos = kind === 'hanzi' ? 73 : 75;
+        if (boxIdx === 0) {
+          // 1st box: soft filled guide + orange start dot
+          return '<svg viewBox="0 0 100 100">' + gridLines
+            + '<text x="50" y="' + yPos + '" text-anchor="middle" font-size="' + fontSize + '" font-weight="900" fill="#E9DFD1" stroke="#C7B6A1" stroke-width="1.5" font-family="sans-serif">' + esc(ch) + '</text>'
+            + '<circle cx="50" cy="14" r="3.5" fill="#E86A33"/>'
+            + '</svg>';
+        }
+        // 2nd & 3rd box: hollow dashed outline for crayon/pencil tracing
+        return '<svg viewBox="0 0 100 100">' + gridLines
+          + '<text x="50" y="' + yPos + '" text-anchor="middle" font-size="' + fontSize + '" font-weight="900" fill="none" stroke="#9B8D7D" stroke-width="2.2" stroke-dasharray="4 3" font-family="sans-serif">' + esc(ch) + '</text>'
+          + '</svg>';
+      }
+
+      function renderSheet() {
+        var sheet = document.getElementById('sheetCanvas');
+        var kid = getActiveChild();
+        var kidTitle = (kid.avatar || '🐼') + ' ' + (kid.name || '宝贝');
+        var today = new Date();
+        var dateLabel = today.getFullYear() + ' 年 ____ 月 ____ 日';
+
+        document.getElementById('habitEditor').style.display = (state.kit === 'chart') ? 'flex' : 'none';
+
+        if (state.kit === 'bingo') {
+          var pack = BINGO_PACKS[state.sub] || BINGO_PACKS.nature;
+          var cells = pack.items.map(function (it) {
+            var w = formatWords(it);
+            return '<div class="bingo-cell">'
+              + '<div class="bingo-check" aria-label="打卡圈"></div>'
+              + '<div class="bingo-emoji">' + esc(it.em) + '</div>'
+              + '<div>'
+              + '  <div class="bingo-zh">' + esc(w.main) + '</div>'
+              + (w.sub ? '  <div class="bingo-sub">' + esc(w.sub) + '</div>' : '')
+              + (w.third ? '  <div class="bingo-sub">' + esc(w.third) + '</div>' : '')
+              + '</div>'
+              + '</div>';
+          }).join('');
+
+          sheet.innerHTML = ''
+            + '<div class="sheet-head">'
+            + '  <div class="sheet-title-wrap">'
+            + '    <h2>🔍 ' + esc(kidTitle) + ' · ' + esc(pack.title) + '</h2>'
+            + '    <p>' + esc(pack.tip) + '</p>'
+            + '  </div>'
+            + '  <div class="sheet-meta">小探险家：' + esc(kid.name || '宝贝') + '<br>日期：' + dateLabel + '</div>'
+            + '</div>'
+            + '<div class="bingo-grid">' + cells + '</div>'
+            + '<div class="bingo-banner">'
+            + '  <span>⭐ 玩法建议：找到 3 个连成一条线，就给小手盖个星星章或画个大笑脸！</span>'
+            + '  <span>小星星：☆ ☆ ☆</span>'
+            + '</div>'
+            + '<div class="sheet-foot">'
+            + '  <span>LittleStudy OS · 无屏幕亲子共玩纸卡</span>'
+            + '  <span>边找边聊，鼓励孩子用粤语 / 普通话 / 英语各说一遍！</span>'
+            + '</div>';
+          return;
+        }
+
+        if (state.kit === 'tracing') {
+          var tset = TRACING_SETS[state.sub] || TRACING_SETS['letters-1'];
+          var rowsHtml = tset.items.map(function (it) {
+            var w = formatWords(it);
+            var dotsHtml = '';
+            if (it.count) {
+              dotsHtml = '<div class="trace-dots">';
+              for (var d = 0; d < it.count; d++) dotsHtml += '<span class="trace-dot"></span>';
+              dotsHtml += '</div>';
+            }
+            var boxes = '';
+            for (var b = 0; b < 4; b++) {
+              boxes += '<div class="trace-box">' + renderTraceSvg(it.ch, b, tset.kind) + '</div>';
+            }
+            return '<div class="trace-row">'
+              + '<div class="trace-info">'
+              + '  <div class="trace-info-em">' + esc(it.em) + '</div>'
+              + '  <div class="trace-info-w">' + esc(w.main) + '</div>'
+              + (w.third ? '  <div class="trace-info-sub">' + esc(w.third) + '</div>' : (w.sub ? '  <div class="trace-info-sub">' + esc(w.sub) + '</div>' : ''))
+              + dotsHtml
+              + '</div>'
+              + boxes
+              + '</div>';
+          }).join('');
+
+          sheet.innerHTML = ''
+            + '<div class="sheet-head">'
+            + '  <div class="sheet-title-wrap">'
+            + '    <h2>✍️ ' + esc(kidTitle) + ' · ' + esc(tset.title) + '</h2>'
+            + '    <p>' + esc(tset.tip) + '</p>'
+            + '  </div>'
+            + '  <div class="sheet-meta">姓名：' + esc(kid.name || '宝贝') + '<br>日期：' + dateLabel + '</div>'
+            + '</div>'
+            + '<div class="trace-list">' + rowsHtml + '</div>'
+            + '<div class="sheet-foot">'
+            + '  <span>LittleStudy OS · 蒙氏大字护眼描红纸</span>'
+            + '  <span>💡 3–6 岁推荐使用粗三角蜡笔或水彩笔，不求工整，重在开心描线！</span>'
+            + '</div>';
+          return;
+        }
+
+        if (state.kit === 'cards') {
+          var cardTitle = '';
+          var items = [];
+          if (state.sub === 'phonics') {
+            cardTitle = '自然拼读三语剪贴闪卡（8张）';
+            if (state.phonicsCards && state.phonicsCards.length >= 4) {
+              for (var pi = 0; pi < Math.min(8, state.phonicsCards.length); pi++) {
+                var pc = state.phonicsCards[pi];
+                var wd = pc.word || {};
+                items.push({
+                  em: pc.emoji || '🔤',
+                  badge: pc.letter ? (pc.letter + (pc.sound ? ' · ' + pc.sound : '')) : 'Phonics',
+                  yue: wd.yue || wd.zh || '',
+                  zh: wd.zh || wd.yue || '',
+                  en: wd.en || '',
+                  hint: pc.sound ? ('Sound: ' + pc.sound) : ''
+                });
+              }
+            }
+            if (items.length < 8) {
+              var fallbackP = [
+                { em: '🍎', badge: 'A · /æ/', yue: '蘋果', zh: '苹果', en: 'Apple', hint: 'a-a-Apple' },
+                { em: '🐻', badge: 'B · /b/', yue: '熊仔', zh: '小熊', en: 'Bear', hint: 'b-b-Bear' },
+                { em: '🐱', badge: 'C · /k/', yue: '貓仔', zh: '小猫', en: 'Cat', hint: 'c-c-Cat' },
+                { em: '🐶', badge: 'D · /d/', yue: '狗仔', zh: '小狗', en: 'Dog', hint: 'd-d-Dog' },
+                { em: '🐟', badge: 'F · /f/', yue: '魚仔', zh: '小鱼', en: 'Fish', hint: 'f-f-Fish' },
+                { em: '🌙', badge: 'M · /m/', yue: '月亮', zh: '月亮', en: 'Moon', hint: 'm-m-Moon' },
+                { em: '🐼', badge: 'P · /p/', yue: '熊貓', zh: '熊猫', en: 'Panda', hint: 'p-p-Panda' },
+                { em: '☀️', badge: 'S · /s/', yue: '太陽', zh: '太阳', en: 'Sun', hint: 's-s-Sun' }
+              ];
+              for (var fi = 0; fi < fallbackP.length && items.length < 8; fi++) {
+                items.push(fallbackP[fi]);
+              }
+            }
+          } else {
+            var bp = BUILTIN_CARDS[state.sub] || BUILTIN_CARDS.animals;
+            cardTitle = bp.title;
+            items = bp.items;
+          }
+
+          var cardsHtml = items.slice(0, 8).map(function (it) {
+            var w = formatWords(it);
+            return '<div class="flash-card">'
+              + (it.badge ? '<span class="fc-badge">' + esc(it.badge) + '</span>' : '')
+              + '<div class="fc-emoji">' + esc(it.em) + '</div>'
+              + '<div class="fc-words">'
+              + '  <div class="fc-primary">' + esc(w.main) + '</div>'
+              + (w.third ? '  <div class="fc-secondary">' + esc(w.third) + '</div>' : '')
+              + (w.sub ? '  <div class="fc-tertiary">' + esc(w.sub) + '</div>' : '')
+              + (it.hint ? '  <div class="fc-hint">' + esc(it.hint) + '</div>' : '')
+              + '</div>'
+              + '</div>';
+          }).join('');
+
+          sheet.innerHTML = ''
+            + '<div class="sheet-head">'
+            + '  <div class="sheet-title-wrap">'
+            + '    <h2>🃏 ' + esc(cardTitle) + '</h2>'
+            + '    <p>打印两份可玩「配对翻翻乐」，或贴在冰箱/墙面做成家庭三语词汇角！</p>'
+            + '  </div>'
+            + '  <div class="sheet-meta">制作人：' + esc(kidTitle) + '</div>'
+            + '</div>'
+            + '<div class="cut-hint">✂️ 沿虚线剪开即可使用（建议贴在硬卡纸上更耐用）</div>'
+            + '<div class="cards-grid">' + cardsHtml + '</div>'
+            + '<div class="sheet-foot">'
+            + '  <span>LittleStudy OS · 三语家庭闪卡</span>'
+            + '  <span>玩法：家长念英文或粤语，请宝贝在桌上拍出对应卡片！</span>'
+            + '</div>';
+          return;
+        }
+
+        // Kit 4: Weekly Habit Star Chart
+        var days = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+        var ths = '<th>每天的小好习惯</th>' + days.map(function (d) { return '<th>' + d + '</th>'; }).join('');
+        var trs = state.habits.map(function (hab) {
+          var tds = '<td class="chart-habit-cell">' + esc(hab) + '</td>';
+          for (var i = 0; i < 7; i++) {
+            tds += '<td class="chart-day-cell"><div class="star-slot">☆</div></td>';
+          }
+          return '<tr>' + tds + '</tr>';
+        }).join('');
+
+        sheet.innerHTML = ''
+          + '<div class="sheet-head">'
+          + '  <div class="sheet-title-wrap">'
+          + '    <h2>🌟 ' + esc(kidTitle) + ' 的快乐好习惯星星表</h2>'
+          + '    <p>每完成一件开心的日常小事，就自己贴一颗贴纸或涂亮一颗小星星吧！</p>'
+          + '  </div>'
+          + '  <div class="sheet-meta">本周开始日期：<br>' + dateLabel + '</div>'
+          + '</div>'
+          + '<table class="chart-table"><thead><tr>' + ths + '</tr></thead><tbody>' + trs + '</tbody></table>'
+          + '<div class="wish-box">'
+          + '  <div class="wish-title">🎁 本周家庭无屏幕心愿约定（不是买玩具，而是珍贵的亲子时光！）</div>'
+          + '  <div class="wish-line">集满 ____ 颗小星星，这个周末我们一起：</div>'
+          + '  <div class="wish-line">爸爸妈妈想夸夸宝贝的一件事：</div>'
+          + '</div>'
+          + '<div class="sheet-foot">'
+          + '  <span>LittleStudy OS · 零焦虑成长贴纸表</span>'
+          + '  <span>不催促、不扣星，每一颗小星星都是快乐成长的印记 💛</span>'
+          + '</div>';
+      }
+
+      function renderHabitEditor() {
+        var box = document.getElementById('habitInputs');
+        box.innerHTML = '';
+        for (var i = 0; i < state.habits.length; i++) {
+          (function (idx) {
+            var inp = document.createElement('input');
+            inp.type = 'text';
+            inp.maxLength = 28;
+            inp.value = state.habits[idx];
+            inp.addEventListener('input', function () {
+              state.habits[idx] = inp.value || ('习惯 ' + (idx + 1));
+              renderSheet();
+            });
+            box.appendChild(inp);
+          })(i);
+        }
+      }
+
+      function syncTabsUI() {
+        var tabs = document.querySelectorAll('#kitTabs .kit-tab');
+        for (var i = 0; i < tabs.length; i++) {
+          tabs[i].classList.toggle('active', tabs[i].getAttribute('data-kit') === state.kit);
+        }
+      }
+
+      // Bind events
+      document.getElementById('kitTabs').addEventListener('click', function (e) {
+        var btn = e.target.closest('.kit-tab');
+        if (!btn) return;
+        state.kit = btn.getAttribute('data-kit') || 'bingo';
+        syncTabsUI();
+        populateSubOptions();
+        renderSheet();
+      });
+
+      document.getElementById('selSub').addEventListener('change', function (e) {
+        state.sub = e.target.value;
+        renderSheet();
+      });
+
+      document.getElementById('selChild').addEventListener('change', function (e) {
+        state.childId = e.target.value;
+        renderSheet();
+      });
+
+      document.getElementById('selLangMode').addEventListener('change', function (e) {
+        state.langMode = e.target.value;
+        renderSheet();
+      });
+
+      document.getElementById('chkInkSaver').addEventListener('change', function (e) {
+        state.inkSaver = !!e.target.checked;
+        document.body.classList.toggle('ink-saver', state.inkSaver);
+      });
+
+      document.getElementById('btnPrintNow').addEventListener('click', function () {
+        window.print();
+      });
+
+      // Read URL params (?kit=tracing&child_id=kid-1&sub=hanzi-1)
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var qKit = params.get('kit');
+        if (qKit === 'bingo' || qKit === 'tracing' || qKit === 'cards' || qKit === 'chart') {
+          state.kit = qKit;
+        }
+        var qSub = params.get('sub');
+        if (qSub) state.sub = qSub;
+        var qKid = params.get('child_id');
+        if (qKid) state.childId = qKid;
+      } catch (e) {}
+
+      renderHabitEditor();
+      syncTabsUI();
+      populateSubOptions();
+      renderSheet();
+
+      fetch('/api/family/print-kit', { credentials: 'same-origin' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (!data) return;
+          if (Array.isArray(data.children) && data.children.length) {
+            state.children = data.children;
+            var hasCur = state.children.some(function (c) { return c.id === state.childId; });
+            if (!hasCur) state.childId = state.children[0].id;
+            var selC = document.getElementById('selChild');
+            selC.innerHTML = state.children.map(function (c) {
+              return '<option value="' + esc(c.id) + '"' + (c.id === state.childId ? ' selected' : '') + '>'
+                + esc((c.avatar || '🐼') + ' ' + (c.name || '宝贝')) + '</option>';
+            }).join('');
+          }
+          if (Array.isArray(data.phonics_cards)) {
+            state.phonicsCards = data.phonics_cards;
+          }
+          if (data.weekly_theme && data.weekly_theme.id && state.kit === 'bingo') {
+            var themeMap = {
+              'animal-friends': 'animals',
+              'nature-wonder': 'nature',
+              'cozy-home-habits': 'feelings',
+              'number-kitchen': 'supermarket',
+              'sound-and-rhyme': 'home',
+              'little-detective': 'colors'
+            };
+            var mapped = themeMap[data.weekly_theme.id];
+            if (mapped && !new URLSearchParams(window.location.search).get('sub')) {
+              state.sub = mapped;
+              populateSubOptions();
+            }
+          }
+          renderSheet();
+        })
+        .catch(function () {});
+    })();
+  </script>
+</body>
+</html>

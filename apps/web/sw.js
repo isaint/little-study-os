@@ -1,5 +1,5 @@
 /* LittleStudy OS Offline Service Worker */
-var CACHE_SHELL = 'littlestudy-shell-v6';
+var CACHE_SHELL = 'littlestudy-shell-v7';
 var CACHE_MEDIA = 'littlestudy-media-v1';
 
 var SHELL_ASSETS = [
@@ -59,11 +59,12 @@ self.addEventListener('fetch', function (event) {
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never cache API, auth, dashboard, or health routes
+  // Never cache API, auth, dashboard, print, or health routes
   if (
     url.pathname.indexOf('/api/') === 0 ||
     url.pathname === '/login' ||
     url.pathname === '/dashboard' ||
+    url.pathname === '/print' ||
     url.pathname === '/healthz'
   ) {
     return;

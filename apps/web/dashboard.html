@@ -147,6 +147,7 @@
       <div class="dash-tabs">
         <button class="dash-tab active" data-view="stats">📊 阅读与成长看板</button>
         <button class="dash-tab" data-view="studio">✨ 家庭绘本工坊</button>
+        <button class="dash-tab" data-view="print">🖨️ 亲子打印卡</button>
         <button class="dash-tab" data-view="accounts">👨‍👩‍👧 护眼、档案与设备</button>
       </div>
       <a class="btn-ghost" id="btnExportCsv" href="/api/admin/export.csv" style="display:inline-flex;align-items:center;text-decoration:none;">⬇ 导出成长记录 CSV</a>
@@ -289,6 +290,48 @@
       </div>
     </section>
 
+    <!-- 视图 2.5：可打印无屏幕亲子游戏卡 -->
+    <section id="viewPrint" class="hidden">
+      <div class="panel">
+        <h2 class="panel-title">
+          <span>🖨️ A4 无屏幕亲子游戏卡工坊（直接打印或存为 PDF）</span>
+          <a class="btn-sm" href="/print" target="_blank" style="text-decoration:none;">✨ 打开完整打印工坊 ↗</a>
+        </h2>
+        <p style="margin:0 0 16px;font-size:13px;color:var(--ink-soft);line-height:1.6;">
+          把屏幕里的三语启蒙延伸到餐桌、客厅和公园！每张卡专为 <strong>A4 竖版</strong> 排版，支持 <strong>三语对照 / 粤英 / 普英</strong> 切换与 <strong>🖤 省墨黑白模式</strong>，手机 / 平板 / 电脑均可一键 AirPrint 打印或另存为 PDF。
+        </p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;">
+          <div style="background:#FFFBF3;border:2px solid #EBD8BE;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;">
+            <div style="font-size:32px;">🔍</div>
+            <div style="font-size:16px;font-weight:900;">周末无屏幕寻宝 Bingo</div>
+            <div style="font-size:12px;color:var(--ink-soft);line-height:1.5;flex:1;">6 大主题（公园自然、动物朋友、居家科学、超市蔬果、彩虹颜色、温暖行动），3×3 大图三语九宫格，找到 3 个连线盖星星章！</div>
+            <a class="btn-sm print-launch-link" data-kit="bingo" href="/print?kit=bingo" target="_blank" style="text-decoration:none;text-align:center;">🖨️ 生成寻宝 Bingo 卡</a>
+          </div>
+          <div style="background:#FFFBF3;border:2px solid #EBD8BE;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;">
+            <div style="font-size:32px;">✍️</div>
+            <div style="font-size:16px;font-weight:900;">蒙氏大字描红练字纸</div>
+            <div style="font-size:12px;color:var(--ink-soft);line-height:1.5;flex:1;">含字母 A–Z 分组、数字 1–10（配蒙氏点数涂色圆圈）以及 10 个象形汉字（日月山水木火人口大小），带红色起点与田字虚线轮廓。</div>
+            <a class="btn-sm print-launch-link" data-kit="tracing" href="/print?kit=tracing" target="_blank" style="text-decoration:none;text-align:center;">🖨️ 生成蒙氏描红纸</a>
+          </div>
+          <div style="background:#FFFBF3;border:2px solid #EBD8BE;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;">
+            <div style="font-size:32px;">🃏</div>
+            <div style="font-size:16px;font-weight:900;">三语剪贴闪卡（8张/页）</div>
+            <div style="font-size:12px;color:var(--ink-soft);line-height:1.5;flex:1;">自动同步自然拼读词汇，另内置动物、习惯情绪与形状数感卡。带虚线剪裁线，打印两份就能玩桌面翻翻乐或贴在冰箱上！</div>
+            <a class="btn-sm print-launch-link" data-kit="cards" href="/print?kit=cards" target="_blank" style="text-decoration:none;text-align:center;">🖨️ 生成三语闪卡</a>
+          </div>
+          <div style="background:#FFFBF3;border:2px solid #EBD8BE;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;">
+            <div style="font-size:32px;">🌟</div>
+            <div style="font-size:16px;font-weight:900;">宝宝好习惯贴纸星星表</div>
+            <div style="font-size:12px;color:var(--ink-soft);line-height:1.5;flex:1;">自动印上小朋友头像与昵称，支持自定义 5 个生活好习惯 + 周一至周日贴纸圈 + 零焦虑周末家庭心愿框，贴在床头或门后超有仪式感！</div>
+            <a class="btn-sm print-launch-link" data-kit="chart" href="/print?kit=chart" target="_blank" style="text-decoration:none;text-align:center;">🖨️ 生成好习惯星星表</a>
+          </div>
+        </div>
+        <div style="margin-top:16px;padding:12px 16px;border-radius:14px;background:#EDF9F0;border:1.5px solid #B7DEC2;font-size:13px;color:#235747;font-weight:700;line-height:1.6;">
+          💡 小贴士：没有家用打印机也可以在打开页面后点击「立即打印 / 存为 PDF」，将 PDF 发到微信或手机自带「文件」，去楼下文印店或公司用 A4 纸黑白/彩印出来即可。
+        </div>
+      </div>
+    </section>
+
     <!-- 视图 3：护眼、档案与设备管理 -->
     <section id="viewAccounts" class="hidden">
       <div class="panel">
@@ -408,8 +451,13 @@
               var wt = data.weekly_theme;
               var wtTitle = (wt.title && (wt.title.zh || wt.title.yue || wt.title.en)) || '';
               var wtProj = (wt.weekend_family_project && (wt.weekend_family_project.zh || wt.weekend_family_project.en)) || '';
-              wtEl.style.display = 'block';
-              wtEl.textContent = (wt.emoji || '🌈') + ' 本周主题：' + wtTitle + (wtProj ? ' · 🏡 周末无屏幕亲子任务：' + wtProj : '');
+              wtEl.style.display = 'flex';
+              wtEl.style.alignItems = 'center';
+              wtEl.style.justifyContent = 'space-between';
+              wtEl.style.gap = '10px';
+              wtEl.style.flexWrap = 'wrap';
+              wtEl.innerHTML = '<span>' + esc((wt.emoji || '🌈') + ' 本周主题：' + wtTitle + (wtProj ? ' · 🏡 周末无屏幕亲子任务：' + wtProj : '')) + '</span>'
+                + '<a class="btn-ghost" href="/print?kit=bingo" target="_blank" style="text-decoration:none;font-size:12px;padding:5px 12px;white-space:nowrap;">🖨️ 打印寻宝 Bingo 卡</a>';
             }
 
             var cardsEl = document.getElementById('insightsCards');
@@ -1114,9 +1162,17 @@
           var v = tab.getAttribute('data-view');
           document.getElementById('viewStats').classList.toggle('hidden', v !== 'stats');
           document.getElementById('viewStudio').classList.toggle('hidden', v !== 'studio');
+          document.getElementById('viewPrint').classList.toggle('hidden', v !== 'print');
           document.getElementById('viewAccounts').classList.toggle('hidden', v !== 'accounts');
           if (v === 'accounts') { loadAccounts(); loadSafetySettings(); }
           if (v === 'studio') { initStudioForm(); }
+          if (v === 'print') {
+            var targetKid = (curChild && curChild !== 'all') ? curChild : (activeInsightChildId || '');
+            document.querySelectorAll('.print-launch-link').forEach(function (a) {
+              var k = a.getAttribute('data-kit') || 'bingo';
+              a.href = '/print?kit=' + encodeURIComponent(k) + (targetKid ? ('&child_id=' + encodeURIComponent(targetKid)) : '');
+            });
+          }
         });
       });
 

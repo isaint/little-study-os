@@ -1719,11 +1719,68 @@ def login_page(request: Request):
     return FileResponse(WEB_DIR / "login.html", headers={"Cache-Control": "no-cache", "X-Robots-Tag": "noindex, nofollow"})
 
 
+@app.get("/api/family/print-kit")
+def family_print_kit(request: Request):
+    require_family_auth(request)
+    conn = db.get_conn()
+    try:
+        kids = []
+        for r in conn.execute(
+            "SELECT id, name, avatar, birth_year, preferred_lang, interests_json FROM children ORDER BY created_at ASC"
+        ):
+            item = dict(r)
+            item["interests"] = learning_engine.parse_child_interests(item)
+            kids.append(item)
+    finally:
+        conn.close()
+
+    phonics_cards: list[dict[str, Any]] = []
+    seen_words: set[str] = set()
+    for act in registry.activities_by_id.values():
+        if act.get("domain") == "phonics":
+            for rnd in act.get("rounds") or []:
+                if isinstance(rnd, dict) and isinstance(rnd.get("word"), dict):
+                    en_w = str(rnd["word"].get("en") or "").strip()
+                    key = en_w.lower()
+                    if key and key in seen_words:
+                        continue
+                    if key:
+                        seen_words.add(key)
+                    phon = rnd.get("phonetic") or {}
+                    sound_str = ""
+                    if isinstance(phon, dict):
+                        sound_str = str(phon.get("en") or phon.get("yue") or "")
+                    elif isinstance(phon, str):
+                        sound_str = phon
+                    phonics_cards.append(
+                        {
+                            "emoji": rnd.get("emoji") or "🔤",
+                            "letter": (en_w[:1].upper() if en_w else ""),
+                            "word": rnd.get("word") or {},
+                            "sound": sound_str or str(rnd.get("sound") or ""),
+                        }
+                    )
+
+    return {
+        "children": kids,
+        "weekly_theme": learning_engine.get_current_weekly_theme(datetime.now(TZ_LOCAL)),
+        "all_themes": learning_engine.WEEKLY_THEMES,
+        "phonics_cards": phonics_cards[:32],
+    }
+
+
 @app.get("/dashboard")
 def dashboard_page(request: Request):
     if not get_valid_session(request):
         return RedirectResponse("/login?next=/dashboard", status_code=302)
     return FileResponse(WEB_DIR / "dashboard.html", headers={"Cache-Control": "no-cache", "X-Robots-Tag": "noindex, nofollow"})
+
+
+@app.get("/print")
+def print_studio_page(request: Request):
+    if not get_valid_session(request):
+        return RedirectResponse("/login?next=/print", status_code=302)
+    return FileResponse(WEB_DIR / "print.html", headers={"Cache-Control": "no-cache", "X-Robots-Tag": "noindex, nofollow"})
 
 
 @app.get("/")

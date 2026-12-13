@@ -334,7 +334,17 @@ def main() -> int:
             assert st == 200 and del_kb["ok"]
             print("16. v1.6 Drawing + Voice -> Talking Picture Book + Audio Serve + Delete OK")
 
-            print("ALL 16 V1.6 E2E TESTS PASSED!")
+            # v1.7 Printable Screen-Free Family Activity Cards Studio
+            st, _, pk = req_json("/api/family/print-kit")
+            assert st == 200 and len(pk.get("children", [])) >= 1
+            assert pk.get("weekly_theme") and len(pk.get("all_themes", [])) >= 6
+            assert isinstance(pk.get("phonics_cards"), list) and len(pk["phonics_cards"]) >= 4
+            with opener.open(f"{base}/print", timeout=5) as r:
+                body = r.read().decode("utf-8")
+                assert r.status == 200 and "a4-sheet" in body and "btnPrintNow" in body
+            print("17. v1.7 Printable Family Activity Cards Studio (/print + /api/family/print-kit) OK")
+
+            print("ALL 17 V1.7 E2E TESTS PASSED!")
             return 0
         finally:
             server.should_exit = True
