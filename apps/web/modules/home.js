@@ -51,6 +51,11 @@
       interestsTitle: '我最鍾意嘅主題',
       interestsSub: '揀 1–4 個最鍾意嘅，團團會為你精選冒險！',
       interestsSaved: '已記住你嘅最愛主題！',
+      themeToggleMore: '❤️ 最愛主題 & 週末任務 ▾',
+      themeToggleLess: '收起 ▴',
+      exploreAllTitle: '仲想自由探索？去逛逛 8 間學習小屋！',
+      exploreAllSub: '繪本館 · 拼讀屋 · 沙盤描紅 · 數感島 · 科學角 · 習慣屋 · 小畫室 · 專注林',
+      exploreAllBtn: '🧭 進入探索小屋',
       emptySteps: '今日嘅小冒險仲喺度準備緊，去下面嘅小屋自由探索啦！'
     },
     zh: {
@@ -96,6 +101,11 @@
       interestsTitle: '我最喜欢的主题',
       interestsSub: '选 1–4 个最喜欢的，团团会为你定制今日冒险！',
       interestsSaved: '已记住你的最爱主题！',
+      themeToggleMore: '❤️ 最爱主题 & 周末任务 ▾',
+      themeToggleLess: '收起 ▴',
+      exploreAllTitle: '还想自由玩一玩？逛逛全部 8 间学习小屋！',
+      exploreAllSub: '绘本馆 · 拼读屋 · 沙盘描红 · 数感岛 · 科学角 · 习惯屋 · 小画室 · 专注林',
+      exploreAllBtn: '🧭 进入探索小屋',
       emptySteps: '今天的小冒险还在准备中，先去下面的小屋自由探索吧！'
     },
     en: {
@@ -141,6 +151,11 @@
       interestsTitle: 'My Favorite Themes',
       interestsSub: 'Pick 1–4 favorites to personalize today\'s adventure!',
       interestsSaved: 'Saved your favorite themes!',
+      themeToggleMore: '❤️ Favorites & Weekend ▾',
+      themeToggleLess: 'Hide ▴',
+      exploreAllTitle: 'Want to explore freely? Visit all 8 Playrooms!',
+      exploreAllSub: 'Books · Phonics · Sandpaper Tracing · Math · Science · Habits · Art · Focus',
+      exploreAllBtn: '🧭 Open Playrooms',
       emptySteps: 'No adventure steps right now — pick any playroom below!'
     }
   };
@@ -272,12 +287,12 @@
       '.ls-hm-wrap { max-width: 1020px; margin: 0 auto; padding: 8px 4px 36px; color: var(--ink, #2C2620); }',
       '.ls-hm-wrap button { touch-action: manipulation; }',
 
-      /* Hero Companion Card */
-      '.ls-hm-hero { background: linear-gradient(135deg, #FFFDF9 0%, #FFF4E2 58%, #FFEBD8 100%); border: 2px solid var(--border, #EFE5D6); border-radius: var(--radius, 22px); box-shadow: var(--shadow, 0 10px 28px rgba(72,50,24,0.08)); padding: 20px 22px; margin-bottom: 22px; position: relative; overflow: hidden; }',
+      /* Hero Companion Card — compact & airy so 3-Step Adventure sits above the fold */
+      '.ls-hm-hero { background: linear-gradient(135deg, #FFFDF9 0%, #FFF4E2 58%, #FFEBD8 100%); border: 2px solid var(--border, #EFE5D6); border-radius: 24px; box-shadow: var(--shadow, 0 10px 28px rgba(72,50,24,0.08)); padding: 16px 20px; margin-bottom: 14px; position: relative; overflow: hidden; }',
       '.ls-hm-hero::after { content: ""; position: absolute; right: -36px; top: -36px; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, rgba(242,177,52,0.18) 0%, rgba(242,177,52,0) 70%); pointer-events: none; }',
-      '.ls-hm-hero-top { display: flex; align-items: center; gap: 18px; position: relative; z-index: 1; }',
+      '.ls-hm-hero-top { display: flex; align-items: center; gap: 16px; position: relative; z-index: 1; }',
 
-      '.ls-hm-panda-btn { width: 92px; height: 92px; flex-shrink: 0; border-radius: 50%; background: linear-gradient(180deg, #FFFFFF 0%, #FFF6E6 100%); border: 3px solid var(--gold, #F2B134); box-shadow: 0 8px 20px rgba(242,177,52,0.24); display: flex; align-items: center; justify-content: center; font-size: 54px; line-height: 1; animation: ls-hm-bob 3.2s ease-in-out infinite; transition: transform 0.16s ease; position: relative; }',
+      '.ls-hm-panda-btn { width: 78px; height: 78px; flex-shrink: 0; border-radius: 50%; background: linear-gradient(180deg, #FFFFFF 0%, #FFF6E6 100%); border: 3px solid var(--gold, #F2B134); box-shadow: 0 8px 18px rgba(242,177,52,0.22); display: flex; align-items: center; justify-content: center; font-size: 46px; line-height: 1; animation: ls-hm-bob 3.2s ease-in-out infinite; transition: transform 0.16s ease; position: relative; }',
       '.ls-hm-panda-btn:active { transform: scale(0.93); }',
       '.ls-hm-panda-btn.wiggle { animation: ls-hm-wiggle 0.65s ease; }',
       '.ls-hm-panda-spark { position: absolute; top: -4px; right: -2px; font-size: 20px; pointer-events: none; }',
@@ -394,20 +409,35 @@
       '.ls-hm-room.room-art { background: #F5EEFF; border-color: #D2BAF7; }',
       '.ls-hm-room.room-focus { background: #EEF8EA; border-color: #B2DCA5; }',
 
-      /* Weekly Theme & Child Interest Strip */
-      '.ls-hm-theme-card { background: linear-gradient(135deg, #F0FAF4 0%, #FFF9E6 100%); border: 2px solid #C6E3CE; border-radius: var(--radius, 22px); padding: 15px 18px; margin-bottom: 20px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow-sm, 0 4px 12px rgba(72,50,24,0.06)); }',
-      '.ls-hm-theme-top { display: flex; align-items: center; gap: 12px; }',
-      '.ls-hm-theme-ico { width: 54px; height: 54px; flex-shrink: 0; border-radius: 16px; background: #FFFFFF; border: 2px solid #C6E3CE; display: flex; align-items: center; justify-content: center; font-size: 30px; }',
-      '.ls-hm-theme-info { flex: 1; min-width: 0; }',
-      '.ls-hm-theme-badge { display: inline-block; padding: 2px 9px; border-radius: 999px; background: #2A8C7A; color: #FFFFFF; font-size: 11px; font-weight: 900; margin-bottom: 3px; }',
-      '.ls-hm-theme-title { margin: 0; font-size: 18px; font-weight: 900; color: var(--ink, #2C2620); }',
-      '.ls-hm-theme-sub { margin: 2px 0 0; font-size: 13px; font-weight: 700; color: var(--ink-soft, #6E6256); }',
-      '.ls-hm-theme-mission { background: rgba(255,255,255,0.82); border: 1.5px dashed #9FD8C8; border-radius: 12px; padding: 8px 12px; font-size: 13px; font-weight: 700; color: #245C4E; line-height: 1.5; }',
-      '.ls-hm-interests-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 6px; border-top: 1.5px dashed rgba(159,216,200,0.65); }',
+      /* Weekly Theme & Child Interest Ribbon (collapsible for visual calm!) */
+      '.ls-hm-theme-card { background: linear-gradient(135deg, #F0FAF4 0%, #FFF9E6 100%); border: 2px solid #C6E3CE; border-radius: 20px; padding: 11px 16px; margin-bottom: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow-sm, 0 4px 12px rgba(72,50,24,0.06)); }',
+      '.ls-hm-theme-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }',
+      '.ls-hm-theme-ico { width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; background: #FFFFFF; border: 2px solid #C6E3CE; display: flex; align-items: center; justify-content: center; font-size: 24px; }',
+      '.ls-hm-theme-info { flex: 1; min-width: 180px; }',
+      '.ls-hm-theme-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }',
+      '.ls-hm-theme-badge { display: inline-block; padding: 2px 9px; border-radius: 999px; background: #2A8C7A; color: #FFFFFF; font-size: 11px; font-weight: 900; }',
+      '.ls-hm-theme-title { margin: 0; font-size: 16px; font-weight: 900; color: var(--ink, #2C2620); }',
+      '.ls-hm-theme-sub { margin: 2px 0 0; font-size: 12px; font-weight: 700; color: var(--ink-soft, #6E6256); }',
+      '.ls-hm-theme-actions { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }',
+      '.ls-hm-theme-toggle { min-height: 38px; padding: 0 13px; border-radius: 999px; background: #FFFFFF; border: 1.5px solid #B5DEC2; font-size: 13px; font-weight: 800; color: #235E4E; transition: transform 0.14s ease; }',
+      '.ls-hm-theme-toggle:active { transform: scale(0.95); }',
+      '.ls-hm-theme-drawer { display: flex; flex-direction: column; gap: 10px; padding-top: 8px; border-top: 1.5px dashed rgba(159,216,200,0.65); }',
+      '.ls-hm-theme-drawer.collapsed { display: none; }',
+      '.ls-hm-theme-mission { background: rgba(255,255,255,0.86); border: 1.5px dashed #9FD8C8; border-radius: 12px; padding: 8px 12px; font-size: 13px; font-weight: 700; color: #245C4E; line-height: 1.5; }',
+      '.ls-hm-interests-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }',
       '.ls-hm-int-label { font-size: 13px; font-weight: 900; color: var(--ink-soft, #6E6256); margin-right: 4px; }',
       '.ls-hm-int-pill { min-height: 38px; padding: 4px 13px; border-radius: 999px; background: #FFFFFF; border: 2px solid var(--border, #EFE5D6); font-size: 13px; font-weight: 800; color: var(--ink-soft, #6E6256); display: inline-flex; align-items: center; gap: 5px; transition: transform 0.14s ease, background 0.14s ease; }',
       '.ls-hm-int-pill:active { transform: scale(0.95); }',
       '.ls-hm-int-pill.active { background: var(--yue-soft, #FFF0E8); border-color: var(--yue, #E86A33); color: var(--yue, #E86A33); }',
+
+      /* Exploration Campus Invitation Banner (replaces redundant 9-room wall on Home) */
+      '.ls-hm-explore-banner { background: linear-gradient(135deg, #FFFBF0 0%, #FFF0E0 100%); border: 2px solid #F0CFA2; border-radius: 24px; padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; box-shadow: var(--shadow-sm, 0 4px 12px rgba(72,50,24,0.06)); margin-bottom: 18px; }',
+      '.ls-hm-explore-info { flex: 1; min-width: 220px; }',
+      '.ls-hm-explore-icons { font-size: 24px; letter-spacing: 4px; margin-bottom: 6px; }',
+      '.ls-hm-explore-title { margin: 0 0 4px; font-size: 18px; font-weight: 900; color: var(--ink, #2C2620); }',
+      '.ls-hm-explore-sub { margin: 0; font-size: 13px; font-weight: 700; color: var(--ink-soft, #6E6256); }',
+      '.ls-hm-explore-cta { min-height: 52px; padding: 0 22px; border-radius: 999px; background: linear-gradient(135deg, #EAA22C, #D58212); color: #FFFFFF; font-size: 16px; font-weight: 900; box-shadow: 0 5px 14px rgba(217,138,22,0.28); flex-shrink: 0; transition: transform 0.14s ease; }',
+      '.ls-hm-explore-cta:active { transform: scale(0.96); }',
 
       /* Loading / Error States */
       '.ls-hm-status { background: var(--surface, #FFFFFF); border: 2px dashed var(--border, #EFE5D6); border-radius: var(--radius, 22px); padding: 28px 20px; text-align: center; margin-bottom: 22px; }',
@@ -946,6 +976,45 @@
     return sec;
   }
 
+  function buildExploreBanner(lang, ctx) {
+    var box = document.createElement('section');
+    box.className = 'ls-hm-explore-banner';
+
+    var info = document.createElement('div');
+    info.className = 'ls-hm-explore-info';
+
+    var icons = document.createElement('div');
+    icons.className = 'ls-hm-explore-icons';
+    icons.setAttribute('aria-hidden', 'true');
+    icons.textContent = '📚 🔤 ✍️ 🧮 🔬 💛 🎨 🧩';
+
+    var t = document.createElement('h3');
+    t.className = 'ls-hm-explore-title';
+    t.textContent = uiStr(lang, 'exploreAllTitle');
+
+    var s = document.createElement('p');
+    s.className = 'ls-hm-explore-sub';
+    s.textContent = uiStr(lang, 'exploreAllSub');
+
+    info.appendChild(icons);
+    info.appendChild(t);
+    info.appendChild(s);
+
+    var cta = document.createElement('button');
+    cta.type = 'button';
+    cta.className = 'ls-hm-explore-cta';
+    cta.textContent = uiStr(lang, 'exploreAllBtn');
+    cta.addEventListener('click', function () {
+      if (ctx && typeof ctx.navigateToDomain === 'function') {
+        ctx.navigateToDomain('rooms');
+      }
+    });
+
+    box.appendChild(info);
+    box.appendChild(cta);
+    return box;
+  }
+
   function buildWeeklyThemeSection(plan, lang, ctx, containerEl) {
     var theme = plan.weekly_theme;
     var catalog = plan.interest_catalog || [];
@@ -953,6 +1022,9 @@
 
     var card = document.createElement('section');
     card.className = 'ls-hm-theme-card';
+
+    var drawer = document.createElement('div');
+    drawer.className = 'ls-hm-theme-drawer collapsed';
 
     if (theme) {
       var top = document.createElement('div');
@@ -966,6 +1038,9 @@
       var info = document.createElement('div');
       info.className = 'ls-hm-theme-info';
 
+      var line = document.createElement('div');
+      line.className = 'ls-hm-theme-line';
+
       var badge = document.createElement('span');
       badge.className = 'ls-hm-theme-badge';
       badge.textContent = uiStr(lang, 'weeklyThemeBadge');
@@ -974,13 +1049,18 @@
       tTitle.className = 'ls-hm-theme-title';
       tTitle.textContent = locText(ctx, theme.title, '');
 
+      line.appendChild(badge);
+      line.appendChild(tTitle);
+
       var tSub = document.createElement('p');
       tSub.className = 'ls-hm-theme-sub';
       tSub.textContent = locText(ctx, theme.subtitle, '');
 
-      info.appendChild(badge);
-      info.appendChild(tTitle);
+      info.appendChild(line);
       info.appendChild(tSub);
+
+      var acts = document.createElement('div');
+      acts.className = 'ls-hm-theme-actions';
 
       var spk = document.createElement('button');
       spk.type = 'button';
@@ -991,9 +1071,24 @@
         safeSpeak(ctx, tTitle.textContent + (lang === 'en' ? '. ' : '，') + tSub.textContent, lang);
       });
 
+      var toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.className = 'ls-hm-theme-toggle';
+      toggleBtn.setAttribute('aria-expanded', 'false');
+      toggleBtn.textContent = uiStr(lang, 'themeToggleMore');
+      toggleBtn.addEventListener('click', function () {
+        var willOpen = drawer.classList.contains('collapsed');
+        drawer.classList.toggle('collapsed', !willOpen);
+        toggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        toggleBtn.textContent = willOpen ? uiStr(lang, 'themeToggleLess') : uiStr(lang, 'themeToggleMore');
+      });
+
+      acts.appendChild(spk);
+      acts.appendChild(toggleBtn);
+
       top.appendChild(ico);
       top.appendChild(info);
-      top.appendChild(spk);
+      top.appendChild(acts);
       card.appendChild(top);
 
       var missionText = locText(ctx, theme.weekend_family_project, '');
@@ -1001,7 +1096,7 @@
         var mEl = document.createElement('div');
         mEl.className = 'ls-hm-theme-mission';
         mEl.textContent = uiStr(lang, 'weekendMissionLabel') + missionText;
-        card.appendChild(mEl);
+        drawer.appendChild(mEl);
       }
     }
 
@@ -1049,9 +1144,10 @@
         })(catalog[i]);
       }
 
-      card.appendChild(row);
+      drawer.appendChild(row);
     }
 
+    card.appendChild(drawer);
     return card;
   }
 
@@ -1076,7 +1172,7 @@
       wrap.appendChild(reviewSec);
     }
 
-    wrap.appendChild(buildRoomsSection(lang, ctx));
+    wrap.appendChild(buildExploreBanner(lang, ctx));
 
     if (window.LSModules && typeof window.LSModules.renderVoiceDiary === 'function') {
       var diaryHost = document.createElement('div');

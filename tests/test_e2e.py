@@ -108,10 +108,10 @@ def main() -> int:
             with opener.open(f"{base}/", timeout=5) as r:
                 html = r.read().decode("utf-8")
                 assert r.status == 200 and "LittleStudy" in html and "domainDock" in html
-            for mod in ("safety.js", "home.js", "garden.js", "phonics.js", "tracing.js", "radio.js", "voice_dialogic.js", "math.js", "explore.js", "art.js"):
+            for mod in ("safety.js", "home.js", "rooms.js", "garden.js", "phonics.js", "tracing.js", "radio.js", "voice_dialogic.js", "math.js", "explore.js", "art.js"):
                 with opener.open(f"{base}/modules/{mod}", timeout=5) as r:
                     assert r.status == 200 and len(r.read()) > 500
-            print("4. PWA shell + 10 frontend modules served OK")
+            print("4. PWA shell + 11 frontend modules served OK")
 
             st, _, cat = req_json("/data/catalog.json")
             assert st == 200 and len(cat["stories"]) == 1 and cat["stories"][0]["id"] == "cc0-little-panda-day"

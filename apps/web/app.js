@@ -284,14 +284,76 @@
     return list;
   }
 
+  var SUB_ROOMS = [
+    { domain: 'book',    emoji: '📚', label: { yue: '繪本館',     zh: '绘本馆',     en: 'Books' } },
+    { domain: 'phonics', emoji: '🔤', label: { yue: '拼讀屋',     zh: '拼读屋',     en: 'Phonics' } },
+    { domain: 'tracing', emoji: '✍️', label: { yue: '沙盤描紅',   zh: '沙盘描红',   en: 'Tracing' } },
+    { domain: 'math',    emoji: '🧮', label: { yue: '數感島',     zh: '数感岛',     en: 'Math' } },
+    { domain: 'science', emoji: '🔬', label: { yue: '科學角',     zh: '科学探索角', en: 'Science' } },
+    { domain: 'habit',   emoji: '💛', label: { yue: '習慣屋',     zh: '情绪好习惯', en: 'Habits' } },
+    { domain: 'art',     emoji: '🎨', label: { yue: '小畫室',     zh: '自由小画室', en: 'Art' } },
+    { domain: 'focus',   emoji: '🧩', label: { yue: '專注林',     zh: '专注逻辑林', en: 'Focus' } }
+  ];
+
+  function isSubRoom(dom) {
+    for (var i = 0; i < SUB_ROOMS.length; i++) {
+      if (SUB_ROOMS[i].domain === dom) return true;
+    }
+    return false;
+  }
+
+  function renderRoomSubbar(dom) {
+    if (!els.roomSubbar) return;
+    if (!isSubRoom(dom)) {
+      els.roomSubbar.classList.add('hidden');
+      els.roomSubbar.innerHTML = '';
+      return;
+    }
+    var cur = null;
+    for (var i = 0; i < SUB_ROOMS.length; i++) {
+      if (SUB_ROOMS[i].domain === dom) { cur = SUB_ROOMS[i]; break; }
+    }
+    var backLabel = state.lang === 'en' ? '❮ Playrooms' : (state.lang === 'yue' ? '❮ 探索小屋' : '❮ 探索小屋');
+    var curTitle = cur ? (cur.emoji + ' ' + (cur.label[state.lang] || cur.label.zh)) : dom;
+    var quickHtml = '';
+    for (var j = 0; j < SUB_ROOMS.length; j++) {
+      var r = SUB_ROOMS[j];
+      var rTitle = r.label[state.lang] || r.label.zh;
+      quickHtml += '<button type="button" class="room-q-btn' + (r.domain === dom ? ' active' : '') + '" data-switch-room="' + r.domain + '" title="' + escHtml(rTitle) + '" aria-label="' + escHtml(rTitle) + '">' + r.emoji + '</button>';
+    }
+    els.roomSubbar.innerHTML = ''
+      + '<div class="room-subbar-left">'
+      + '  <button type="button" class="room-back-btn" id="btnBackToRooms">' + escHtml(backLabel) + '</button>'
+      + '  <span class="room-current-badge">' + escHtml(curTitle) + '</span>'
+      + '</div>'
+      + '<div class="room-quick-pills">' + quickHtml + '</div>';
+    els.roomSubbar.classList.remove('hidden');
+
+    var backBtn = document.getElementById('btnBackToRooms');
+    if (backBtn) {
+      backBtn.addEventListener('click', function () {
+        switchDomain('rooms');
+      });
+    }
+    var qBtns = els.roomSubbar.querySelectorAll('[data-switch-room]');
+    for (var k = 0; k < qBtns.length; k++) {
+      qBtns[k].addEventListener('click', function () {
+        switchDomain(this.getAttribute('data-switch-room'));
+      });
+    }
+  }
+
   function renderActiveDomain() {
     var dom = state.activeDomain || 'home';
+    var dockTarget = isSubRoom(dom) ? 'rooms' : dom;
     var btns = document.querySelectorAll('.domain-btn');
     for (var i = 0; i < btns.length; i++) {
-      var isAct = btns[i].getAttribute('data-domain') === dom;
+      var isAct = btns[i].getAttribute('data-domain') === dockTarget;
       btns[i].classList.toggle('active', isAct);
       btns[i].setAttribute('aria-selected', isAct ? 'true' : 'false');
     }
+
+    renderRoomSubbar(dom);
 
     if (dom === 'book') {
       if (els.bookSection) els.bookSection.classList.remove('hidden');
@@ -306,6 +368,13 @@
     var mods = window.LSModules || {};
     if (dom === 'home' && mods.renderHome) {
       mods.renderHome(els.moduleStage, moduleCtx);
+    } else if (dom === 'rooms' && mods.renderRooms) {
+      var actCounts = {};
+      for (var ai = 0; ai < state.activities.length; ai++) {
+        var ad = state.activities[ai] && state.activities[ai].domain;
+        if (ad) actCounts[ad] = (actCounts[ad] || 0) + 1;
+      }
+      mods.renderRooms(els.moduleStage, { bookCount: state.catalog.length, activityCounts: actCounts }, moduleCtx);
     } else if (dom === 'garden' && mods.renderGarden) {
       mods.renderGarden(els.moduleStage, moduleCtx);
     } else if (dom === 'phonics' && mods.renderPhonics) {
@@ -369,6 +438,7 @@
   // ==================== DOM 引用 ====================
   var els = {};
   function bindEls() {
+    els.roomSubbar = document.getElementById('roomSubbar');
     els.bookSection = document.getElementById('bookSection');
     els.moduleStage = document.getElementById('moduleStage');
     els.bookGrid = document.getElementById('bookGrid');

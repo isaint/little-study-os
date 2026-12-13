@@ -33,31 +33,27 @@
         </div>
 
         <button class="child-chip hidden" id="btnChildSwitch" title="切换小朋友档案">🐼 宝贝</button>
-        <button class="child-chip bedtime-chip" id="btnBedtimeHeader" title="睡前暗屏听书模式">🌙 睡前听书</button>
-        <a class="parent-entry" id="btnParentDash" href="./dashboard" title="家长阅读看板与账户管理">📊 家长</a>
+        <button class="child-chip bedtime-chip" id="btnBedtimeHeader" title="睡前暗屏听书模式" aria-label="睡前暗屏听书">🌙<span class="chip-hide-sm"> 睡前</span></button>
+        <a class="parent-entry" id="btnParentDash" href="./dashboard" title="家长阅读看板与账户管理">📊<span class="chip-hide-sm"> 家长</span></a>
       </div>
     </div>
   </header>
 
-  <!-- 成长学习中心导航坞 -->
-  <nav class="domain-dock-wrap" aria-label="学习领域切换">
+  <!-- 四大清爽主导航（桌面/平板居中大按钮，手机自动贴底） -->
+  <nav class="domain-dock-wrap" aria-label="学习中心主导航">
     <div class="domain-dock" id="domainDock" role="tablist">
-      <button class="domain-btn active" data-domain="home" role="tab" aria-selected="true">🏠 今日</button>
-      <button class="domain-btn" data-domain="garden" role="tab" aria-selected="false">🌳 花园</button>
-      <button class="domain-btn" data-domain="book" role="tab" aria-selected="false">📚 绘本</button>
-      <button class="domain-btn" data-domain="phonics" role="tab" aria-selected="false">🔤 拼读</button>
-      <button class="domain-btn" data-domain="tracing" role="tab" aria-selected="false">✍️ 描红</button>
-      <button class="domain-btn" data-domain="math" role="tab" aria-selected="false">🧮 数感</button>
-      <button class="domain-btn" data-domain="radio" role="tab" aria-selected="false">📻 磨耳朵</button>
-      <button class="domain-btn" data-domain="science" role="tab" aria-selected="false">🔬 探索</button>
-      <button class="domain-btn" data-domain="habit" role="tab" aria-selected="false">💛 习惯</button>
-      <button class="domain-btn" data-domain="art" role="tab" aria-selected="false">🎨 创作</button>
-      <button class="domain-btn" data-domain="focus" role="tab" aria-selected="false">🧩 专注</button>
+      <button class="domain-btn pillar-home active" data-domain="home" role="tab" aria-selected="true"><span class="dock-ico">🏠</span><span class="dock-lbl">今日</span></button>
+      <button class="domain-btn pillar-rooms" data-domain="rooms" role="tab" aria-selected="false"><span class="dock-ico">🧭</span><span class="dock-lbl">探索小屋</span></button>
+      <button class="domain-btn pillar-radio" data-domain="radio" role="tab" aria-selected="false"><span class="dock-ico">📻</span><span class="dock-lbl">磨耳朵</span></button>
+      <button class="domain-btn pillar-garden" data-domain="garden" role="tab" aria-selected="false"><span class="dock-ico">🌳</span><span class="dock-lbl">花园</span></button>
     </div>
   </nav>
 
   <!-- 主内容区 -->
   <main class="shelf-wrap">
+    <!-- 进入具体学科小屋时的清爽返回导航栏 -->
+    <div id="roomSubbar" class="room-subbar hidden" aria-label="小屋返回与切换"></div>
+
     <div id="bookSection" class="hidden">
       <div class="filter-bar">
         <div class="filter-tabs" role="tablist">
@@ -125,6 +121,7 @@
 
   <script src="./modules/safety.js"></script>
   <script src="./modules/home.js"></script>
+  <script src="./modules/rooms.js"></script>
   <script src="./modules/garden.js"></script>
   <script src="./modules/phonics.js"></script>
   <script src="./modules/tracing.js"></script>
