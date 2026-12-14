@@ -489,7 +489,114 @@ def main() -> int:
                 assert "littlestudy-shell-v8" in sw_js and "networkUpdate" in sw_js
             print("20. v1.10 Smart Bookshelf Search, Slow Reading Mode, Preload, Resume & SWR Offline OK")
 
-            print("ALL 20 V1.10 E2E TESTS PASSED!")
+            # v1.11 One-Click Trilingual Neural Voice Synthesis (TTS Config, SSRF Guard, Preview, Studio & Pack Synthesis)
+            from http.server import BaseHTTPRequestHandler, HTTPServer
+
+            st, _, tts_st = req_json("/api/admin/tts/status")
+            assert st == 200 and "voice_catalog" in tts_st and "yue" in tts_st["voice_catalog"]
+            # SSRF guard on TTS base_url (LS_ALLOW_LOCAL_AI not set yet)
+            tts_ssrf_blocked = False
+            try:
+                req_json("/api/admin/tts/config", {"provider": "openai", "base_url": "http://169.254.169.254/v1"}, method="PUT")
+            except urllib.error.HTTPError as e:
+                tts_ssrf_blocked = e.code == 400
+            assert tts_ssrf_blocked
+
+            # Start deterministic local mock OpenAI /audio/speech server for offline E2E verification
+            FAKE_MP3 = b"ID3\x03\x00\x00\x00\x00\x00\x00" + (b"\xff\xfb\x90\x00" + b"\x00" * 60) * 4
+
+            class _MockTTSHandler(BaseHTTPRequestHandler):
+                def do_POST(self):
+                    ln = int(self.headers.get("Content-Length", "0"))
+                    _ = self.rfile.read(ln)
+                    self.send_response(200)
+                    self.send_header("Content-Type", "audio/mpeg")
+                    self.send_header("Content-Length", str(len(FAKE_MP3)))
+                    self.end_headers()
+                    self.wfile.write(FAKE_MP3)
+
+                def log_message(self, fmt, *args):
+                    pass
+
+            mock_srv = HTTPServer(("127.0.0.1", 0), _MockTTSHandler)
+            mock_port = mock_srv.server_address[1]
+            mock_thr = threading.Thread(target=mock_srv.serve_forever, daemon=True)
+            mock_thr.start()
+            os.environ["LS_ALLOW_LOCAL_AI"] = "1"
+            try:
+                st, _, tts_cfg = req_json(
+                    "/api/admin/tts/config",
+                    {
+                        "provider": "openai",
+                        "base_url": f"http://127.0.0.1:{mock_port}/v1",
+                        "model": "tts-1",
+                        "openai_voice": "nova",
+                        "api_key": "sk-tts-secret-9999",
+                        "rate": "-8%",
+                    },
+                    method="PUT",
+                )
+                assert st == 200 and tts_cfg["ready"] and "9999" in tts_cfg["api_key_masked"] and "secret" not in tts_cfg["api_key_masked"]
+
+                # Preview endpoint returns audio/mpeg
+                prev_req = urllib.request.Request(
+                    f"{base}/api/admin/tts/preview",
+                    data=json.dumps({"lang": "yue"}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with opener.open(prev_req, timeout=5) as r:
+                    prev_bytes = r.read()
+                    assert r.status == 200 and r.headers.get("Content-Type", "").startswith("audio/mpeg")
+                    assert prev_bytes.startswith(b"ID3")
+
+                # AI generate with auto_publish + auto_tts -> 4 pages x 3 langs = 12 MP3 clips!
+                st, _, tts_pub = req_json(
+                    "/api/admin/studio/ai-generate",
+                    {
+                        "topic": "小熊去公园看彩虹",
+                        "child_name": "乐乐",
+                        "hero_emoji": "🐻",
+                        "level": 1,
+                        "page_count": 4,
+                        "use_llm": False,
+                        "auto_publish": True,
+                        "auto_tts": True,
+                    },
+                )
+                assert st == 200 and tts_pub["ok"] and tts_pub["published"] and tts_pub["tts_generated"] == 12
+                assert sorted(tts_pub["audio_langs"]) == ["en", "yue", "zh"]
+                sid_tts = tts_pub["story_id"]
+
+                # Verify MP3 is actually served for page 0 Cantonese
+                st, _, s_tts = req_json(f"/data/stories/{sid_tts}.json")
+                assert st == 200 and s_tts["pages"][0]["audio"]["yue"].endswith(".mp3")
+                with opener.open(f"{base}/{s_tts['pages'][0]['audio']['yue']}", timeout=5) as r:
+                    assert r.status == 200 and r.read().startswith(b"ID3")
+
+                # Calling synthesize-audio with overwrite=False skips all 12 existing clips
+                st, _, syn_skip = req_json(
+                    f"/api/admin/studio/books/{sid_tts}/synthesize-audio",
+                    {"langs": ["yue", "zh", "en"], "overwrite": False},
+                )
+                assert st == 200 and syn_skip["generated"] == 0 and syn_skip["skipped"] == 12
+
+                # Clean up book & reset TTS config back to default edge
+                st, _, _ = req_json(f"/api/admin/studio/books/{sid_tts}", method="DELETE")
+                assert st == 200
+                st, _, _ = req_json(
+                    "/api/admin/tts/config",
+                    {"provider": "edge", "base_url": "", "api_key": "", "clear_key": True},
+                    method="PUT",
+                )
+                assert st == 200
+            finally:
+                os.environ.pop("LS_ALLOW_LOCAL_AI", None)
+                mock_srv.shutdown()
+                mock_srv.server_close()
+            print("21. v1.11 One-Click Trilingual Neural Voice Synthesis (Config, Preview, Auto-TTS & Audio Serve) OK")
+
+            print("ALL 21 V1.11 E2E TESTS PASSED!")
             return 0
         finally:
             server.should_exit = True

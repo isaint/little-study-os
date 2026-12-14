@@ -33,6 +33,7 @@ import db
 import learning_engine
 import pack_manager
 import story_ai
+import tts_engine
 from pack_loader import PackRegistry
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -1764,6 +1765,7 @@ class AiGenerateBookIn(BaseModel):
     page_count: int = Field(default=4, ge=4, le=8)
     use_llm: bool = True
     auto_publish: bool = False
+    auto_tts: bool = False
 
 
 def _load_ai_db_settings(conn) -> dict[str, str]:
@@ -1867,6 +1869,19 @@ def admin_studio_ai_generate(body: AiGenerateBookIn, request: Request):
         pub_res = _create_studio_book_impl(pub_body)
         draft["published"] = True
         draft["story_id"] = pub_res["story_id"]
+        if body.auto_tts:
+            try:
+                tts_res = _synthesize_studio_book_impl(pub_res["story_id"], ["yue", "zh", "en"], overwrite=False)
+                draft["tts_generated"] = tts_res["generated"]
+                draft["audio_langs"] = tts_res["audio_langs"]
+                if tts_res.get("errors"):
+                    draft["tts_error"] = tts_res["errors"][0]
+            except HTTPException as exc:
+                draft["tts_generated"] = 0
+                draft["tts_error"] = str(exc.detail)
+            except Exception as exc:
+                draft["tts_generated"] = 0
+                draft["tts_error"] = str(exc)
     else:
         draft["published"] = False
 
@@ -2050,6 +2065,256 @@ def admin_export_studio_pack_zip(request: Request):
         media_type="application/zip",
         headers={"Content-Disposition": 'attachment; filename="family-shared-stories.zip"'},
     )
+
+
+# ==================== v1.11 One-Click Trilingual Neural Voice Synthesis ====================
+
+class TtsConfigIn(BaseModel):
+    provider: str = Field(default="edge", max_length=20)
+    voice_yue: str = Field(default="", max_length=64)
+    voice_zh: str = Field(default="", max_length=64)
+    voice_en: str = Field(default="", max_length=64)
+    rate: str = Field(default="-8%", max_length=12)
+    base_url: str = Field(default="", max_length=240)
+    api_key: str = Field(default="", max_length=240)
+    model: str = Field(default="tts-1", max_length=80)
+    openai_voice: str = Field(default="nova", max_length=40)
+    clear_key: bool = False
+
+
+class TtsPreviewIn(BaseModel):
+    lang: str = Field(default="yue", max_length=10)
+    text: str = Field(default="", max_length=240)
+    voice: str = Field(default="", max_length=64)
+
+
+class SynthesizeAudioIn(BaseModel):
+    langs: list[str] = Field(default_factory=lambda: ["yue", "zh", "en"])
+    overwrite: bool = False
+
+
+def _load_tts_db_settings(conn) -> dict[str, str]:
+    keys = (
+        "tts_provider",
+        "tts_voice_yue",
+        "tts_voice_zh",
+        "tts_voice_en",
+        "tts_rate",
+        "tts_base_url",
+        "tts_api_key",
+        "tts_model",
+        "tts_openai_voice",
+        "ai_base_url",
+        "ai_api_key",
+    )
+    return {k: db.get_setting(conn, k) for k in keys}
+
+
+def _tts_status_payload(cfg: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "provider": cfg["provider"],
+        "edge_available": cfg["edge_available"],
+        "ready": cfg["ready"],
+        "voices": cfg["voices"],
+        "rate": cfg["rate"],
+        "base_url": cfg["base_url"],
+        "model": cfg["model"],
+        "openai_voice": cfg["openai_voice"],
+        "api_key_masked": tts_engine.mask_api_key(cfg["api_key"]),
+        "voice_catalog": tts_engine.VOICE_CATALOG,
+        "openai_voices": tts_engine.OPENAI_VOICE_OPTIONS,
+        "samples": tts_engine.PREVIEW_SAMPLES,
+    }
+
+
+def _get_resolved_tts_cfg() -> dict[str, Any]:
+    conn = db.get_conn()
+    try:
+        return tts_engine.resolve_tts_config(_load_tts_db_settings(conn))
+    finally:
+        conn.close()
+
+
+def _synthesize_studio_book_impl(story_id: str, langs: list[str], overwrite: bool = False) -> dict[str, Any]:
+    if not re.match(r"^[a-zA-Z0-9_-]{3,80}$", story_id):
+        raise HTTPException(status_code=400, detail="无效的绘本 ID")
+    pack_dir = registry.packs_dir / "family-custom"
+    story_file = pack_dir / "stories" / f"{story_id}.json"
+    if not story_file.is_file():
+        raise HTTPException(status_code=404, detail="未找到该家庭原创绘本")
+
+    story_data = json.loads(story_file.read_text(encoding="utf-8"))
+    pages = story_data.get("pages") or []
+    if not pages:
+        raise HTTPException(status_code=400, detail="绘本内容为空")
+
+    cfg = _get_resolved_tts_cfg()
+    res = tts_engine.synthesize_story_pages(pages, langs, cfg, overwrite=overwrite)
+    if res["generated"] == 0 and res["errors"]:
+        raise HTTPException(status_code=502, detail=res["errors"][0])
+
+    media_dir = pack_dir / "media"
+    media_dir.mkdir(parents=True, exist_ok=True)
+    for (pidx, lg), clip in res["clips"].items():
+        afname = f"{story_id}-p{pidx + 1:02d}-{lg}-tts.mp3"
+        (media_dir / afname).write_bytes(clip["bytes"])
+        pg = pages[pidx]
+        if not isinstance(pg.get("audio"), dict):
+            pg["audio"] = {}
+        pg["audio"][lg] = f"media/{afname}"
+        if clip.get("words"):
+            if not isinstance(pg.get("words"), dict):
+                pg["words"] = {}
+            pg["words"][lg] = clip["words"]
+
+    story_file.write_text(json.dumps(story_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    registry.reload()
+
+    audio_langs = sorted({
+        lg for p in pages for lg, v in (p.get("audio") or {}).items() if v
+    })
+    return {
+        "ok": True,
+        "story_id": story_id,
+        "generated": res["generated"],
+        "skipped": res["skipped"],
+        "audio_langs": audio_langs,
+        "errors": res["errors"][:5],
+    }
+
+
+@app.get("/api/admin/tts/status")
+def admin_tts_status(request: Request):
+    require_parent_auth(request)
+    return _tts_status_payload(_get_resolved_tts_cfg())
+
+
+@app.put("/api/admin/tts/config")
+def admin_tts_config(body: TtsConfigIn, request: Request):
+    require_parent_auth(request)
+    prov = (body.provider or "edge").strip().lower()
+    if prov not in ("edge", "openai"):
+        raise HTTPException(status_code=400, detail="仅支持 edge 或 openai 语音合成引擎")
+    clean_url = body.base_url.strip()
+    if clean_url and not tts_engine._is_safe_tts_base_url(clean_url):
+        raise HTTPException(status_code=400, detail="语音接口地址无效（仅支持安全的 http/https 地址）")
+
+    conn = db.get_conn()
+    try:
+        db.set_setting(conn, "tts_provider", prov)
+        if body.voice_yue.strip():
+            db.set_setting(conn, "tts_voice_yue", tts_engine._clean_voice(body.voice_yue, tts_engine.DEFAULT_VOICES["yue"]))
+        if body.voice_zh.strip():
+            db.set_setting(conn, "tts_voice_zh", tts_engine._clean_voice(body.voice_zh, tts_engine.DEFAULT_VOICES["zh"]))
+        if body.voice_en.strip():
+            db.set_setting(conn, "tts_voice_en", tts_engine._clean_voice(body.voice_en, tts_engine.DEFAULT_VOICES["en"]))
+        db.set_setting(conn, "tts_rate", tts_engine._clean_rate(body.rate))
+        db.set_setting(conn, "tts_base_url", clean_url)
+        db.set_setting(conn, "tts_model", (body.model or "tts-1").strip()[:80] or "tts-1")
+        db.set_setting(conn, "tts_openai_voice", tts_engine._clean_voice(body.openai_voice, "nova"))
+        if body.clear_key:
+            db.set_setting(conn, "tts_api_key", "")
+        elif body.api_key.strip():
+            db.set_setting(conn, "tts_api_key", body.api_key.strip())
+        conn.commit()
+        cfg = tts_engine.resolve_tts_config(_load_tts_db_settings(conn))
+    finally:
+        conn.close()
+    db.schedule_sync(1.0)
+    payload = _tts_status_payload(cfg)
+    payload["ok"] = True
+    return payload
+
+
+@app.post("/api/admin/tts/preview")
+def admin_tts_preview(body: TtsPreviewIn, request: Request):
+    require_parent_auth(request)
+    lg = body.lang if body.lang in ("yue", "zh", "en") else "yue"
+    text = (body.text or "").strip() or tts_engine.PREVIEW_SAMPLES[lg]
+    cfg = _get_resolved_tts_cfg()
+    try:
+        audio_bytes, _words = tts_engine.synthesize_clip(text, lg, cfg, voice_override=body.voice or None)
+    except tts_engine.TTSSynthesisError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+    return Response(content=audio_bytes, media_type="audio/mpeg", headers={"Cache-Control": "no-store"})
+
+
+@app.post("/api/admin/studio/books/{story_id}/synthesize-audio")
+def admin_studio_synthesize_book(story_id: str, body: SynthesizeAudioIn, request: Request):
+    require_parent_auth(request)
+    return _synthesize_studio_book_impl(story_id, body.langs, overwrite=body.overwrite)
+
+
+@app.post("/api/admin/packs/{pack_id}/synthesize-audio")
+def admin_pack_synthesize_audio(pack_id: str, body: SynthesizeAudioIn, request: Request):
+    require_parent_auth(request)
+    if pack_id in registry.bundled_ids:
+        raise HTTPException(status_code=400, detail="内置官方内容包不支持直接覆写配音")
+    pdir = registry.pack_dirs.get(pack_id)
+    if not pdir or not (pdir / "pack.json").is_file():
+        raise HTTPException(status_code=404, detail="未找到该社区内容包")
+    manifest = json.loads((pdir / "pack.json").read_text(encoding="utf-8"))
+    if manifest.get("domain") != "book":
+        raise HTTPException(status_code=400, detail="当前仅支持为绘本类内容包合成三语配音")
+
+    cfg = _get_resolved_tts_cfg()
+    media_dir = pdir / "media"
+    media_dir.mkdir(parents=True, exist_ok=True)
+    total_gen = 0
+    total_skip = 0
+    all_errors: list[str] = []
+
+    for it in (manifest.get("items") or [])[:12]:
+        rel_file = str(it.get("file") or "").lstrip("/")
+        if not rel_file:
+            continue
+        sfile = (pdir / rel_file).resolve()
+        if not sfile.is_relative_to(pdir.resolve()) or not sfile.is_file():
+            continue
+        sdata = json.loads(sfile.read_text(encoding="utf-8"))
+        sid = str(sdata.get("id") or it.get("id") or "story")
+        safe_sid = re.sub(r"[^a-zA-Z0-9_-]+", "_", sid)
+        pages = sdata.get("pages") or []
+        res = tts_engine.synthesize_story_pages(pages, body.langs, cfg, overwrite=body.overwrite)
+        total_gen += res["generated"]
+        total_skip += res["skipped"]
+        all_errors.extend(res["errors"])
+        for (pidx, lg), clip in res["clips"].items():
+            afname = f"{safe_sid}-p{pidx + 1:02d}-{lg}-tts.mp3"
+            (media_dir / afname).write_bytes(clip["bytes"])
+            pg = pages[pidx]
+            if not isinstance(pg.get("audio"), dict):
+                pg["audio"] = {}
+            pg["audio"][lg] = f"media/{afname}"
+            if clip.get("words"):
+                if not isinstance(pg.get("words"), dict):
+                    pg["words"] = {}
+                pg["words"][lg] = clip["words"]
+        if res["generated"] > 0:
+            sfile.write_text(json.dumps(sdata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    if total_gen == 0 and all_errors:
+        raise HTTPException(status_code=502, detail=all_errors[0])
+
+    # Re-persist updated pack zip into SQLite so synthesized MP3s survive container restarts
+    if total_gen > 0:
+        updated_zip = pack_manager.export_pack_dir_to_zip(pdir)
+        conn = db.get_conn()
+        try:
+            conn.execute("UPDATE imported_packs SET zip_blob = ? WHERE id = ?", (updated_zip, pack_id))
+            conn.commit()
+        finally:
+            conn.close()
+        registry.reload()
+        db.schedule_sync(1.0)
+
+    return {
+        "ok": True,
+        "pack_id": pack_id,
+        "generated": total_gen,
+        "skipped": total_skip,
+        "errors": all_errors[:5],
+    }
 
 
 @app.get("/api/family/print-kit")

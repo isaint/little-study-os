@@ -287,10 +287,14 @@
               <option value="8">8 页（周末冒险）</option>
             </select>
           </div>
-          <div class="form-inline" style="margin-top:12px;justify-content:space-between;flex-wrap:wrap;">
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <div class="form-inline" style="margin-top:12px;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <button class="btn-sm" type="submit" id="btnAiGenerateDraft">🪄 生成草稿并自动配图</button>
               <button class="btn-ghost" type="button" id="btnAiQuickPublish" style="background:#FFF0E4;border-color:#E86A33;color:#B84214;font-weight:900;">⚡ 一键生成并直接上架书架</button>
+              <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:#7D5A36;cursor:pointer;padding:4px 8px;border-radius:10px;background:#FFF7EB;border:1px solid #F0D5B0;">
+                <input type="checkbox" id="aiAutoTtsCheck" checked>
+                <span>🔊 自动合成三语 MP3 配音</span>
+              </label>
             </div>
             <span id="aiGenStatus" style="font-size:12px;font-weight:700;color:var(--ink-soft);"></span>
           </div>
@@ -307,6 +311,59 @@
             <input class="inp" id="aiCfgApiKey" type="password" placeholder="API Key（留空保持不变）" style="flex:1;min-width:170px;">
             <button class="btn-sm" type="submit">保存 AI 配置</button>
             <button class="btn-ghost" type="button" id="btnAiClearCfg">重置为内置引擎</button>
+          </form>
+        </details>
+
+        <details id="ttsConfigDetails" style="margin-top:10px;background:#FFFFFF;border:1.5px solid var(--border);border-radius:14px;padding:10px 14px;">
+          <summary style="cursor:pointer;font-size:13px;font-weight:800;color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span>🎙️ 一键三语神经语音合成设置与试听（粤语 · 普通话 · 英语 MP3）</span>
+            <span id="ttsStatusBadge" style="font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;background:#EDF9F0;color:#1D6B4A;border:1px solid #B7DEC2;">检测中...</span>
+          </summary>
+          <p style="margin:8px 0 10px;font-size:12px;color:var(--ink-soft);line-height:1.5;">
+            为家庭原创绘本、AI 生成绘本和社区导入内容包一键合成<strong>真实离线 MP3 配音与逐词高亮时间戳</strong>（不依赖平板自带朗读）。默认使用免费的 Microsoft Edge 神经语音（零密钥），也可切换为自定义 OpenAI 兼容 <code>/audio/speech</code> 接口。
+          </p>
+          <form id="ttsConfigForm" style="display:grid;gap:10px;">
+            <div class="form-inline" style="margin-top:0;gap:8px;">
+              <select class="inp" id="ttsProvider" title="语音合成引擎" style="min-width:210px;">
+                <option value="edge">🌐 Microsoft Edge 免费神经语音（推荐）</option>
+                <option value="openai">🤖 OpenAI 兼容 /audio/speech 接口</option>
+              </select>
+              <select class="inp" id="ttsRate" title="合成语速">
+                <option value="-14%">🐢 -14% 慢速（适合 2–4 岁）</option>
+                <option value="-8%" selected>📖 -8% 温柔绘本（推荐）</option>
+                <option value="+0%">🐇 0% 正常语速</option>
+                <option value="+6%">⚡ +6% 轻快语速</option>
+              </select>
+            </div>
+            <div id="ttsEdgeFields" class="form-inline" style="margin-top:0;gap:8px;">
+              <label style="font-size:12px;font-weight:800;color:var(--ink-soft);display:inline-flex;align-items:center;gap:6px;flex:1;min-width:200px;">
+                <span>粵語</span>
+                <select class="inp" id="ttsVoiceYue" style="flex:1;"></select>
+              </label>
+              <label style="font-size:12px;font-weight:800;color:var(--ink-soft);display:inline-flex;align-items:center;gap:6px;flex:1;min-width:200px;">
+                <span>普通话</span>
+                <select class="inp" id="ttsVoiceZh" style="flex:1;"></select>
+              </label>
+              <label style="font-size:12px;font-weight:800;color:var(--ink-soft);display:inline-flex;align-items:center;gap:6px;flex:1;min-width:200px;">
+                <span>English</span>
+                <select class="inp" id="ttsVoiceEn" style="flex:1;"></select>
+              </label>
+            </div>
+            <div id="ttsOpenaiFields" class="form-inline hidden" style="margin-top:0;gap:8px;">
+              <input class="inp" id="ttsCfgBaseUrl" placeholder="TTS Base URL（留空自动复用上方 AI 接口地址）" style="flex:1.5;min-width:220px;">
+              <input class="inp" id="ttsCfgModel" placeholder="模型（如 tts-1 / gpt-4o-mini-tts）" value="tts-1" style="width:155px;">
+              <select class="inp" id="ttsOpenaiVoice" style="width:150px;"></select>
+              <input class="inp" id="ttsCfgApiKey" type="password" placeholder="API Key（留空复用或保持不变）" style="flex:1;min-width:170px;">
+            </div>
+            <div class="form-inline" style="margin-top:0;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn-sm" type="submit">保存配音设置</button>
+                <button class="btn-ghost tts-preview-btn" type="button" data-preview-lang="yue">▶ 试听粵語</button>
+                <button class="btn-ghost tts-preview-btn" type="button" data-preview-lang="zh">▶ 试听普通话</button>
+                <button class="btn-ghost tts-preview-btn" type="button" data-preview-lang="en">▶ 试听 English</button>
+              </div>
+              <span id="ttsPreviewStatus" style="font-size:12px;font-weight:700;color:var(--ink-soft);"></span>
+            </div>
           </form>
         </details>
       </div>
@@ -1117,18 +1174,56 @@
             }
             box.innerHTML = d.books.map(function (b) {
               var title = (b.title && (b.title.zh || b.title.yue || b.title.en)) || b.id;
-              var aud = (b.audio_langs && b.audio_langs.length) ? ('🎙️ 含真人配音: ' + b.audio_langs.map(langText).join('/')) : '🔊 智能朗读';
+              var audCount = (b.audio_langs && b.audio_langs.length) ? b.audio_langs.length : 0;
+              var aud = audCount ? ('🔊 含离线配音: ' + b.audio_langs.map(langText).join('/')) : '💬 暂用浏览器朗读（可一键合成 MP3）';
+              var ttsLabel = audCount >= 3 ? '🔄 重新配音' : '🔊 一键三语配音';
               return '<div class="card-row">'
                 + '<div style="display:flex;align-items:center;gap:12px;">'
                 + (b.cover ? '<img src="/' + esc(b.cover) + '" style="width:62px;height:44px;object-fit:cover;border-radius:8px;border:1px solid var(--border);" alt="">' : '')
                 + '<div><strong>' + esc(title) + '</strong> <span style="font-size:12px;color:#9A4A08;background:#FFF3D4;padding:2px 8px;border-radius:999px;font-weight:800;">' + esc(b.source_label || '家庭原创') + '</span>'
                 + '<div style="font-size:12px;color:var(--ink-soft);margin-top:3px;">' + (b.page_count || 1) + ' 页 · ' + esc(aud) + '</div></div>'
                 + '</div>'
-                + '<div style="display:flex;gap:8px;align-items:center;">'
+                + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">'
+                + '<button class="btn-ghost" type="button" data-ttsbook="' + esc(b.id) + '" data-ttscount="' + audCount + '" style="background:#EDF9F0;border-color:#8CCEA3;color:#1A6644;font-weight:800;">' + ttsLabel + '</button>'
                 + '<a class="btn-ghost" href="/" style="text-decoration:none;">📖 去书架看</a>'
                 + '<button class="btn-danger" type="button" data-delbook="' + esc(b.id) + '">删除</button>'
                 + '</div></div>';
             }).join('');
+            box.querySelectorAll('[data-ttsbook]').forEach(function (btn) {
+              btn.addEventListener('click', function () {
+                var bid = btn.getAttribute('data-ttsbook');
+                var cnt = parseInt(btn.getAttribute('data-ttscount') || '0', 10);
+                var overwrite = false;
+                if (cnt >= 3) {
+                  if (!confirm('这本绘本已包含三语配音，确认用当前音色重新覆写合成吗？')) return;
+                  overwrite = true;
+                }
+                var origTxt = btn.textContent;
+                btn.disabled = true;
+                btn.textContent = '⏳ 合成三语 MP3 中...';
+                fetch('/api/admin/studio/books/' + encodeURIComponent(bid) + '/synthesize-audio', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ langs: ['yue', 'zh', 'en'], overwrite: overwrite })
+                })
+                  .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, data: j }; }); })
+                  .then(function (res) {
+                    btn.disabled = false;
+                    btn.textContent = origTxt;
+                    if (res.ok && res.data && res.data.ok) {
+                      toast('🎉 已合成 ' + (res.data.generated || 0) + ' 条三语离线 MP3 配音（保留已有录音 ' + (res.data.skipped || 0) + ' 条）！');
+                      loadStudioBooks();
+                    } else {
+                      toast('配音失败：' + ((res.data && res.data.detail) || '请检查语音合成设置'));
+                    }
+                  })
+                  .catch(function () {
+                    btn.disabled = false;
+                    btn.textContent = origTxt;
+                    toast('语音合成请求失败，请重试');
+                  });
+              });
+            });
             box.querySelectorAll('[data-delbook]').forEach(function (btn) {
               btn.addEventListener('click', function () {
                 var bid = btn.getAttribute('data-delbook');
@@ -1210,7 +1305,9 @@
         var stEl = document.getElementById('aiGenStatus');
         if (btnDraft) btnDraft.disabled = true;
         if (btnPub) btnPub.disabled = true;
-        if (stEl) stEl.textContent = autoPublish ? '🪄 正在创作三语绘本并上架书架...' : '🪄 正在生成三语正文与矢量插画...';
+        var autoTtsEl = document.getElementById('aiAutoTtsCheck');
+        var wantAutoTts = !!(autoPublish && autoTtsEl && autoTtsEl.checked);
+        if (stEl) stEl.textContent = wantAutoTts ? '🪄 正在创作绘本并自动合成三语 MP3 配音...' : (autoPublish ? '🪄 正在创作三语绘本并上架书架...' : '🪄 正在生成三语正文与矢量插画...');
 
         var targetKid = (curChild && curChild !== 'all') ? curChild : (activeInsightChildId || '');
         var payload = {
@@ -1221,7 +1318,8 @@
           level: parseInt(document.getElementById('aiLevel').value, 10) || 1,
           page_count: parseInt(document.getElementById('aiPageCount').value, 10) || 6,
           use_llm: true,
-          auto_publish: !!autoPublish
+          auto_publish: !!autoPublish,
+          auto_tts: wantAutoTts
         };
 
         fetch('/api/admin/studio/ai-generate', {
@@ -1268,7 +1366,13 @@
             }
 
             if (d.published && d.story_id) {
-              toast('🎉 新三语绘本《' + (t.zh || topic) + '》已自动生成并上架书架！');
+              var ttsNote = '';
+              if (d.tts_generated && d.tts_generated > 0) {
+                ttsNote = '（已同步合成 ' + d.tts_generated + ' 条三语离线配音）';
+              } else if (d.tts_error) {
+                ttsNote = '（配音暂未生成，可稍后在下方点「一键三语配音」）';
+              }
+              toast('🎉 新三语绘本《' + (t.zh || topic) + '》已自动生成并上架书架' + ttsNote + '！');
               loadStudioBooks();
             } else {
               toast('✨ 草稿与插画已填入下方工坊！可微调、录制真人配音，或直接点击上架');
@@ -1328,6 +1432,159 @@
           });
       });
 
+      var ttsStatusLoaded = false;
+      var ttsPreviewAudio = new Audio();
+      var ttsPreviewUrl = null;
+
+      function fillSelectOptions(sel, list, selectedVal) {
+        if (!sel || !Array.isArray(list)) return;
+        sel.innerHTML = list.map(function (it) {
+          return '<option value="' + esc(it.id) + '">' + esc(it.label || it.id) + '</option>';
+        }).join('');
+        if (selectedVal) sel.value = selectedVal;
+      }
+
+      function syncTtsProviderVisibility() {
+        var prov = (document.getElementById('ttsProvider') && document.getElementById('ttsProvider').value) || 'edge';
+        var edgeBox = document.getElementById('ttsEdgeFields');
+        var oaiBox = document.getElementById('ttsOpenaiFields');
+        if (edgeBox) edgeBox.classList.toggle('hidden', prov !== 'edge');
+        if (oaiBox) oaiBox.classList.toggle('hidden', prov !== 'openai');
+      }
+
+      function updateTtsUI(data) {
+        if (!data) return;
+        var badge = document.getElementById('ttsStatusBadge');
+        if (badge) {
+          if (data.ready && data.provider === 'edge') {
+            badge.textContent = '🔊 Edge 免费神经语音已就绪';
+            badge.style.background = '#EDF9F0';
+            badge.style.borderColor = '#B7DEC2';
+            badge.style.color = '#1D6B4A';
+          } else if (data.ready && data.provider === 'openai') {
+            badge.textContent = '🤖 OpenAI 语音已就绪：' + (data.model || 'tts-1');
+            badge.style.background = '#EDF9F0';
+            badge.style.borderColor = '#B7DEC2';
+            badge.style.color = '#1D6B4A';
+          } else {
+            badge.textContent = data.provider === 'edge' ? '⚠️ 需安装 edge-tts 或改用 OpenAI 语音' : '⚙️ 请填写语音接口地址';
+            badge.style.background = '#FFF4E5';
+            badge.style.borderColor = '#F0D5B0';
+            badge.style.color = '#A1540F';
+          }
+        }
+        var provSel = document.getElementById('ttsProvider');
+        if (provSel) provSel.value = data.provider || 'edge';
+        var rateSel = document.getElementById('ttsRate');
+        if (rateSel && data.rate) rateSel.value = data.rate;
+        if (data.voice_catalog) {
+          var vs = data.voices || {};
+          fillSelectOptions(document.getElementById('ttsVoiceYue'), data.voice_catalog.yue, vs.yue);
+          fillSelectOptions(document.getElementById('ttsVoiceZh'), data.voice_catalog.zh, vs.zh);
+          fillSelectOptions(document.getElementById('ttsVoiceEn'), data.voice_catalog.en, vs.en);
+        }
+        if (data.openai_voices) {
+          fillSelectOptions(document.getElementById('ttsOpenaiVoice'), data.openai_voices, data.openai_voice);
+        }
+        var urlInp = document.getElementById('ttsCfgBaseUrl');
+        var modInp = document.getElementById('ttsCfgModel');
+        var keyInp = document.getElementById('ttsCfgApiKey');
+        if (urlInp) urlInp.value = data.base_url || '';
+        if (modInp) modInp.value = data.model || 'tts-1';
+        if (keyInp) keyInp.placeholder = data.api_key_masked ? ('已保存：' + data.api_key_masked + '（留空不变）') : 'API Key（留空复用或保持不变）';
+        syncTtsProviderVisibility();
+      }
+
+      function loadTtsStatus() {
+        fetch('/api/admin/tts/status')
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (!d) return;
+            ttsStatusLoaded = true;
+            updateTtsUI(d);
+          })
+          .catch(function () {});
+      }
+
+      var ttsProvEl = document.getElementById('ttsProvider');
+      if (ttsProvEl) ttsProvEl.addEventListener('change', syncTtsProviderVisibility);
+
+      var ttsFormEl = document.getElementById('ttsConfigForm');
+      if (ttsFormEl) {
+        ttsFormEl.addEventListener('submit', function (e) {
+          e.preventDefault();
+          fetch('/api/admin/tts/config', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              provider: document.getElementById('ttsProvider').value || 'edge',
+              voice_yue: (document.getElementById('ttsVoiceYue').value || '').trim(),
+              voice_zh: (document.getElementById('ttsVoiceZh').value || '').trim(),
+              voice_en: (document.getElementById('ttsVoiceEn').value || '').trim(),
+              rate: document.getElementById('ttsRate').value || '-8%',
+              base_url: (document.getElementById('ttsCfgBaseUrl').value || '').trim(),
+              model: (document.getElementById('ttsCfgModel').value || '').trim() || 'tts-1',
+              openai_voice: (document.getElementById('ttsOpenaiVoice').value || '').trim() || 'nova',
+              api_key: (document.getElementById('ttsCfgApiKey').value || '').trim(),
+              clear_key: false
+            })
+          })
+            .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, data: j }; }); })
+            .then(function (res) {
+              if (res.ok && res.data && res.data.ok) {
+                document.getElementById('ttsCfgApiKey').value = '';
+                updateTtsUI(res.data);
+                toast('✅ 三语语音合成设置已保存');
+              } else {
+                toast('保存失败：' + ((res.data && res.data.detail) || '请检查配置'));
+              }
+            });
+        });
+      }
+
+      document.querySelectorAll('.tts-preview-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var lg = btn.getAttribute('data-preview-lang') || 'yue';
+          var prov = (document.getElementById('ttsProvider') && document.getElementById('ttsProvider').value) || 'edge';
+          var voice = '';
+          if (prov === 'openai') {
+            voice = (document.getElementById('ttsOpenaiVoice') && document.getElementById('ttsOpenaiVoice').value) || '';
+          } else {
+            var selId = lg === 'yue' ? 'ttsVoiceYue' : (lg === 'zh' ? 'ttsVoiceZh' : 'ttsVoiceEn');
+            voice = (document.getElementById(selId) && document.getElementById(selId).value) || '';
+          }
+          var stEl = document.getElementById('ttsPreviewStatus');
+          if (stEl) stEl.textContent = '⏳ 正在合成试听语音...';
+          btn.disabled = true;
+          fetch('/api/admin/tts/preview', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ lang: lg, voice: voice })
+          })
+            .then(function (r) {
+              if (!r.ok) {
+                return r.json().then(function (j) { throw new Error((j && j.detail) || ('HTTP ' + r.status)); });
+              }
+              return r.blob();
+            })
+            .then(function (blob) {
+              btn.disabled = false;
+              if (ttsPreviewUrl) {
+                try { URL.revokeObjectURL(ttsPreviewUrl); } catch (e) {}
+              }
+              ttsPreviewUrl = URL.createObjectURL(blob);
+              ttsPreviewAudio.src = ttsPreviewUrl;
+              ttsPreviewAudio.play().catch(function () {});
+              if (stEl) stEl.textContent = '🔊 正在试听 ' + langText(lg) + ' 音色';
+            })
+            .catch(function (err) {
+              btn.disabled = false;
+              if (stEl) stEl.textContent = '';
+              toast('试听失败：' + (err && err.message ? err.message : '请检查语音设置'));
+            });
+        });
+      });
+
       function initStudioForm() {
         var box = document.getElementById('studioPages');
         if (box && !box.children.length) {
@@ -1335,6 +1592,7 @@
           addStudioPageRow({ emoji: '🌈', bg_color: '#E3F2FD', zh: '雨停了，天空出现了一道七色彩虹！', yue: '落完雨喇，天空出現咗一道七色彩虹！', en: 'The rain stops, and a bright rainbow appears in the sky!', tip: '一起数一数彩虹有哪些颜色。' });
         }
         if (!aiStatusLoaded) loadAiStatus();
+        if (!ttsStatusLoaded) loadTtsStatus();
         loadStudioBooks();
       }
 
@@ -1489,12 +1747,43 @@
                 + (desc ? '<div style="font-size:12px;color:var(--ink-soft);">' + esc(desc) + '</div>' : '')
                 + '  <div style="font-size:11px;color:var(--ink-soft);">ID: <code>' + esc(p.id) + '</code> · v' + esc(p.version || '1.0.0') + ' · ' + (p.item_count || 0) + ' 个内容项</div>'
                 + '</div>'
-                + '<div style="display:flex;gap:8px;align-items:center;flex-shrink:0;">'
+                + '<div style="display:flex;gap:8px;align-items:center;flex-shrink:0;flex-wrap:wrap;">'
+                + ((p.imported && p.domain === 'book') ? ('  <button class="btn-ghost" type="button" data-ttspack="' + esc(p.id) + '" style="background:#EDF9F0;border-color:#8CCEA3;color:#1A6644;font-weight:800;font-size:12px;">🔊 补齐三语配音</button>') : '')
                 + '  <a class="btn-ghost" href="/api/admin/packs/' + encodeURIComponent(p.id) + '/export.zip" style="text-decoration:none;font-size:12px;">⬇ 导出 .zip</a>'
                 + (p.imported ? ('  <button class="btn-danger" type="button" data-delpack="' + esc(p.id) + '">卸载</button>') : '')
                 + '</div>'
                 + '</div>';
             }).join('');
+
+            box.querySelectorAll('[data-ttspack]').forEach(function (btn) {
+              btn.addEventListener('click', function () {
+                var pid = btn.getAttribute('data-ttspack');
+                var origTxt = btn.textContent;
+                btn.disabled = true;
+                btn.textContent = '⏳ 合成配音中...';
+                fetch('/api/admin/packs/' + encodeURIComponent(pid) + '/synthesize-audio', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ langs: ['yue', 'zh', 'en'], overwrite: false })
+                })
+                  .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, data: j }; }); })
+                  .then(function (res) {
+                    btn.disabled = false;
+                    btn.textContent = origTxt;
+                    if (res.ok && res.data && res.data.ok) {
+                      toast('🎉 已为内容包合成 ' + (res.data.generated || 0) + ' 条三语离线配音（跳过已有 ' + (res.data.skipped || 0) + ' 条）！');
+                      loadInstalledPacks();
+                    } else {
+                      toast('合成失败：' + ((res.data && res.data.detail) || '请检查语音设置'));
+                    }
+                  })
+                  .catch(function () {
+                    btn.disabled = false;
+                    btn.textContent = origTxt;
+                    toast('网络异常，请重试');
+                  });
+              });
+            });
 
             box.querySelectorAll('[data-delpack]').forEach(function (btn) {
               btn.addEventListener('click', function () {
