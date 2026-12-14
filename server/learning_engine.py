@@ -1592,3 +1592,537 @@ def compute_weekly_insights(
             "total_stickers": len(STICKER_CATALOG),
         },
     }
+
+
+# ==================== Weekly Growth Report Card (v1.12) ====================
+
+WEEKDAY_ZH = ("一", "二", "三", "四", "五", "六", "日")
+
+
+def _choose_weekly_award(
+    active_days: int,
+    books_completed: int,
+    total_completions: int,
+    creations_count: int,
+    active_langs_count: int,
+    active_domains_count: int,
+    total_minutes: float,
+) -> dict[str, str]:
+    """Deterministic, warm, non-anxious honor badge for the weekly report card."""
+    if active_langs_count >= 3 and total_minutes >= 5:
+        return {
+            "emoji": "🌈",
+            "title": "三语探索小明星",
+            "subtitle": "粤语、普通话、英语全都勇敢开口体验",
+        }
+    if active_days >= 5:
+        return {
+            "emoji": "☀️",
+            "title": "每日阅读小太阳",
+            "subtitle": f"一周坚持打卡 {active_days} 天，好习惯悄悄生根",
+        }
+    if active_domains_count >= 4:
+        return {
+            "emoji": "🧭",
+            "title": "全能好奇小探险家",
+            "subtitle": f"跨足 {active_domains_count} 大成长领域，保持满满好奇心",
+        }
+    if books_completed >= 3:
+        return {
+            "emoji": "📚",
+            "title": "故事小书虫",
+            "subtitle": f"本周读完 {books_completed} 本绘本，故事世界越走越宽",
+        }
+    if creations_count >= 1:
+        return {
+            "emoji": "🎨",
+            "title": "灵感小小画家",
+            "subtitle": f"亲手创作 {creations_count} 幅画作，用画笔讲述想象力",
+        }
+    if total_completions >= 1 or total_minutes > 0:
+        return {
+            "emoji": "🌿",
+            "title": "快乐成长小嫩芽",
+            "subtitle": "每一次轻松翻页与探索，都是闪闪发光的成长足迹",
+        }
+    return {
+        "emoji": "🌱",
+        "title": "静待萌芽小种子",
+        "subtitle": "随时从 5 分钟睡前绘本开启这一周的温暖陪伴",
+    }
+
+
+def compute_weekly_report_card(
+    conn: sqlite3.Connection,
+    child_row: Any,
+    stories_map: dict[str, dict[str, Any]],
+    activities_map: dict[str, dict[str, Any]],
+    tz_local: tzinfo,
+    *,
+    mode: str = "rolling",
+    week_offset: int = 0,
+    now_ts: int | None = None,
+) -> dict[str, Any]:
+    """
+    Build a complete, printable & shareable Weekly Growth Report Card payload
+    for one child, with gentle week-over-week comparisons, 7-day bar data,
+    trilingual balance, 7-domain breakdown, favorite books, kid artworks,
+    garden snapshot, weekly theme, and copyable WeChat family summary.
+    """
+    child = _row_to_dict(child_row)
+    child_id = str(child["id"])
+    child_name = str(child.get("name") or "宝贝")
+    child_avatar = str(child.get("avatar") or "🐼")
+    birth_year = int(child.get("birth_year") or 2022)
+    preferred_lang = str(child.get("preferred_lang") or "yue")
+    child_interests = parse_child_interests(child)
+
+    now_dt = datetime.fromtimestamp(now_ts, tz_local) if now_ts is not None else datetime.now(tz_local)
+    today_date = now_dt.date()
+    age_years = max(1, min(14, today_date.year - birth_year))
+
+    clean_mode = "calendar" if mode == "calendar" else "rolling"
+    offset = max(-12, min(0, int(week_offset or 0)))
+
+    if clean_mode == "rolling" and offset == 0:
+        start_date = today_date - timedelta(days=6)
+        end_date = today_date
+        iso_year, iso_wk, _ = today_date.isocalendar()
+        iso_week = f"{iso_year}-W{iso_wk:02d}"
+        period_title = "近 7 天成长周报"
+    else:
+        clean_mode = "calendar"
+        start_date = today_date - timedelta(days=today_date.weekday()) + timedelta(weeks=offset)
+        end_date = start_date + timedelta(days=6)
+        iso_year, iso_wk, _ = start_date.isocalendar()
+        iso_week = f"{iso_year}-W{iso_wk:02d}"
+        if offset == 0:
+            period_title = "本周成长周报"
+        elif offset == -1:
+            period_title = "上周成长周报"
+        else:
+            period_title = f"{abs(offset)} 周前成长周报"
+
+    start_dt = datetime(start_date.year, start_date.month, start_date.day, 0, 0, 0, tzinfo=tz_local)
+    end_excl_dt = datetime(end_date.year, end_date.month, end_date.day, 0, 0, 0, tzinfo=tz_local) + timedelta(days=1)
+    prev_start_dt = start_dt - timedelta(days=7)
+    start_ts = int(start_dt.timestamp())
+    end_excl_ts = int(end_excl_dt.timestamp())
+    prev_start_ts = int(prev_start_dt.timestamp())
+
+    date_range_str = f"{start_date.month}月{start_date.day}日 – {end_date.month}月{end_date.day}日"
+    period_theme = get_current_weekly_theme(now_dt if clean_mode == "rolling" else start_dt)
+
+    # Fetch events for current 7-day window and previous 7-day window
+    events = _fetch_all(
+        conn,
+        "SELECT story_id, page_index, lang, event_type, domain, duration_sec, audio_played, ts "
+        "FROM reading_events WHERE child_id = ? AND ts >= ? AND ts < ? ORDER BY ts DESC",
+        (child_id, start_ts, end_excl_ts),
+    )
+    prev_events = _fetch_all(
+        conn,
+        "SELECT event_type, duration_sec, ts "
+        "FROM reading_events WHERE child_id = ? AND ts >= ? AND ts < ?",
+        (child_id, prev_start_ts, start_ts),
+    )
+
+    # Compute current overall reading streak up to today
+    all_ts_rows = _fetch_all(conn, "SELECT ts FROM reading_events WHERE child_id = ?", (child_id,))
+    all_active_days = {datetime.fromtimestamp(int(r["ts"]), tz_local).strftime("%Y-%m-%d") for r in all_ts_rows}
+    streak_days = 0
+    cursor = today_date
+    if cursor.strftime("%Y-%m-%d") not in all_active_days:
+        cursor = cursor - timedelta(days=1)
+    while cursor.strftime("%Y-%m-%d") in all_active_days:
+        streak_days += 1
+        cursor = cursor - timedelta(days=1)
+
+    # Creations in this period + total creations
+    creation_rows = _fetch_all(
+        conn,
+        "SELECT id, title, caption, lang, created_at FROM creations "
+        "WHERE child_id = ? AND created_at >= ? AND created_at < ? ORDER BY created_at DESC LIMIT 3",
+        (child_id, start_ts, end_excl_ts),
+    )
+    total_creations_row = _fetch_one(
+        conn, "SELECT COUNT(*) AS c FROM creations WHERE child_id = ?", (child_id,)
+    )
+    total_creations = int(total_creations_row["c"]) if total_creations_row else 0
+
+    creations_list = [
+        {
+            "id": str(c["id"]),
+            "title": str(c["title"] or "小画作"),
+            "caption": str(c["caption"] or ""),
+            "lang": str(c["lang"] or "yue"),
+            "created_date": datetime.fromtimestamp(int(c["created_at"]), tz_local).strftime("%m/%d"),
+            "image_url": f"/api/creations/{c['id']}/image",
+        }
+        for c in creation_rows
+    ]
+
+    # Saved parent blessing note for this child + ISO week
+    note_key = f"weekly_note:{child_id}:{iso_week}"
+    note_row = _fetch_one(conn, "SELECT value FROM settings WHERE key = ?", (note_key,))
+    parent_note = str(note_row["value"]) if note_row else ""
+
+    # Garden & mastery snapshot
+    garden = get_or_init_garden(conn, child_id, commit=True)
+    mastery_rows = _fetch_all(conn, "SELECT mastery_level FROM skill_mastery WHERE child_id = ?", (child_id,))
+    mastered_skills = sum(1 for m in mastery_rows if int(m.get("mastery_level") or 0) >= 3)
+    explored_skills = len(mastery_rows)
+
+    # Previous period aggregates
+    prev_sec = 0.0
+    prev_completions = 0
+    prev_days: set[str] = set()
+    for pe in prev_events:
+        prev_sec += float(pe.get("duration_sec") or 0.0)
+        prev_days.add(datetime.fromtimestamp(int(pe["ts"]), tz_local).strftime("%Y-%m-%d"))
+        if str(pe.get("event_type") or "") in COMPLETION_EVENT_TYPES:
+            prev_completions += 1
+
+    # Current period aggregates
+    daily_map: dict[str, dict[str, Any]] = {}
+    day_order: list[str] = []
+    for i in range(7):
+        d = start_date + timedelta(days=i)
+        dk = d.strftime("%Y-%m-%d")
+        day_order.append(dk)
+        daily_map[dk] = {
+            "date": dk,
+            "label": f"{d.month}/{d.day}",
+            "weekday": f"周{WEEKDAY_ZH[d.weekday()]}",
+            "sec": 0.0,
+            "completions": 0,
+            "events": 0,
+            "is_today": d == today_date,
+            "is_future": d > today_date,
+        }
+
+    lang_sec: dict[str, float] = {l: 0.0 for l in SUPPORTED_LANGS}
+    lang_pages: dict[str, int] = {l: 0 for l in SUPPORTED_LANGS}
+    lang_events: dict[str, int] = {l: 0 for l in SUPPORTED_LANGS}
+    dom_stats: dict[str, dict[str, Any]] = {
+        d: {"sec": 0.0, "completions": 0, "events": 0} for d in ALL_DOMAINS
+    }
+    item_stats: dict[str, dict[str, Any]] = {}
+
+    total_sec = 0.0
+    pages_read = 0
+    audio_plays = 0
+    total_completions = 0
+    completed_book_ids: set[str] = set()
+    active_days_set: set[str] = set()
+
+    for ev in events:
+        dur = float(ev.get("duration_sec") or 0.0)
+        ev_ts = int(ev.get("ts") or 0)
+        dk = datetime.fromtimestamp(ev_ts, tz_local).strftime("%Y-%m-%d")
+        lang = str(ev.get("lang") or "yue")
+        if lang not in lang_sec:
+            lang = "yue"
+        dom = str(ev.get("domain") or "book")
+        if dom not in dom_stats:
+            dom = "book"
+        ev_type = str(ev.get("event_type") or "")
+
+        total_sec += dur
+        active_days_set.add(dk)
+        if dk in daily_map:
+            daily_map[dk]["sec"] += dur
+            daily_map[dk]["events"] += 1
+
+        lang_sec[lang] += dur
+        lang_events[lang] += 1
+        if ev_type in ("page_view", "audio_complete"):
+            lang_pages[lang] += 1
+            pages_read += 1
+        if int(ev.get("audio_played") or 0) > 0 or ev_type in ("audio_play", "audio_complete"):
+            audio_plays += 1
+
+        dom_stats[dom]["sec"] += dur
+        dom_stats[dom]["events"] += 1
+        if ev_type in COMPLETION_EVENT_TYPES:
+            total_completions += 1
+            dom_stats[dom]["completions"] += 1
+            if dk in daily_map:
+                daily_map[dk]["completions"] += 1
+            if ev_type == "story_complete":
+                completed_book_ids.add(str(ev.get("story_id") or ""))
+
+        sid = str(ev.get("story_id") or "")
+        if sid:
+            if sid not in item_stats:
+                itype = "book" if sid in stories_map else ("activity" if sid in activities_map else ("art" if dom == "art" else "book"))
+                title_obj, emoji, cover = _resolve_item_presentation(itype, sid, dom, stories_map, activities_map)
+                title_zh = title_obj.get("zh") or title_obj.get("yue") or title_obj.get("en") or sid
+                item_stats[sid] = {
+                    "item_id": sid,
+                    "title": title_zh,
+                    "title_map": title_obj,
+                    "domain": dom,
+                    "emoji": emoji,
+                    "cover": cover,
+                    "sec": 0.0,
+                    "pages": 0,
+                    "completions": 0,
+                    "langs": set(),
+                }
+            st = item_stats[sid]
+            st["sec"] += dur
+            if ev_type in ("page_view", "audio_complete"):
+                st["pages"] += 1
+            if ev_type in COMPLETION_EVENT_TYPES:
+                st["completions"] += 1
+            st["langs"].add(lang)
+
+    total_min = round(total_sec / 60.0, 1)
+    prev_min = round(prev_sec / 60.0, 1)
+    delta_min = round(total_min - prev_min, 1)
+
+    daily_bars = [
+        {
+            "date": daily_map[dk]["date"],
+            "label": daily_map[dk]["label"],
+            "weekday": daily_map[dk]["weekday"],
+            "minutes": round(daily_map[dk]["sec"] / 60.0, 1),
+            "completions": daily_map[dk]["completions"],
+            "events": daily_map[dk]["events"],
+            "is_today": daily_map[dk]["is_today"],
+            "is_future": daily_map[dk]["is_future"],
+        }
+        for dk in day_order
+    ]
+
+    # Trilingual breakdown (use duration when available, fall back to event count if durations are 0)
+    total_lang_weight = sum(lang_sec.values())
+    use_events_weight = total_lang_weight <= 0
+    if use_events_weight:
+        total_lang_weight = float(sum(lang_events.values()))
+
+    languages_out: dict[str, dict[str, Any]] = {}
+    active_langs_count = 0
+    for lg in SUPPORTED_LANGS:
+        if lang_events[lg] > 0:
+            active_langs_count += 1
+        w = float(lang_events[lg]) if use_events_weight else lang_sec[lg]
+        pct = round((w / total_lang_weight) * 100.0, 1) if total_lang_weight > 0 else 0.0
+        languages_out[lg] = {
+            "label": LANG_LABEL_ZH[lg],
+            "minutes": round(lang_sec[lg] / 60.0, 1),
+            "pages": lang_pages[lg],
+            "events": lang_events[lg],
+            "pct": pct,
+        }
+
+    if active_langs_count >= 3:
+        lang_balance_text = "粤语 · 普通话 · 英语全部点亮，三语节奏很棒！"
+    elif active_langs_count > 0:
+        quiet_lg = min(SUPPORTED_LANGS, key=lambda l: (lang_sec[l], lang_events[l]))
+        top_lg = max(SUPPORTED_LANGS, key=lambda l: (lang_sec[l], lang_events[l]))
+        lang_balance_text = f"本周主打{LANG_LABEL_ZH[top_lg]}，下周可顺手用{LANG_LABEL_ZH[quiet_lg]}重听熟悉绘本"
+    else:
+        lang_balance_text = f"建议从{child_name}最亲切的{LANG_LABEL_ZH.get(preferred_lang, '粤语')}绘本轻松起步"
+
+    # 7-Domain breakdown
+    domains_out: list[dict[str, Any]] = []
+    active_domains_count = 0
+    for dom in ALL_DOMAINS:
+        ds = dom_stats[dom]
+        if ds["events"] > 0 or ds["completions"] > 0:
+            active_domains_count += 1
+        domains_out.append(
+            {
+                "key": dom,
+                "emoji": domain_emoji(dom),
+                "label": DOMAIN_LABEL_ZH[dom],
+                "minutes": round(ds["sec"] / 60.0, 1),
+                "completions": ds["completions"],
+                "events": ds["events"],
+            }
+        )
+
+    # Top 3 favorite items this week
+    top_sorted = sorted(
+        item_stats.values(),
+        key=lambda x: (x["completions"], x["sec"], x["pages"]),
+        reverse=True,
+    )[:3]
+    top_books = [
+        {
+            "item_id": x["item_id"],
+            "title": x["title"],
+            "domain": x["domain"],
+            "emoji": x["emoji"],
+            "cover": x["cover"],
+            "minutes": round(x["sec"] / 60.0, 1),
+            "pages": x["pages"],
+            "completions": x["completions"],
+            "langs": sorted(x["langs"]),
+        }
+        for x in top_sorted
+    ]
+
+    award = _choose_weekly_award(
+        active_days=len(active_days_set),
+        books_completed=len(completed_book_ids),
+        total_completions=total_completions,
+        creations_count=len(creations_list),
+        active_langs_count=active_langs_count,
+        active_domains_count=active_domains_count,
+        total_minutes=total_min,
+    )
+
+    # Warm narrative & next-week actionable suggestions
+    stage_zh = garden["stage_label"]["zh"]
+    if len(events) == 0:
+        coach_summary = (
+            f"{date_range_str} 期间，{child_name}的成长花园正停留在「{stage_zh}」静静守候。"
+            f"不用有任何压力，今晚睡前和{child_name}挑 1 本喜欢的绘本听 5 分钟，就能开启温暖新一周！"
+        )
+    else:
+        comp_phrase = f"、完成了 {total_completions} 次绘本与互动探索" if total_completions > 0 else ""
+        delta_phrase = ""
+        if prev_min > 0 and delta_min >= 2:
+            delta_phrase = f"（比前一周多陪伴了 {delta_min} 分钟）"
+        coach_summary = (
+            f"{date_range_str}，{child_name}共有 {len(active_days_set)} 天来到小书屋，"
+            f"累计听读探索 {total_min} 分钟{delta_phrase}{comp_phrase}。"
+            f"成长小树已长到「{stage_zh}」，已收集 {len(garden['unlocked_stickers'])}/{len(STICKER_CATALOG)} 枚花园贴纸！"
+        )
+
+    next_week_tips: list[dict[str, str]] = []
+    # Tip 1: Trilingual balance
+    if active_langs_count < 3 and len(events) > 0:
+        quiet_lg = min(SUPPORTED_LANGS, key=lambda l: (lang_sec[l], lang_events[l]))
+        next_week_tips.append(
+            {
+                "icon": "🗣️",
+                "title": f"三语小技巧：用{LANG_LABEL_ZH[quiet_lg]}重听最爱的绘本",
+                "detail": f"把{child_name}已经听熟的故事切换成{LANG_LABEL_ZH[quiet_lg]}再听一遍，熟悉画面能帮孩子自然建立语感。",
+            }
+        )
+    else:
+        next_week_tips.append(
+            {
+                "icon": "🗣️",
+                "title": "保持每天 10–15 分钟轻松三语磨耳朵",
+                "detail": "睡前打开「暗屏听书」轮播粤语、普通话、英语绘本，不伤眼也能积累丰厚词汇输入。",
+            }
+        )
+
+    # Tip 2: Untouched domain
+    untouched = [d for d in ALL_DOMAINS if dom_stats[d]["events"] == 0]
+    if untouched:
+        nd = untouched[0]
+        next_week_tips.append(
+            {
+                "icon": domain_emoji(nd),
+                "title": f"下周新鲜尝试：{DOMAIN_LABEL_ZH[nd]}",
+                "detail": f"本周尚未打卡「{DOMAIN_LABEL_ZH[nd]}」，可以在家长中心一键置顶到明日「今日 3 步小冒险」。",
+            }
+        )
+    else:
+        next_week_tips.append(
+            {
+                "icon": "🎨",
+                "title": "把宝贝的画作变成下一本家庭有声绘本",
+                "detail": "在小小画室画完后，一起录 3 句粤语/普通话/英语配音，孩子会超有成就感！",
+            }
+        )
+
+    # Tip 3: Weekend screen-free family project
+    next_week_tips.append(
+        {
+            "icon": period_theme["emoji"],
+            "title": f"周末无屏幕亲子任务 · {period_theme['title']['zh']}",
+            "detail": period_theme["weekend_family_project"]["zh"],
+        }
+    )
+
+    unlocked_emojis = [
+        STICKER_BY_ID[sid]["emoji"]
+        for sid in garden["unlocked_stickers"][:10]
+        if sid in STICKER_BY_ID
+    ]
+
+    # Pre-formatted WeChat family group text
+    wechat_lines = [
+        f"{child_avatar} {child_name}的{period_title}（{date_range_str}）",
+        f"🏅 本周勋章：{award['emoji']} {award['title']}",
+        f"⏱️ 听读探索：{total_min} 分钟 · 活跃 {len(active_days_set)} 天（连续打卡 {streak_days} 天）",
+        f"📚 完成探索：{total_completions} 次（读完绘本 {len(completed_book_ids)} 本 · 翻阅 {pages_read} 页）",
+        f"🗣️ 三语分布：粤语 {languages_out['yue']['pct']}% · 普通话 {languages_out['zh']['pct']}% · 英语 {languages_out['en']['pct']}%",
+        f"🌳 成长花园：{garden['stage_emoji']} {stage_zh}（已解锁 {len(garden['unlocked_stickers'])}/{len(STICKER_CATALOG)} 枚贴纸）",
+    ]
+    if top_books:
+        fav_str = "、".join(b["title"] for b in top_books[:2])
+        wechat_lines.append(f"⭐ 本周最爱：{fav_str}")
+    if parent_note:
+        wechat_lines.append(f"💌 爸妈寄语：{parent_note}")
+    wechat_lines.append(f"🏡 周末亲子延伸：{period_theme['weekend_family_project']['zh']}")
+
+    return {
+        "period": {
+            "mode": clean_mode,
+            "week_offset": offset,
+            "iso_week": iso_week,
+            "title": period_title,
+            "start_date": start_date.strftime("%Y-%m-%d"),
+            "end_date": end_date.strftime("%Y-%m-%d"),
+            "date_range": date_range_str,
+        },
+        "child": {
+            "id": child_id,
+            "name": child_name,
+            "avatar": child_avatar,
+            "birth_year": birth_year,
+            "age_years": age_years,
+            "preferred_lang": preferred_lang,
+            "interests": child_interests,
+        },
+        "award": award,
+        "highlights": {
+            "total_minutes": total_min,
+            "prev_total_minutes": prev_min,
+            "delta_minutes": delta_min,
+            "active_days": len(active_days_set),
+            "prev_active_days": len(prev_days),
+            "streak_days": streak_days,
+            "books_completed": len(completed_book_ids),
+            "total_completions": total_completions,
+            "prev_completions": prev_completions,
+            "pages_read": pages_read,
+            "audio_plays": audio_plays,
+            "creations_this_week": len(creations_list),
+            "total_creations": total_creations,
+            "active_domains": active_domains_count,
+            "active_langs": active_langs_count,
+            "explored_skills": explored_skills,
+            "mastered_skills": mastered_skills,
+        },
+        "daily_bars": daily_bars,
+        "languages": languages_out,
+        "lang_balance_text": lang_balance_text,
+        "domains": domains_out,
+        "top_books": top_books,
+        "creations": creations_list,
+        "garden": {
+            "tree_stage": garden["tree_stage"],
+            "stage_emoji": garden["stage_emoji"],
+            "stage_label": garden["stage_label"],
+            "tree_xp": garden["tree_xp"],
+            "water_drops": garden["water_drops"],
+            "unlocked_count": len(garden["unlocked_stickers"]),
+            "total_stickers": len(STICKER_CATALOG),
+            "unlocked_emojis": unlocked_emojis,
+        },
+        "weekly_theme": period_theme,
+        "coach_summary": coach_summary,
+        "next_week_tips": next_week_tips,
+        "parent_note": parent_note,
+        "wechat_text": "\n".join(wechat_lines),
+    }
+

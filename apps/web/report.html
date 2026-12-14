@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#E86A33">
+  <title>家长成长周报卡 · 小书屋</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <style>
+    :root {
+      --bg: #F6F1E7;
+      --surface: #FFFFFF;
+      --surface-soft: #FBF7F0;
+      --ink: #2C2620;
+      --ink-soft: #6E6256;
+      --border: #E6DAC8;
+      --accent: #E86A33;
+      --accent-soft: #FFF1E6;
+      --yue: #E86A33;
+      --zh: #E5A124;
+      --en: #2A8C7A;
+      --card-bg: #FFFDF8;
+      --card-header: linear-gradient(135deg, #FFF3E0 0%, #FFE4C4 55%, #FCECD5 100%);
+      --card-border: #EDD7BC;
+      --card-accent: #E86A33;
+      --card-pill-bg: #FFFFFF;
+      --card-ink: #2C2620;
+      --card-sub: #6E6256;
+      --card-tile: #FFFFFF;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "PingFang HK", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Themes for the visual report card */
+    .report-sheet[data-theme="forest"] {
+      --card-bg: #F7FBF7;
+      --card-header: linear-gradient(135deg, #E3F5E9 0%, #D1EFE0 55%, #ECF8E6 100%);
+      --card-border: #BFE0C9;
+      --card-accent: #2A8C7A;
+      --card-tile: #FFFFFF;
+    }
+    .report-sheet[data-theme="starlight"] {
+      --card-bg: #F8F7FC;
+      --card-header: linear-gradient(135deg, #273257 0%, #3A4B80 60%, #4F5D99 100%);
+      --card-border: #D2D5EB;
+      --card-accent: #4E5EA8;
+      --card-tile: #FFFFFF;
+    }
+    .report-sheet[data-theme="starlight"] .rc-hero,
+    .report-sheet[data-theme="starlight"] .rc-hero .rc-sub,
+    .report-sheet[data-theme="starlight"] .rc-hero .rc-week-tag {
+      color: #FFFFFF;
+    }
+    .report-sheet[data-theme="starlight"] .rc-hero .rc-week-tag {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+    .report-sheet[data-theme="starlight"] .rc-award {
+      background: rgba(255, 255, 255, 0.95);
+      color: #2C2620;
+    }
+
+    /* Sticky Toolbar */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid var(--border);
+      padding: 12px 18px;
+      box-shadow: 0 4px 18px rgba(72, 50, 24, 0.06);
+    }
+    .toolbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .tb-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 900;
+    }
+    .tb-brand img { width: 32px; height: 32px; border-radius: 9px; }
+    .tb-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn {
+      height: 38px;
+      padding: 0 15px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #FFF9F0;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+      font-family: inherit;
+    }
+    .btn:hover { background: #FFF2E0; }
+    .btn-primary {
+      background: linear-gradient(135deg, #E86A33, #D98A16);
+      border-color: transparent;
+      color: #FFFFFF;
+      box-shadow: 0 5px 14px rgba(232, 106, 51, 0.25);
+    }
+    .btn-primary:hover { filter: brightness(1.04); background: linear-gradient(135deg, #E86A33, #D98A16); }
+    .btn-teal {
+      background: #2A8C7A;
+      border-color: transparent;
+      color: #FFFFFF;
+    }
+    .btn-teal:hover { filter: brightness(1.05); background: #2A8C7A; }
+
+    .ctrl-strip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pill-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      color: var(--ink-soft);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .pill.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFFFF;
+    }
+    .ctrl-select {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 800;
+      font-family: inherit;
+    }
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      cursor: pointer;
+      padding: 0 6px;
+    }
+
+    /* Note Editor Bar */
+    .note-editor-bar {
+      max-width: 780px;
+      margin: 18px auto 0;
+      padding: 14px 16px;
+      background: #FFFFFF;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 12px rgba(72, 50, 24, 0.04);
+    }
+    .note-input {
+      flex: 1;
+      min-width: 220px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      padding: 0 12px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--ink);
+    }
+
+    /* Report Sheet Container */
+    .stage {
+      max-width: 820px;
+      margin: 18px auto 56px;
+      padding: 0 16px;
+    }
+    .report-sheet {
+      background: var(--card-bg);
+      border: 2.5px solid var(--card-border);
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 16px 40px rgba(72, 50, 24, 0.09);
+    }
+
+    /* Hero Banner */
+    .rc-hero {
+      background: var(--card-header);
+      padding: 26px 28px 22px;
+      position: relative;
+      border-bottom: 2px solid var(--card-border);
+    }
+    .rc-hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .rc-kid-block {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .rc-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 22px;
+      background: #FFFFFF;
+      border: 3px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 8px 18px rgba(44, 38, 32, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 42px;
+      flex-shrink: 0;
+    }
+    .rc-title {
+      margin: 0 0 4px;
+      font-size: 25px;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+    }
+    .rc-sub {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--card-sub);
+    }
+    .rc-week-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1.5px solid var(--card-border);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .rc-award {
+      margin-top: 16px;
+      padding: 12px 18px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.5px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 4px 12px rgba(44, 38, 32, 0.05);
+    }
+    .rc-award-emoji { font-size: 32px; line-height: 1; }
+    .rc-award-title { font-size: 16px; font-weight: 900; color: var(--card-accent); }
+    .rc-award-sub { font-size: 13px; color: var(--ink-soft); font-weight: 600; margin-top: 2px; }
+
+    /* Body Sections */
+    .rc-body {
+      padding: 22px 26px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* KPI Row */
+    .rc-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 640px) {
+      .rc-kpis { grid-template-columns: repeat(2, 1fr); }
+      .rc-hero { padding: 20px 18px; }
+      .rc-body { padding: 18px; }
+    }
+    .rc-kpi {
+      background: var(--card-tile);
+      border: 1.5px solid var(--card-border);
+      border-radius: 18px;
+      padding: 14px 14px 12px;
+      text-align: center;
+    }
+    .rc-kpi-label { font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+    .rc-kpi-val { font-size: 28px; font-weight: 900; color: var(--ink); margin: 4px 0 2px; line-height: 1.1; }
+    .rc-kpi-sub { font-size: 11px; font-weight: 700; color: var(--card-accent); }
+
+    /* Two-column middle grid */
+    .rc-grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 680px) {
+      .rc-grid-2 { grid-template-columns: 1fr; }
+    }
+    .rc-box {
+      background: var(--card-tile);
+      border: 1.5px solid var(--card-border);
+      border-radius: 20px;
+      padding: 16px 18px;
+    }
+    .rc-box-title {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .rc-box-hint {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+
+    /* 7-day mini bars */
+    .rc-bars-svg { width: 100%; height: 136px; display: block; }
+
+    /* Trilingual stacked bar */
+    .tri-stack {
+      height: 16px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: #F1ECE4;
+      margin-bottom: 12px;
+    }
+    .tri-seg.yue { background: var(--yue); }
+    .tri-seg.zh  { background: var(--zh); }
+    .tri-seg.en  { background: var(--en); }
+    .tri-rows { display: flex; flex-direction: column; gap: 7px; }
+    .tri-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .tri-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      margin-right: 6px;
+    }
+    .tri-note {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      line-height: 1.45;
+    }
+
+    /* Domain pills */
+    .dom-chips {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+      gap: 8px;
+    }
+    .dom-chip {
+      padding: 9px 8px;
+      border-radius: 14px;
+      border: 1.5px solid var(--card-border);
+      background: var(--surface-soft);
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .dom-chip.active {
+      background: #FFFFFF;
+      border-color: var(--card-accent);
+      box-shadow: 0 3px 10px rgba(232, 106, 51, 0.08);
+    }
+    .dom-chip.dim { opacity: 0.55; }
+    .dom-chip-num { font-size: 11px; font-weight: 700; color: var(--ink-soft); margin-top: 3px; }
+
+    /* Favorites & Artwork */
+    .fav-list { display: flex; flex-direction: column; gap: 8px; }
+    .fav-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 13px;
+      background: var(--surface-soft);
+    }
+    .fav-rank { font-size: 14px; font-weight: 900; color: var(--card-accent); width: 24px; text-align: center; }
+    .fav-thumb { width: 46px; height: 34px; border-radius: 8px; object-fit: cover; flex-shrink: 0; background: #EFE5D6; }
+    .fav-emoji-box {
+      width: 46px; height: 34px; border-radius: 8px; background: #FFF4E3;
+      display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;
+    }
+    .fav-info { flex: 1; min-width: 0; }
+    .fav-name { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fav-meta { font-size: 11px; color: var(--ink-soft); font-weight: 600; }
+
+    .art-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .art-polaroid {
+      background: #FFFFFF;
+      border: 1.5px solid var(--card-border);
+      border-radius: 14px;
+      padding: 6px;
+      text-align: center;
+      box-shadow: 0 3px 10px rgba(44, 38, 32, 0.06);
+    }
+    .art-polaroid img {
+      width: 100%;
+      height: 92px;
+      object-fit: cover;
+      border-radius: 9px;
+      display: block;
+      background: #FAF5EC;
+    }
+    .art-polaroid-cap {
+      font-size: 11px;
+      font-weight: 800;
+      margin-top: 5px;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Garden & Coach Summary */
+    .garden-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #EDF9F0, #FFFDF2);
+      border: 1.5px solid #BFE0C9;
+    }
+    .coach-card {
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #FFF8EC, #FFF2E2);
+      border: 1.5px solid #F2D2A9;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 680px) { .tips-grid { grid-template-columns: 1fr; } }
+    .tip-item {
+      padding: 12px 13px;
+      border-radius: 15px;
+      background: var(--card-tile);
+      border: 1.5px solid var(--card-border);
+    }
+    .tip-head { font-size: 13px; font-weight: 900; margin-bottom: 4px; }
+    .tip-body { font-size: 12px; color: var(--ink-soft); line-height: 1.5; font-weight: 600; }
+
+    /* Parent Blessing */
+    .blessing-box {
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: #FFFBF4;
+      border: 2px dashed var(--card-accent);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .blessing-text {
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    .rc-footer {
+      padding: 12px 26px 16px;
+      border-top: 1.5px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* PIN Gate & PNG Preview Modal */
+    .hidden { display: none !important; }
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: rgba(44, 38, 32, 0.58);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: #FFFFFF;
+      border-radius: 26px;
+      padding: 24px 22px;
+      text-align: center;
+      border: 2px solid var(--border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .pin-input {
+      width: 180px;
+      height: 52px;
+      text-align: center;
+      letter-spacing: 10px;
+      font-size: 25px;
+      font-weight: 900;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--bg);
+      margin: 14px 0;
+    }
+    .png-preview-img {
+      width: 100%;
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      margin: 12px 0;
+      display: block;
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      background: #2C2620;
+      color: #FFFFFF;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      z-index: 400;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+    }
+
+    /* Print A4 Single-Page Layout */
+    @page {
+      size: A4 portrait;
+      margin: 8mm;
+    }
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print { display: none !important; }
+      .stage { max-width: 100%; margin: 0; padding: 0; }
+      .report-sheet {
+        box-shadow: none !important;
+        border-radius: 18px !important;
+        border-width: 2px !important;
+      }
+      .rc-hero { padding: 16px 20px 14px; }
+      .rc-body { padding: 14px 20px 16px; gap: 11px; }
+      .rc-avatar { width: 56px; height: 56px; font-size: 32px; }
+      .rc-title { font-size: 20px; }
+      .rc-kpi { padding: 10px 8px; }
+      .rc-kpi-val { font-size: 22px; }
+      .rc-box { padding: 12px 14px; }
+      .rc-bars-svg { height: 112px; }
+      .rc-footer { padding: 10px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="toolbar no-print">
+    <div class="toolbar-inner">
+      <div class="tb-row">
+        <div class="tb-brand">
+          <img src="./icon.svg" alt="小书屋">
+          <span>💌 家长成长周报卡</span>
+        </div>
+        <div class="tb-actions">
+          <a class="btn" href="/dashboard">❮ 返回家长看板</a>
+          <button class="btn" id="btnCopyWechat" type="button">📋 复制微信文字版</button>
+          <button class="btn btn-teal" id="btnPrintReport" type="button">🖨️ 打印 A4 / PDF</button>
+          <button class="btn btn-primary" id="btnExportPng" type="button">🖼️ 保存高清分享图 (PNG)</button>
+        </div>
+      </div>
+
+      <div class="ctrl-strip">
+        <select class="ctrl-select" id="childSelect" aria-label="选择小朋友"></select>
+
+        <div class="pill-group" id="periodPills">
+          <button class="pill active" data-mode="rolling" data-offset="0" type="button">近 7 天</button>
+          <button class="pill" data-mode="calendar" data-offset="0" type="button">本周</button>
+          <button class="pill" data-mode="calendar" data-offset="-1" type="button">上周</button>
+          <button class="pill" data-mode="calendar" data-offset="-2" type="button">2 周前</button>
+          <button class="pill" data-mode="calendar" data-offset="-3" type="button">3 周前</button>
+        </div>
+
+        <div class="pill-group" id="themePills" style="margin-left:auto;">
+          <button class="pill active" data-theme="cream" type="button">☀️ 暖阳奶油</button>
+          <button class="pill" data-theme="forest" type="button">🌿 森林小树</button>
+          <button class="pill" data-theme="starlight" type="button">🌙 星空绘本</button>
+        </div>
+
+        <label class="toggle-label">
+          <input type="checkbox" id="hideAgeCheck"> 🙈 隐藏年龄（分享朋友圈保护隐私）
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <div class="note-editor-bar no-print">
+    <span style="font-size:13px;font-weight:900;">✍️ 爸妈本周寄语：</span>
+    <input class="note-input" id="parentNoteInput" maxlength="180" placeholder="写一句夸夸或回忆，会直接印在高清周报卡上（如：宝贝这周主动用粤语讲熊猫的故事！）">
+    <button class="btn btn-primary" id="btnSaveNote" type="button">💾 保存寄语</button>
+  </div>
+
+  <main class="stage">
+    <article class="report-sheet" id="reportSheet" data-theme="cream">
+      <div class="rc-hero">
+        <div class="rc-hero-top">
+          <div class="rc-kid-block">
+            <div class="rc-avatar" id="rcAvatar">🐼</div>
+            <div>
+              <h1 class="rc-title" id="rcTitle">加载成长周报中...</h1>
+              <p class="rc-sub" id="rcSub">三语家庭启蒙成长纪念卡</p>
+            </div>
+          </div>
+          <div class="rc-week-tag" id="rcWeekTag">📅 --</div>
+        </div>
+        <div class="rc-award" id="rcAward">
+          <div class="rc-award-emoji" id="rcAwardEmoji">🌈</div>
+          <div>
+            <div class="rc-award-title" id="rcAwardTitle">本周成长勋章</div>
+            <div class="rc-award-sub" id="rcAwardSub">正在汇总本周阅读与探索足迹...</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rc-body">
+        <div class="rc-kpis">
+          <div class="rc-kpi">
+            <div class="rc-kpi-label">听读探索时长</div>
+            <div class="rc-kpi-val" id="kpiMin">--</div>
+            <div class="rc-kpi-sub" id="kpiMinSub">分钟</div>
+          </div>
+          <div class="rc-kpi">
+            <div class="rc-kpi-label">活跃天数</div>
+            <div class="rc-kpi-val" id="kpiDays">--</div>
+            <div class="rc-kpi-sub" id="kpiDaysSub">连续打卡 -- 天</div>
+          </div>
+          <div class="rc-kpi">
+            <div class="rc-kpi-label">完成探索</div>
+            <div class="rc-kpi-val" id="kpiComp">--</div>
+            <div class="rc-kpi-sub" id="kpiCompSub">读完 -- 本绘本</div>
+          </div>
+          <div class="rc-kpi">
+            <div class="rc-kpi-label">成长小树</div>
+            <div class="rc-kpi-val" id="kpiTree">--</div>
+            <div class="rc-kpi-sub" id="kpiTreeSub">贴纸 --/--</div>
+          </div>
+        </div>
+
+        <div class="rc-grid-2">
+          <div class="rc-box">
+            <h2 class="rc-box-title">
+              <span>📈 每日陪伴节奏（分钟）</span>
+              <span class="rc-box-hint" id="rcPagesHint">翻阅 -- 页</span>
+            </h2>
+            <div id="rcDailyBars"></div>
+          </div>
+          <div class="rc-box">
+            <h2 class="rc-box-title">
+              <span>🗣️ 三语沉浸分布</span>
+              <span class="rc-box-hint">粤 · 普 · 英</span>
+            </h2>
+            <div class="tri-stack" id="rcTriStack"></div>
+            <div class="tri-rows" id="rcTriRows"></div>
+            <div class="tri-note" id="rcLangNote"></div>
+          </div>
+        </div>
+
+        <div class="rc-box">
+          <h2 class="rc-box-title">
+            <span>🧭 七大成长领域足迹</span>
+            <span class="rc-box-hint" id="rcDomainsHint">已探索 --/7 个领域</span>
+          </h2>
+          <div class="dom-chips" id="rcDomains"></div>
+        </div>
+
+        <div class="rc-grid-2" id="rcMediaRow">
+          <div class="rc-box">
+            <h2 class="rc-box-title">
+              <span>⭐ 本周最爱绘本与活动</span>
+              <span class="rc-box-hint">Top 3</span>
+            </h2>
+            <div class="fav-list" id="rcTopBooks"></div>
+          </div>
+          <div class="rc-box">
+            <h2 class="rc-box-title">
+              <span>🎨 本周画作与花园收获</span>
+              <span class="rc-box-hint" id="rcArtHint">画作 -- 幅</span>
+            </h2>
+            <div class="garden-strip" id="rcGardenStrip"></div>
+            <div class="art-gallery" id="rcArtGallery"></div>
+          </div>
+        </div>
+
+        <div class="coach-card" id="rcCoachSummary"></div>
+
+        <div class="tips-grid" id="rcTipsGrid"></div>
+
+        <div class="blessing-box hidden" id="rcBlessingBox">
+          <div style="font-size:24px;line-height:1;">💌</div>
+          <div>
+            <div style="font-size:12px;font-weight:900;color:var(--card-accent);margin-bottom:3px;">爸妈本周悄悄话</div>
+            <div class="blessing-text" id="rcBlessingText"></div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="rc-footer">
+        <span>📚 小书屋 · 家庭三语学习与成长周报</span>
+        <span id="rcFooterDate">零焦虑 · 温和陪伴 · 每天 10–15 分钟</span>
+      </footer>
+    </article>
+  </main>
+
+  <!-- 家长 PIN 解锁弹层 -->
+  <div class="modal-mask hidden" id="pinGate">
+    <form class="modal-card" id="pinUnlockForm" style="max-width:360px;">
+      <div style="font-size:38px;">🔒</div>
+      <h2 style="margin:6px 0 4px;">请输入家长 PIN 码</h2>
+      <p style="margin:0;font-size:13px;color:var(--ink-soft);">解锁查看并导出宝贝的成长周报卡</p>
+      <input class="pin-input" id="pinUnlockInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••" required>
+      <div id="pinErr" style="color:#C62828;font-size:13px;font-weight:700;min-height:20px;margin-bottom:8px;"></div>
+      <div style="display:flex;gap:10px;justify-content:center;">
+        <a class="btn" href="/dashboard">回看板</a>
+        <button class="btn btn-primary" type="submit">解锁进入</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- PNG 生成预览弹层（方便手机长按保存或直接下载） -->
+  <div class="modal-mask hidden no-print" id="pngPreviewModal">
+    <div class="modal-card" style="max-width:460px;">
+      <h3 style="margin:0 0 4px;font-size:18px;font-weight:900;">🎉 高清成长周报卡已生成</h3>
+      <p style="margin:0;font-size:12px;color:var(--ink-soft);">电脑端已自动开始下载；手机/平板可直接长按下方图片保存到相册，发给家人群！</p>
+      <img id="pngPreviewImg" class="png-preview-img" alt="成长周报卡预览">
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <a id="pngDownloadLink" class="btn btn-primary" download="weekly-report.png" href="#">⬇ 再次下载 PNG</a>
+        <button class="btn" id="btnClosePngModal" type="button">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden no-print" id="toast"></div>
+
+  <script>
+    (function () {
+      var curChildId = '';
+      var curMode = 'rolling';
+      var curOffset = 0;
+      var curTheme = 'cream';
+      var hideAge = false;
+      var reportData = null;
+
+      // Read query params (?child_id=...)
+      try {
+        var qs = window.location.search.replace(/^\?/, '').split('&');
+        for (var i = 0; i < qs.length; i++) {
+          var kv = qs[i].split('=');
+          if (kv[0] === 'child_id' && kv[1] && kv[1] !== 'all') {
+            curChildId = decodeURIComponent(kv[1]);
+          }
+        }
+      } catch (e) {}
+
+      function esc(s) {
+        return String(s || '').replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+
+      function toast(msg) {
+        var el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        setTimeout(function () { el.classList.add('hidden'); }, 2400);
+      }
+
+      function showPinGate() {
+        document.getElementById('pinGate').classList.remove('hidden');
+        setTimeout(function () {
+          var inp = document.getElementById('pinUnlockInput');
+          if (inp) inp.focus();
+        }, 60);
+      }
+
+      function langShort(l) {
+        return l === 'yue' ? '粵語' : (l === 'zh' ? '普通话' : 'English');
+      }
+
+      function fetchReport() {
+        var url = '/api/admin/weekly-report?mode=' + encodeURIComponent(curMode) + '&week_offset=' + encodeURIComponent(String(curOffset));
+        if (curChildId) url += '&child_id=' + encodeURIComponent(curChildId);
+        fetch(url)
+          .then(function (r) {
+            if (r.status === 401) { window.location.href = '/login?next=/report'; return null; }
+            if (r.status === 403) { showPinGate(); return null; }
+            return r.json();
+          })
+          .then(function (data) {
+            if (!data) return;
+            reportData = data;
+            if (data.child && data.child.id) curChildId = data.child.id;
+            renderChildSelector(data.children || [], curChildId);
+            var noteInp = document.getElementById('parentNoteInput');
+            if (noteInp) noteInp.value = data.parent_note || '';
+            renderCard(data);
+          })
+          .catch(function () { toast('加载周报失败，请稍后重试'); });
+      }
+
+      function renderChildSelector(kids, activeId) {
+        var sel = document.getElementById('childSelect');
+        if (!sel) return;
+        sel.innerHTML = kids.map(function (k) {
+          return '<option value="' + esc(k.id) + '"' + (k.id === activeId ? ' selected' : '') + '>'
+            + esc((k.avatar || '🐼') + ' ' + (k.name || '宝贝')) + '</option>';
+        }).join('');
+      }
+
+      function renderCard(d) {
+        var kid = d.child || {};
+        var per = d.period || {};
+        var hi = d.highlights || {};
+        var aw = d.award || {};
+        var g = d.garden || {};
+
+        document.getElementById('rcAvatar').textContent = kid.avatar || '🐼';
+        document.getElementById('rcTitle').textContent = (kid.name || '宝贝') + '的' + (per.title || '成长周报');
+        var agePart = (!hideAge && kid.age_years) ? (kid.age_years + ' 岁 · ') : '';
+        document.getElementById('rcSub').textContent = agePart + '三语家庭启蒙成长纪念卡 · ' + (per.iso_week || '');
+        document.getElementById('rcWeekTag').textContent = '📅 ' + (per.date_range || '');
+
+        document.getElementById('rcAwardEmoji').textContent = aw.emoji || '🌈';
+        document.getElementById('rcAwardTitle').textContent = '本周勋章：' + (aw.title || '快乐成长小嫩芽');
+        document.getElementById('rcAwardSub').textContent = aw.subtitle || '';
+
+        // KPIs
+        document.getElementById('kpiMin').textContent = hi.total_minutes || 0;
+        var deltaText = '分钟';
+        if (hi.prev_total_minutes > 0 && hi.delta_minutes > 0) {
+          deltaText = '分钟 · 较前周 +' + hi.delta_minutes;
+        } else if (hi.audio_plays > 0) {
+          deltaText = '分钟 · 听读 ' + hi.audio_plays + ' 次';
+        }
+        document.getElementById('kpiMinSub').textContent = deltaText;
+
+        document.getElementById('kpiDays').textContent = (hi.active_days || 0) + '/7';
+        document.getElementById('kpiDaysSub').textContent = '连续打卡 ' + (hi.streak_days || 0) + ' 天';
+
+        document.getElementById('kpiComp').textContent = hi.total_completions || 0;
+        document.getElementById('kpiCompSub').textContent = '读完 ' + (hi.books_completed || 0) + ' 本绘本';
+
+        var stageLabel = (g.stage_label && g.stage_label.zh) || '小种子';
+        document.getElementById('kpiTree').textContent = (g.stage_emoji || '🌱') + ' ' + stageLabel;
+        document.getElementById('kpiTreeSub').textContent = '贴纸 ' + (g.unlocked_count || 0) + '/' + (g.total_stickers || 20) + ' · ' + (g.tree_xp || 0) + ' XP';
+
+        // 7-day SVG bar chart
+        document.getElementById('rcPagesHint').textContent = '翻阅 ' + (hi.pages_read || 0) + ' 页';
+        renderDailyBarsSvg(d.daily_bars || []);
+
+        // Trilingual stacked bar
+        var langs = d.languages || {};
+        var order = [
+          { k: 'yue', name: '粵語 (Cantonese)', color: '#E86A33' },
+          { k: 'zh',  name: '普通话 (Mandarin)', color: '#E5A124' },
+          { k: 'en',  name: 'English (英语)', color: '#2A8C7A' }
+        ];
+        var stackHtml = '';
+        var rowsHtml = '';
+        order.forEach(function (o) {
+          var item = langs[o.k] || { minutes: 0, pages: 0, pct: 0 };
+          if (item.pct > 0) {
+            stackHtml += '<div class="tri-seg ' + o.k + '" style="width:' + item.pct + '%"></div>';
+          }
+          rowsHtml += '<div class="tri-row">'
+            + '<span><span class="tri-dot" style="background:' + o.color + ';"></span>' + o.name + '</span>'
+            + '<span>' + item.minutes + ' 分钟 · ' + item.pct + '%</span>'
+            + '</div>';
+        });
+        document.getElementById('rcTriStack').innerHTML = stackHtml || '<div style="width:100%;background:#EFE5D6;"></div>';
+        document.getElementById('rcTriRows').innerHTML = rowsHtml;
+        document.getElementById('rcLangNote').textContent = d.lang_balance_text || '';
+
+        // 7 domains
+        document.getElementById('rcDomainsHint').textContent = '本周探索 ' + (hi.active_domains || 0) + '/7 个领域';
+        var doms = d.domains || [];
+        document.getElementById('rcDomains').innerHTML = doms.map(function (dm) {
+          var isAct = (dm.events > 0 || dm.completions > 0);
+          return '<div class="dom-chip ' + (isAct ? 'active' : 'dim') + '">'
+            + '<div style="font-size:18px;margin-bottom:2px;">' + esc(dm.emoji) + '</div>'
+            + '<div>' + esc(dm.label) + '</div>'
+            + '<div class="dom-chip-num">' + (isAct ? (dm.completions > 0 ? (dm.completions + ' 次完成') : (dm.minutes + ' 分钟')) : '待解锁') + '</div>'
+            + '</div>';
+        }).join('');
+
+        // Top 3 books
+        var topBooks = d.top_books || [];
+        var topEl = document.getElementById('rcTopBooks');
+        if (!topBooks.length) {
+          topEl.innerHTML = '<div style="font-size:13px;color:var(--ink-soft);padding:12px 4px;">这周还没有翻开绘本，今晚挑一本轻松读 5 分钟吧！</div>';
+        } else {
+          topEl.innerHTML = topBooks.map(function (b, idx) {
+            var thumb = b.cover
+              ? '<img class="fav-thumb" src="/' + esc(b.cover.replace(/^\/+/, '')) + '" alt="">'
+              : '<div class="fav-emoji-box">' + esc(b.emoji || '📖') + '</div>';
+            var lstr = (b.langs || []).map(langShort).join(' / ');
+            return '<div class="fav-row">'
+              + '<div class="fav-rank">#' + (idx + 1) + '</div>'
+              + thumb
+              + '<div class="fav-info">'
+              + '<div class="fav-name">' + esc(b.title) + '</div>'
+              + '<div class="fav-meta">' + b.minutes + ' 分钟 · 完成 ' + b.completions + ' 次' + (lstr ? (' · ' + esc(lstr)) : '') + '</div>'
+              + '</div></div>';
+          }).join('');
+        }
+
+        // Garden & Artworks
+        var creations = d.creations || [];
+        document.getElementById('rcArtHint').textContent = '本周画作 ' + creations.length + ' 幅 · 累计 ' + (hi.total_creations || 0) + ' 幅';
+        var stickerRow = (g.unlocked_emojis || []).join(' ');
+        document.getElementById('rcGardenStrip').innerHTML =
+          '<div><div style="font-size:13px;font-weight:900;color:#235747;">' + esc((g.stage_emoji || '🌱') + ' 花园状态：' + stageLabel) + '</div>'
+          + '<div style="font-size:11px;color:#477363;font-weight:700;margin-top:2px;">露珠 ' + (g.water_drops || 0) + ' 滴 · 熟练掌握 ' + (hi.mastered_skills || 0) + ' 项技能</div></div>'
+          + '<div style="font-size:18px;letter-spacing:2px;">' + esc(stickerRow || '🐼 ☀️') + '</div>';
+
+        var artEl = document.getElementById('rcArtGallery');
+        if (!creations.length) {
+          artEl.innerHTML = '<div style="font-size:12px;color:var(--ink-soft);padding:8px 2px;">🎨 在「小小画室」保存的画作会自动展示在周报卡上，留作珍贵童年纪念！</div>';
+        } else {
+          artEl.innerHTML = creations.map(function (c) {
+            return '<div class="art-polaroid">'
+              + '<img src="' + esc(c.image_url) + '" alt="' + esc(c.title) + '">'
+              + '<div class="art-polaroid-cap">' + esc(c.title) + ' · ' + esc(c.created_date) + '</div>'
+              + '</div>';
+          }).join('');
+        }
+
+        // Coach summary & Tips
+        document.getElementById('rcCoachSummary').textContent = '💡 ' + (d.coach_summary || '');
+        var tips = d.next_week_tips || [];
+        document.getElementById('rcTipsGrid').innerHTML = tips.map(function (t) {
+          return '<div class="tip-item">'
+            + '<div class="tip-head">' + esc((t.icon || '✨') + ' ' + (t.title || '')) + '</div>'
+            + '<div class="tip-body">' + esc(t.detail || '') + '</div>'
+            + '</div>';
+        }).join('');
+
+        // Parent blessing
+        updateBlessingPreview();
+        document.getElementById('rcFooterDate').textContent = '周次 ' + (per.iso_week || '') + ' · 零焦虑温和陪伴';
+      }
+
+      function renderDailyBarsSvg(bars) {
+        var box = document.getElementById('rcDailyBars');
+        if (!bars.length) { box.innerHTML = ''; return; }
+        var maxV = 5;
+        bars.forEach(function (b) { if (b.minutes > maxV) maxV = b.minutes; });
+        var W = 380, H = 136, padL = 10, padR = 10, padT = 22, padB = 34;
+        var plotW = W - padL - padR;
+        var plotH = H - padT - padB;
+        var step = plotW / bars.length;
+        var bw = 28;
+        var accent = curTheme === 'forest' ? '#2A8C7A' : (curTheme === 'starlight' ? '#4E5EA8' : '#E86A33');
+        var svg = '<svg class="rc-bars-svg" viewBox="0 0 ' + W + ' ' + H + '">';
+        svg += '<line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '" stroke="#EAE0D2" stroke-width="1.5"/>';
+        bars.forEach(function (b, i) {
+          var h = b.minutes > 0 ? Math.max(8, Math.round((b.minutes / maxV) * plotH)) : 4;
+          var x = padL + i * step + (step - bw) / 2;
+          var y = padT + plotH - h;
+          var fill = b.minutes > 0 ? accent : (b.is_future ? '#F4EFE7' : '#E9DFD1');
+          svg += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw + '" height="' + h + '" rx="7" fill="' + fill + '"/>';
+          if (b.minutes > 0) {
+            svg += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (y - 5).toFixed(1) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#2C2620">' + b.minutes + '</text>';
+          }
+          svg += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (padT + plotH + 15) + '" text-anchor="middle" font-size="11" font-weight="' + (b.is_today ? '900' : '700') + '" fill="' + (b.is_today ? accent : '#6E6256') + '">' + esc(b.weekday) + '</text>';
+          svg += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (padT + plotH + 28) + '" text-anchor="middle" font-size="9.5" fill="#9A8C7D">' + esc(b.label) + '</text>';
+        });
+        svg += '</svg>';
+        box.innerHTML = svg;
+      }
+
+      function updateBlessingPreview() {
+        var val = (document.getElementById('parentNoteInput').value || '').trim();
+        var box = document.getElementById('rcBlessingBox');
+        var txt = document.getElementById('rcBlessingText');
+        if (val) {
+          txt.textContent = val;
+          box.classList.remove('hidden');
+        } else {
+          box.classList.add('hidden');
+        }
+      }
+
+      // ==================== Pure ES5 High-DPI Canvas PNG Generator ====================
+
+      function roundRectPath(ctx, x, y, w, h, r) {
+        var rr = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rr);
+        ctx.arcTo(x + w, y + h, x, y + h, rr);
+        ctx.arcTo(x, y + h, x, y, rr);
+        ctx.arcTo(x, y, x + w, y, rr);
+        ctx.closePath();
+      }
+
+      function drawWrappedText(ctx, text, x, y, maxW, lineH, maxLines) {
+        var chars = String(text || '').split('');
+        var line = '';
+        var lines = [];
+        for (var i = 0; i < chars.length; i++) {
+          var test = line + chars[i];
+          if (ctx.measureText(test).width > maxW && line.length > 0) {
+            lines.push(line);
+            line = chars[i];
+            if (maxLines && lines.length >= maxLines) break;
+          } else {
+            line = test;
+          }
+        }
+        if (line && (!maxLines || lines.length < maxLines)) {
+          lines.push(line);
+        } else if (maxLines && lines.length === maxLines && chars.length > 0) {
+          var last = lines[maxLines - 1];
+          if (last.length > 2) lines[maxLines - 1] = last.slice(0, -1) + '…';
+        }
+        for (var j = 0; j < lines.length; j++) {
+          ctx.fillText(lines[j], x, y + j * lineH);
+        }
+        return y + lines.length * lineH;
+      }
+
+      function loadOptionalImage(url, cb) {
+        if (!url) { cb(null); return; }
+        var img = new Image();
+        img.crossOrigin = 'anonymous';
+        var done = false;
+        var timer = setTimeout(function () { if (!done) { done = true; cb(null); } }, 3500);
+        img.onload = function () { if (!done) { done = true; clearTimeout(timer); cb(img); } };
+        img.onerror = function () { if (!done) { done = true; clearTimeout(timer); cb(null); } };
+        img.src = url;
+      }
+
+      function buildPosterPng(d, artImg) {
+        var themeCfg = {
+          cream: {
+            outerBg: '#F6F1E7', cardBg: '#FFFDF8', border: '#EDD7BC',
+            headA: '#FFF3E0', headB: '#FDE0BC', headInk: '#2C2620', headSub: '#6E6256',
+            accent: '#E86A33', softBg: '#FBF6EE'
+          },
+          forest: {
+            outerBg: '#ECF5EE', cardBg: '#F7FBF7', border: '#BFE0C9',
+            headA: '#E3F5E9', headB: '#CEEEDB', headInk: '#1D4234', headSub: '#477363',
+            accent: '#2A8C7A', softBg: '#EFF8F1'
+          },
+          starlight: {
+            outerBg: '#EAEBF5', cardBg: '#F8F7FC', border: '#D2D5EB',
+            headA: '#273257', headB: '#4A5B96', headInk: '#FFFFFF', headSub: '#DCE2FA',
+            accent: '#4E5EA8', softBg: '#F0F1FA'
+          }
+        }[curTheme];
+
+        var noteText = (document.getElementById('parentNoteInput').value || '').trim();
+        var hasArt = !!artImg;
+        var W = 1080;
+        var H = 1520 + (noteText ? 120 : 0) + (hasArt ? 140 : 0);
+
+        var canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        var ctx = canvas.getContext('2d');
+        var FONT = '-apple-system, BlinkMacSystemFont, "PingFang SC", "PingFang HK", "Microsoft YaHei", sans-serif';
+
+        // Outer background
+        ctx.fillStyle = themeCfg.outerBg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Main card container
+        var mx = 42, my = 40, cw = W - mx * 2, ch = H - my * 2;
+        roundRectPath(ctx, mx, my, cw, ch, 36);
+        ctx.fillStyle = themeCfg.cardBg;
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = themeCfg.border;
+        ctx.stroke();
+
+        // Clip inside card for hero gradient
+        ctx.save();
+        roundRectPath(ctx, mx, my, cw, ch, 36);
+        ctx.clip();
+
+        var heroH = 290;
+        var grad = ctx.createLinearGradient(mx, my, mx + cw, my + heroH);
+        grad.addColorStop(0, themeCfg.headA);
+        grad.addColorStop(1, themeCfg.headB);
+        ctx.fillStyle = grad;
+        ctx.fillRect(mx, my, cw, heroH);
+
+        // Decorative soft circles in hero
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.beginPath(); ctx.arc(mx + cw - 80, my + 55, 95, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(mx + cw - 210, my + 240, 62, 0, Math.PI * 2); ctx.fill();
+
+        var kid = d.child || {};
+        var per = d.period || {};
+        var hi = d.highlights || {};
+        var aw = d.award || {};
+        var g = d.garden || {};
+
+        // Avatar badge
+        roundRectPath(ctx, mx + 44, my + 42, 108, 108, 28);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.font = '62px ' + FONT;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(kid.avatar || '🐼', mx + 98, my + 100);
+
+        // Title & Subtitle
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = themeCfg.headInk;
+        ctx.font = '900 40px ' + FONT;
+        ctx.fillText((kid.name || '宝贝') + '的' + (per.title || '成长周报'), mx + 174, my + 90);
+
+        ctx.fillStyle = themeCfg.headSub;
+        ctx.font = '700 22px ' + FONT;
+        var ageLabel = (!hideAge && kid.age_years) ? (kid.age_years + ' 岁 · ') : '';
+        ctx.fillText(ageLabel + (per.date_range || '') + ' · ' + (per.iso_week || ''), mx + 174, my + 132);
+
+        // Weekly Award Pill
+        roundRectPath(ctx, mx + 44, my + 176, cw - 88, 86, 22);
+        ctx.fillStyle = 'rgba(255,255,255,0.94)';
+        ctx.fill();
+        ctx.font = '42px ' + FONT;
+        ctx.fillText(aw.emoji || '🌈', mx + 70, my + 233);
+        ctx.fillStyle = themeCfg.accent;
+        ctx.font = '900 26px ' + FONT;
+        ctx.fillText('本周勋章：' + (aw.title || '快乐成长小嫩芽'), mx + 132, my + 214);
+        ctx.fillStyle = '#6E6256';
+        ctx.font = '600 20px ' + FONT;
+        ctx.fillText(aw.subtitle || '', mx + 132, my + 246);
+
+        ctx.restore();
+
+        // Divider under hero
+        ctx.beginPath();
+        ctx.moveTo(mx, my + heroH);
+        ctx.lineTo(mx + cw, my + heroH);
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = themeCfg.border;
+        ctx.stroke();
+
+        var curY = my + heroH + 34;
+        var padX = mx + 40;
+        var innerW = cw - 80;
+
+        // 4 KPI Tiles
+        var kpiGap = 18;
+        var kpiW = (innerW - kpiGap * 3) / 4;
+        var kpiH = 132;
+        var stageZh = (g.stage_label && g.stage_label.zh) || '小种子';
+        var kpis = [
+          { label: '听读探索', val: String(hi.total_minutes || 0) + ' 分', sub: hi.delta_minutes > 0 && hi.prev_total_minutes > 0 ? ('较前周 +' + hi.delta_minutes + '分') : ('翻阅 ' + (hi.pages_read || 0) + ' 页') },
+          { label: '活跃天数', val: String(hi.active_days || 0) + '/7 天', sub: '连续打卡 ' + (hi.streak_days || 0) + ' 天' },
+          { label: '完成探索', val: String(hi.total_completions || 0) + ' 次', sub: '读完 ' + (hi.books_completed || 0) + ' 本绘本' },
+          { label: '成长小树', val: (g.stage_emoji || '🌱') + ' ' + stageZh, sub: '贴纸 ' + (g.unlocked_count || 0) + '/' + (g.total_stickers || 20) }
+        ];
+        for (var k = 0; k < kpis.length; k++) {
+          var kx = padX + k * (kpiW + kpiGap);
+          roundRectPath(ctx, kx, curY, kpiW, kpiH, 22);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = themeCfg.border;
+          ctx.stroke();
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#6E6256';
+          ctx.font = '700 20px ' + FONT;
+          ctx.fillText(kpis[k].label, kx + kpiW / 2, curY + 34);
+          ctx.fillStyle = '#2C2620';
+          ctx.font = '900 ' + (k === 3 ? '24px ' : '34px ') + FONT;
+          ctx.fillText(kpis[k].val, kx + kpiW / 2, curY + 80);
+          ctx.fillStyle = themeCfg.accent;
+          ctx.font = '700 18px ' + FONT;
+          ctx.fillText(kpis[k].sub, kx + kpiW / 2, curY + 112);
+        }
+        ctx.textAlign = 'left';
+        curY += kpiH + 26;
+
+        // Middle Row: 7-Day Bar Chart (Left) + Trilingual Breakdown (Right)
+        var boxGap = 22;
+        var leftW = Math.round(innerW * 0.52);
+        var rightW = innerW - leftW - boxGap;
+        var midH = 264;
+
+        // Left box: 7-day bars
+        roundRectPath(ctx, padX, curY, leftW, midH, 24);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.strokeStyle = themeCfg.border;
+        ctx.stroke();
+        ctx.fillStyle = '#2C2620';
+        ctx.font = '900 24px ' + FONT;
+        ctx.fillText('📈 每日陪伴节奏（分钟）', padX + 24, curY + 42);
+
+        var bars = d.daily_bars || [];
+        var maxV = 5;
+        for (var bi = 0; bi < bars.length; bi++) {
+          if (bars[bi].minutes > maxV) maxV = bars[bi].minutes;
+        }
+        var chartX = padX + 26, chartY = curY + 74, chartW = leftW - 52, chartH = 132;
+        ctx.beginPath();
+        ctx.moveTo(chartX, chartY + chartH);
+        ctx.lineTo(chartX + chartW, chartY + chartH);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#EAE0D2';
+        ctx.stroke();
+        var step = chartW / Math.max(1, bars.length);
+        var bw = 34;
+        for (var bj = 0; bj < bars.length; bj++) {
+          var b = bars[bj];
+          var bh = b.minutes > 0 ? Math.max(12, Math.round((b.minutes / maxV) * (chartH - 18))) : 6;
+          var bx = chartX + bj * step + (step - bw) / 2;
+          var by = chartY + chartH - bh;
+          roundRectPath(ctx, bx, by, bw, bh, 8);
+          ctx.fillStyle = b.minutes > 0 ? themeCfg.accent : '#EAE0D2';
+          ctx.fill();
+          ctx.textAlign = 'center';
+          if (b.minutes > 0) {
+            ctx.fillStyle = '#2C2620';
+            ctx.font = '800 17px ' + FONT;
+            ctx.fillText(String(b.minutes), bx + bw / 2, by - 7);
+          }
+          ctx.fillStyle = b.is_today ? themeCfg.accent : '#6E6256';
+          ctx.font = '700 17px ' + FONT;
+          ctx.fillText(b.weekday, bx + bw / 2, chartY + chartH + 28);
+        }
+        ctx.textAlign = 'left';
+
+        // Right box: Trilingual breakdown
+        var rx = padX + leftW + boxGap;
+        roundRectPath(ctx, rx, curY, rightW, midH, 24);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.strokeStyle = themeCfg.border;
+        ctx.stroke();
+        ctx.fillStyle = '#2C2620';
+        ctx.font = '900 24px ' + FONT;
+        ctx.fillText('🗣️ 三语沉浸分布', rx + 24, curY + 42);
+
+        var langs = d.languages || {};
+        var ldefs = [
+          { k: 'yue', name: '粵語', color: '#E86A33' },
+          { k: 'zh',  name: '普通话', color: '#E5A124' },
+          { k: 'en',  name: 'English', color: '#2A8C7A' }
+        ];
+        // Stacked pill
+        var sx = rx + 24, sy = curY + 62, sw = rightW - 48, sh = 22;
+        ctx.save();
+        roundRectPath(ctx, sx, sy, sw, sh, 11);
+        ctx.clip();
+        ctx.fillStyle = '#EFE5D6';
+        ctx.fillRect(sx, sy, sw, sh);
+        var accX = sx;
+        for (var li = 0; li < ldefs.length; li++) {
+          var litem = langs[ldefs[li].k] || { pct: 0 };
+          var segW = Math.round((litem.pct / 100) * sw);
+          if (segW > 0) {
+            ctx.fillStyle = ldefs[li].color;
+            ctx.fillRect(accX, sy, segW + 1, sh);
+            accX += segW;
+          }
+        }
+        ctx.restore();
+
+        for (var lj = 0; lj < ldefs.length; lj++) {
+          var lo = ldefs[lj];
+          var ld = langs[lo.k] || { minutes: 0, pct: 0 };
+          var rowY = curY + 122 + lj * 36;
+          ctx.beginPath();
+          ctx.arc(rx + 32, rowY - 7, 7, 0, Math.PI * 2);
+          ctx.fillStyle = lo.color;
+          ctx.fill();
+          ctx.fillStyle = '#2C2620';
+          ctx.font = '800 21px ' + FONT;
+          ctx.fillText(lo.name, rx + 48, rowY);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#6E6256';
+          ctx.font = '700 20px ' + FONT;
+          ctx.fillText(ld.minutes + ' 分钟 · ' + ld.pct + '%', rx + rightW - 24, rowY);
+          ctx.textAlign = 'left';
+        }
+        ctx.fillStyle = '#6E6256';
+        ctx.font = '600 16px ' + FONT;
+        drawWrappedText(ctx, d.lang_balance_text || '', rx + 24, curY + 234, rightW - 48, 22, 1);
+
+        curY += midH + 24;
+
+        // 7-Domain Growth Row
+        var domH = 152;
+        roundRectPath(ctx, padX, curY, innerW, domH, 24);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.strokeStyle = themeCfg.border;
+        ctx.stroke();
+        ctx.fillStyle = '#2C2620';
+        ctx.font = '900 23px ' + FONT;
+        ctx.fillText('🧭 七大成长领域足迹（本周点亮 ' + (hi.active_domains || 0) + '/7）', padX + 24, curY + 38);
+
+        var doms = d.domains || [];
+        var dGap = 10;
+        var dW = (innerW - 48 - dGap * 6) / 7;
+        for (var di = 0; di < doms.length && di < 7; di++) {
+          var dm = doms[di];
+          var dx = padX + 24 + di * (dW + dGap);
+          var dy = curY + 54;
+          var isAct = (dm.events > 0 || dm.completions > 0);
+          roundRectPath(ctx, dx, dy, dW, 80, 16);
+          ctx.fillStyle = isAct ? themeCfg.softBg : '#F8F5F0';
+          ctx.fill();
+          ctx.lineWidth = isAct ? 2.5 : 1.5;
+          ctx.strokeStyle = isAct ? themeCfg.accent : '#E7DED0';
+          ctx.stroke();
+          ctx.textAlign = 'center';
+          ctx.font = '26px ' + FONT;
+          ctx.fillText(dm.emoji, dx + dW / 2, dy + 32);
+          ctx.fillStyle = isAct ? '#2C2620' : '#9A8C7D';
+          ctx.font = '800 15px ' + FONT;
+          ctx.fillText(dm.label, dx + dW / 2, dy + 54);
+          ctx.fillStyle = isAct ? themeCfg.accent : '#A89B8C';
+          ctx.font = '700 13px ' + FONT;
+          ctx.fillText(isAct ? (dm.completions > 0 ? (dm.completions + '次') : (dm.minutes + '分')) : '待解锁', dx + dW / 2, dy + 72);
+        }
+        ctx.textAlign = 'left';
+        curY += domH + 24;
+
+        // Favorite Books & Optional Kid Artwork
+        var favBoxH = hasArt ? 276 : 164;
+        roundRectPath(ctx, padX, curY, innerW, favBoxH, 24);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = themeCfg.border;
+        ctx.stroke();
+
+        var favTextW = hasArt ? (innerW - 290) : (innerW - 48);
+        ctx.fillStyle = '#2C2620';
+        ctx.font = '900 23px ' + FONT;
+        ctx.fillText('⭐ 本周最爱绘本与花园收获', padX + 24, curY + 40);
+
+        var topBooks = d.top_books || [];
+        if (!topBooks.length) {
+          ctx.fillStyle = '#6E6256';
+          ctx.font = '700 20px ' + FONT;
+          ctx.fillText('这周正准备翻开新故事，一起享受温馨的亲子共读时光！', padX + 24, curY + 88);
+        } else {
+          for (var ti = 0; ti < topBooks.length && ti < 3; ti++) {
+            var tb = topBooks[ti];
+            var ty = curY + 78 + ti * 34;
+            ctx.fillStyle = themeCfg.accent;
+            ctx.font = '900 20px ' + FONT;
+            ctx.fillText('#' + (ti + 1), padX + 24, ty);
+            ctx.fillStyle = '#2C2620';
+            ctx.font = '800 20px ' + FONT;
+            var lineTitle = tb.title + '（' + tb.minutes + '分 · 完成' + tb.completions + '次）';
+            drawWrappedText(ctx, lineTitle, padX + 62, ty, favTextW - 42, 26, 1);
+          }
+        }
+        if (hasArt) {
+          var stickerStr = (g.unlocked_emojis || []).slice(0, 8).join(' ');
+          ctx.fillStyle = '#235747';
+          ctx.font = '700 19px ' + FONT;
+          ctx.fillText('🌳 花园贴纸：' + (stickerStr || '🐼 ☀️'), padX + 24, curY + 230);
+
+          // Polaroid frame for kid's artwork
+          var px = padX + innerW - 238, py = curY + 24, pw = 212, ph = 228;
+          roundRectPath(ctx, px, py, pw, ph, 18);
+          ctx.fillStyle = '#FFFDF9';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = themeCfg.border;
+          ctx.stroke();
+
+          ctx.save();
+          roundRectPath(ctx, px + 10, py + 10, pw - 20, ph - 52, 12);
+          ctx.clip();
+          var imgRatio = artImg.width / Math.max(1, artImg.height);
+          var boxW = pw - 20, boxH = ph - 52;
+          var drawW = boxW, drawH = boxW / imgRatio;
+          if (drawH < boxH) { drawH = boxH; drawW = boxH * imgRatio; }
+          ctx.drawImage(artImg, px + 10 - (drawW - boxW) / 2, py + 10 - (drawH - boxH) / 2, drawW, drawH);
+          ctx.restore();
+
+          var artTitle = (d.creations && d.creations[0] && d.creations[0].title) || '宝贝本周画作';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#2C2620';
+          ctx.font = '800 16px ' + FONT;
+          ctx.fillText('🎨 ' + artTitle.slice(0, 11), px + pw / 2, py + ph - 16);
+          ctx.textAlign = 'left';
+        }
+        curY += favBoxH + 22;
+
+        // Warm Coach Summary + Weekend Family Project
+        var coachH = 198;
+        roundRectPath(ctx, padX, curY, innerW, coachH, 24);
+        ctx.fillStyle = '#FFF7EA';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#F2D2A9';
+        ctx.stroke();
+        ctx.fillStyle = '#2C2620';
+        ctx.font = '900 22px ' + FONT;
+        ctx.fillText('💡 本周温暖点评 & 周末无屏幕亲子延伸', padX + 24, curY + 38);
+        ctx.fillStyle = '#3C332B';
+        ctx.font = '700 20px ' + FONT;
+        drawWrappedText(ctx, d.coach_summary || '', padX + 24, curY + 74, innerW - 48, 30, 2);
+        var wt = d.weekly_theme || {};
+        var wtProj = (wt.weekend_family_project && wt.weekend_family_project.zh) || '';
+        ctx.fillStyle = '#235747';
+        ctx.font = '800 19px ' + FONT;
+        drawWrappedText(ctx, '🏡 本周主题「' + ((wt.title && wt.title.zh) || '') + '」：' + wtProj, padX + 24, curY + 142, innerW - 48, 26, 2);
+        curY += coachH + 20;
+
+        // Optional Parent Blessing
+        if (noteText) {
+          var noteH = 104;
+          roundRectPath(ctx, padX, curY, innerW, noteH, 22);
+          ctx.fillStyle = '#FFFBF4';
+          ctx.fill();
+          ctx.save();
+          ctx.setLineDash([10, 7]);
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = themeCfg.accent;
+          ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = themeCfg.accent;
+          ctx.font = '900 19px ' + FONT;
+          ctx.fillText('💌 爸妈本周悄悄话', padX + 24, curY + 34);
+          ctx.fillStyle = '#2C2620';
+          ctx.font = '800 21px ' + FONT;
+          drawWrappedText(ctx, noteText, padX + 24, curY + 68, innerW - 48, 28, 2);
+          curY += noteH + 20;
+        }
+
+        // Footer
+        ctx.fillStyle = '#8A7C6E';
+        ctx.font = '700 19px ' + FONT;
+        ctx.fillText('📚 小书屋 · 家庭三语学习成长周报卡', padX, my + ch - 28);
+        ctx.textAlign = 'right';
+        ctx.fillText('零焦虑 · 温和陪伴 · 每天 10–15 分钟', padX + innerW, my + ch - 28);
+        ctx.textAlign = 'left';
+
+        return canvas.toDataURL('image/png');
+      }
+
+      function exportPngPoster() {
+        if (!reportData) return;
+        var btn = document.getElementById('btnExportPng');
+        btn.disabled = true;
+        btn.textContent = '⏳ 正在绘制高清图...';
+        var artUrl = (reportData.creations && reportData.creations[0] && reportData.creations[0].image_url) || '';
+        loadOptionalImage(artUrl, function (artImg) {
+          try {
+            var dataUrl = buildPosterPng(reportData, artImg);
+            var kidName = ((reportData.child && reportData.child.name) || 'child').replace(/[\\/:*?"<>|\s]+/g, '') || 'child';
+            var isoWeek = (reportData.period && reportData.period.iso_week) || 'weekly';
+            var fname = 'growth-report-' + kidName + '-' + isoWeek + '.png';
+
+            var previewImg = document.getElementById('pngPreviewImg');
+            var dlLink = document.getElementById('pngDownloadLink');
+            previewImg.src = dataUrl;
+            dlLink.href = dataUrl;
+            dlLink.download = fname;
+
+            // Trigger automatic download
+            var a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = fname;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+
+            document.getElementById('pngPreviewModal').classList.remove('hidden');
+            toast('高清周报卡 PNG 已生成！');
+          } catch (err) {
+            toast('生成图片失败：' + (err && err.message ? err.message : '未知错误'));
+          } finally {
+            btn.disabled = false;
+            btn.textContent = '🖼️ 保存高清分享图 (PNG)';
+          }
+        });
+      }
+
+      function copyWechatSummary() {
+        if (!reportData) return;
+        var text = reportData.wechat_text || '';
+        var liveNote = (document.getElementById('parentNoteInput').value || '').trim();
+        if (liveNote && liveNote !== (reportData.parent_note || '')) {
+          text += '\n💌 爸妈寄语：' + liveNote;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            toast('已复制微信家族群周报文字！');
+          }).catch(function () { fallbackCopy(text); });
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          toast('已复制微信家族群周报文字！');
+        } catch (e) {
+          toast('请手动长按复制');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // ==================== Event Bindings ====================
+
+      document.getElementById('childSelect').addEventListener('change', function () {
+        curChildId = this.value;
+        fetchReport();
+      });
+
+      document.getElementById('periodPills').querySelectorAll('.pill').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.getElementById('periodPills').querySelectorAll('.pill').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          curMode = btn.getAttribute('data-mode') || 'rolling';
+          curOffset = parseInt(btn.getAttribute('data-offset') || '0', 10) || 0;
+          fetchReport();
+        });
+      });
+
+      document.getElementById('themePills').querySelectorAll('.pill').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.getElementById('themePills').querySelectorAll('.pill').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          curTheme = btn.getAttribute('data-theme') || 'cream';
+          document.getElementById('reportSheet').setAttribute('data-theme', curTheme);
+          if (reportData) renderDailyBarsSvg(reportData.daily_bars || []);
+        });
+      });
+
+      document.getElementById('hideAgeCheck').addEventListener('change', function () {
+        hideAge = !!this.checked;
+        if (reportData) renderCard(reportData);
+      });
+
+      document.getElementById('parentNoteInput').addEventListener('input', updateBlessingPreview);
+
+      document.getElementById('btnSaveNote').addEventListener('click', function () {
+        if (!reportData) return;
+        var note = (document.getElementById('parentNoteInput').value || '').trim();
+        fetch('/api/admin/weekly-report/note', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            child_id: curChildId,
+            iso_week: (reportData.period && reportData.period.iso_week) || '',
+            note: note
+          })
+        }).then(function (r) {
+          if (r.ok) {
+            reportData.parent_note = note;
+            toast('已保存本周爸妈寄语！');
+            fetchReport();
+          } else {
+            toast('保存失败');
+          }
+        });
+      });
+
+      document.getElementById('btnExportPng').addEventListener('click', exportPngPoster);
+      document.getElementById('btnPrintReport').addEventListener('click', function () { window.print(); });
+      document.getElementById('btnCopyWechat').addEventListener('click', copyWechatSummary);
+      document.getElementById('btnClosePngModal').addEventListener('click', function () {
+        document.getElementById('pngPreviewModal').classList.add('hidden');
+      });
+      document.getElementById('pngPreviewModal').addEventListener('click', function (e) {
+        if (e.target === this) this.classList.add('hidden');
+      });
+
+      document.getElementById('pinUnlockForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var pin = document.getElementById('pinUnlockInput').value.trim();
+        document.getElementById('pinErr').textContent = '';
+        fetch('/api/auth/parent-unlock', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pin: pin })
+        }).then(function (r) {
+          if (!r.ok) return r.json().then(function (d) { throw new Error(d.detail || 'PIN 错误'); });
+          document.getElementById('pinGate').classList.add('hidden');
+          document.getElementById('pinUnlockInput').value = '';
+          fetchReport();
+        }).catch(function (err) {
+          document.getElementById('pinErr').textContent = err.message || 'PIN 码不正确';
+        });
+      });
+
+      fetchReport();
+    })();
+  </script>
+</body>
+</html>

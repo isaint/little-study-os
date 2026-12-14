@@ -151,7 +151,10 @@
         <button class="dash-tab" data-view="packs">📦 内容包管理</button>
         <button class="dash-tab" data-view="accounts">👨‍👩‍👧 护眼、档案与设备</button>
       </div>
-      <a class="btn-ghost" id="btnExportCsv" href="/api/admin/export.csv" style="display:inline-flex;align-items:center;text-decoration:none;">⬇ 导出成长记录 CSV</a>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <a class="btn-sm" id="btnOpenWeeklyReport" href="/report" style="display:inline-flex;align-items:center;text-decoration:none;">💌 生成成长周报卡</a>
+        <a class="btn-ghost" id="btnExportCsv" href="/api/admin/export.csv" style="display:inline-flex;align-items:center;text-decoration:none;">⬇ 导出成长记录 CSV</a>
+      </div>
     </div>
 
     <!-- 视图 1：阅读数据看板 -->
@@ -203,7 +206,10 @@
       <div class="panel" style="margin-top:18px;" id="insightsPanel">
         <h2 class="panel-title">
           <span>💡 本周亲子成长教练建议</span>
-          <span id="insightsChildBadge" style="font-size:13px;font-weight:700;color:var(--ink-soft);"></span>
+          <span style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span id="insightsChildBadge" style="font-size:13px;font-weight:700;color:var(--ink-soft);"></span>
+            <a class="btn-ghost" id="btnCoachWeeklyReport" href="/report" style="display:inline-flex;align-items:center;text-decoration:none;height:32px;font-size:12px;">💌 导出本周周报卡</a>
+          </span>
         </h2>
         <div id="insightsSummary" style="padding:12px 16px;border-radius:16px;background:linear-gradient(135deg,#FFF7E8,#FFF0E0);border:1.5px solid #F2D2A9;font-size:14px;font-weight:700;color:var(--ink);margin-bottom:14px;">正在分析本周成长数据...</div>
         <div id="weeklyThemeDash" style="display:none;padding:12px 16px;border-radius:16px;background:linear-gradient(135deg,#EDF9F0,#FFFDF2);border:1.5px solid #B7DEC2;font-size:13px;font-weight:700;color:#235747;margin-bottom:14px;"></div>
@@ -743,6 +749,11 @@
       function loadDashboard() {
         var url = '/api/admin/dashboard?child_id=' + encodeURIComponent(curChild) + '&days=' + curDays;
         document.getElementById('btnExportCsv').href = '/api/admin/export.csv?child_id=' + encodeURIComponent(curChild);
+        var reportHref = '/report' + (curChild && curChild !== 'all' ? ('?child_id=' + encodeURIComponent(curChild)) : '');
+        var rBtn1 = document.getElementById('btnOpenWeeklyReport');
+        var rBtn2 = document.getElementById('btnCoachWeeklyReport');
+        if (rBtn1) rBtn1.href = reportHref;
+        if (rBtn2) rBtn2.href = reportHref;
         fetch(url).then(function (r) {
           if (r.status === 401) { window.location.href = '/login?next=/dashboard'; return null; }
           if (r.status === 403) { showPinGate(); return null; }

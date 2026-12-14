@@ -486,7 +486,7 @@ def main() -> int:
                 assert "hasCoverPage" in app_js
             with opener.open(f"{base}/sw.js", timeout=5) as r:
                 sw_js = r.read().decode("utf-8")
-                assert "littlestudy-shell-v8" in sw_js and "networkUpdate" in sw_js
+                assert "littlestudy-shell-v" in sw_js and "networkUpdate" in sw_js and "/report" in sw_js
             print("20. v1.10 Smart Bookshelf Search, Slow Reading Mode, Preload, Resume & SWR Offline OK")
 
             # v1.11 One-Click Trilingual Neural Voice Synthesis (TTS Config, SSRF Guard, Preview, Studio & Pack Synthesis)
@@ -596,7 +596,67 @@ def main() -> int:
                 mock_srv.server_close()
             print("21. v1.11 One-Click Trilingual Neural Voice Synthesis (Config, Preview, Auto-TTS & Audio Serve) OK")
 
-            print("ALL 21 V1.11 E2E TESTS PASSED!")
+            # 22. v1.12 Parent Weekly Growth Report Card Studio (/report + weekly-report API + parent note)
+            with opener.open(f"{base}/report", timeout=5) as r:
+                rpt_html = r.read().decode("utf-8")
+                assert r.status == 200 and "家长成长周报卡" in rpt_html and "btnExportPng" in rpt_html and "btnPrintReport" in rpt_html
+
+            st, _, rpt = req_json("/api/admin/weekly-report?mode=rolling&week_offset=0")
+            assert st == 200
+            assert rpt["period"]["mode"] == "rolling" and rpt["period"]["iso_week"]
+            assert len(rpt["daily_bars"]) == 7
+            assert len(rpt["domains"]) == 7
+            assert set(rpt["languages"].keys()) == {"yue", "zh", "en"}
+            assert rpt["highlights"]["total_minutes"] > 0 and rpt["highlights"]["active_days"] >= 1
+            assert rpt["award"]["title"] and rpt["coach_summary"] and rpt["wechat_text"]
+            assert isinstance(rpt["children"], list) and len(rpt["children"]) >= 1
+
+            # Calendar week offset -1 (last week)
+            st, _, rpt_prev = req_json("/api/admin/weekly-report?mode=calendar&week_offset=-1")
+            assert st == 200 and rpt_prev["period"]["mode"] == "calendar" and rpt_prev["period"]["week_offset"] == -1
+
+            # Invalid iso_week rejected with 400
+            try:
+                req_json(
+                    "/api/admin/weekly-report/note",
+                    {"child_id": rpt["child"]["id"], "iso_week": "bad-week", "note": "hi"},
+                    method="PUT",
+                )
+                assert False, "Expected 400 for invalid iso_week"
+            except urllib.error.HTTPError as e:
+                assert e.code == 400
+
+            # Save parent blessing & verify persistence in report + wechat_text
+            iso_wk = rpt["period"]["iso_week"]
+            blessing = "本周宝贝主动用粤语讲了小熊猫的故事，超棒！"
+            st, _, nres = req_json(
+                "/api/admin/weekly-report/note",
+                {"child_id": rpt["child"]["id"], "iso_week": iso_wk, "note": blessing},
+                method="PUT",
+            )
+            assert st == 200 and nres["ok"] and nres["note"] == blessing
+            st, _, rpt2 = req_json(f"/api/admin/weekly-report?child_id={rpt['child']['id']}&mode=rolling")
+            assert st == 200 and rpt2["parent_note"] == blessing and blessing in rpt2["wechat_text"]
+
+            # Clear note
+            st, _, nclr = req_json(
+                "/api/admin/weekly-report/note",
+                {"child_id": rpt["child"]["id"], "iso_week": iso_wk, "note": ""},
+                method="PUT",
+            )
+            assert st == 200 and nclr["note"] == ""
+
+            # Unauthenticated request to weekly-report must be rejected (401)
+            anon_opener = urllib.request.build_opener()
+            try:
+                anon_opener.open(f"{base}/api/admin/weekly-report", timeout=5)
+                assert False, "Expected 401 for unauthenticated weekly-report"
+            except urllib.error.HTTPError as e:
+                assert e.code == 401
+
+            print("22. v1.12 Parent Weekly Growth Report Card (/report, rolling/calendar API, blessing persistence & auth) OK")
+
+            print("ALL 22 V1.12 E2E TESTS PASSED!")
             return 0
         finally:
             server.should_exit = True

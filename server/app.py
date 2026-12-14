@@ -1703,6 +1703,66 @@ def admin_weekly_insights(request: Request, child_id: str | None = None):
     return result
 
 
+class WeeklyReportNoteIn(BaseModel):
+    child_id: str | None = None
+    iso_week: str = Field(min_length=7, max_length=10)
+    note: str = Field(default="", max_length=180)
+
+
+@app.get("/api/admin/weekly-report")
+def admin_weekly_report(
+    request: Request,
+    child_id: str | None = None,
+    mode: str = "rolling",
+    week_offset: int = 0,
+):
+    require_parent_auth(request)
+    conn = db.get_conn()
+    try:
+        kids = [
+            dict(r)
+            for r in conn.execute(
+                "SELECT id, name, avatar, birth_year, preferred_lang FROM children ORDER BY created_at ASC"
+            )
+        ]
+        child_row = _resolve_child_row(conn, child_id)
+        report = learning_engine.compute_weekly_report_card(
+            conn,
+            child_row,
+            registry.stories_by_id,
+            registry.activities_by_id,
+            TZ_LOCAL,
+            mode=mode,
+            week_offset=week_offset,
+        )
+    finally:
+        conn.close()
+    report["children"] = kids
+    return report
+
+
+@app.put("/api/admin/weekly-report/note")
+def admin_save_weekly_report_note(body: WeeklyReportNoteIn, request: Request):
+    require_parent_auth(request)
+    iso_week = body.iso_week.strip()
+    if not re.match(r"^\d{4}-W\d{2}$", iso_week):
+        raise HTTPException(status_code=400, detail="周次格式无效（应为 YYYY-WNN）")
+    clean_note = body.note.strip()[:180]
+    conn = db.get_conn()
+    try:
+        child_row = _resolve_child_row(conn, body.child_id)
+        key = f"weekly_note:{child_row['id']}:{iso_week}"
+        if clean_note:
+            db.set_setting(conn, key, clean_note)
+        else:
+            conn.execute("DELETE FROM settings WHERE key = ?", (key,))
+        conn.commit()
+    finally:
+        conn.close()
+    db.schedule_sync(0)
+    return {"ok": True, "child_id": child_row["id"], "iso_week": iso_week, "note": clean_note}
+
+
 @app.post("/api/admin/assignments")
 def admin_create_assignment(body: ParentAssignmentIn, request: Request):
     require_parent_auth(request)
@@ -2379,6 +2439,13 @@ def print_studio_page(request: Request):
     if not get_valid_session(request):
         return RedirectResponse("/login?next=/print", status_code=302)
     return FileResponse(WEB_DIR / "print.html", headers={"Cache-Control": "no-cache", "X-Robots-Tag": "noindex, nofollow"})
+
+
+@app.get("/report")
+def weekly_report_page(request: Request):
+    if not get_valid_session(request):
+        return RedirectResponse("/login?next=/report", status_code=302)
+    return FileResponse(WEB_DIR / "report.html", headers={"Cache-Control": "no-cache", "X-Robots-Tag": "noindex, nofollow"})
 
 
 @app.get("/")
