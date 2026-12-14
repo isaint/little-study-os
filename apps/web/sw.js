@@ -1,5 +1,5 @@
 /* LittleStudy OS Offline Service Worker */
-var CACHE_SHELL = 'littlestudy-shell-v9';
+var CACHE_SHELL = 'littlestudy-shell-v10';
 var CACHE_MEDIA = 'littlestudy-media-v1';
 
 var SHELL_ASSETS = [
@@ -7,6 +7,7 @@ var SHELL_ASSETS = [
   './styles.css',
   './app.js',
   './modules/safety.js',
+  './modules/offline.js',
   './modules/home.js',
   './modules/rooms.js',
   './modules/garden.js',
@@ -21,6 +22,40 @@ var SHELL_ASSETS = [
   './icon.svg',
   './data/catalog.json'
 ];
+
+var OFFLINE_API_PATHS = {
+  '/api/activities': true,
+  '/api/packs': true,
+  '/api/family/settings': true
+};
+
+function serveCachedWithRange(req, cachedRes) {
+  var rangeHeader = req.headers && req.headers.get('range');
+  if (!rangeHeader || !cachedRes || cachedRes.status !== 200) {
+    return Promise.resolve(cachedRes);
+  }
+  return cachedRes.arrayBuffer().then(function (buf) {
+    var size = buf.byteLength;
+    var m = /^bytes=(\d*)-(\d*)$/i.exec(rangeHeader.trim());
+    if (!m) return new Response(buf, { status: 200, headers: cachedRes.headers });
+    var start = m[1] ? parseInt(m[1], 10) : 0;
+    var end = m[2] ? Math.min(parseInt(m[2], 10), size - 1) : (size - 1);
+    if (isNaN(start) || isNaN(end) || start > end || start >= size) {
+      return new Response('', {
+        status: 416,
+        headers: { 'Content-Range': 'bytes */' + size }
+      });
+    }
+    var chunk = buf.slice(start, end + 1);
+    var headers = new Headers(cachedRes.headers);
+    headers.set('Content-Range', 'bytes ' + start + '-' + end + '/' + size);
+    headers.set('Content-Length', String(chunk.byteLength));
+    headers.set('Accept-Ranges', 'bytes');
+    return new Response(chunk, { status: 206, statusText: 'Partial Content', headers: headers });
+  }).catch(function () {
+    return cachedRes;
+  });
+}
 
 self.addEventListener('install', function (event) {
   event.waitUntil(
@@ -59,7 +94,27 @@ self.addEventListener('fetch', function (event) {
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never cache API, auth, dashboard, print, report, or health routes
+  // Read-only kid learning catalog APIs: network-first with offline cache fallback for Airplane Mode
+  if (OFFLINE_API_PATHS[url.pathname]) {
+    event.respondWith(
+      fetch(req).then(function (res) {
+        if (res && res.status === 200) {
+          var copy = res.clone();
+          caches.open(CACHE_MEDIA).then(function (cache) {
+            cache.put(req.url, copy);
+          });
+        }
+        return res;
+      }).catch(function () {
+        return caches.open(CACHE_MEDIA).then(function (cache) {
+          return cache.match(req.url);
+        });
+      })
+    );
+    return;
+  }
+
+  // Never cache other API, auth, dashboard, print, report, or health routes
   if (
     url.pathname.indexOf('/api/') === 0 ||
     url.pathname === '/login' ||
@@ -78,16 +133,16 @@ self.addEventListener('fetch', function (event) {
   ) {
     event.respondWith(
       caches.open(CACHE_MEDIA).then(function (cache) {
-        return cache.match(req).then(function (hit) {
+        return cache.match(req.url).then(function (hit) {
           var networkUpdate = fetch(req).then(function (res) {
             if (res && res.status === 200) {
-              cache.put(req, res.clone());
+              cache.put(req.url, res.clone());
             }
             return res;
           }).catch(function () { return hit; });
           if (hit) {
             event.waitUntil(networkUpdate);
-            return hit;
+            return serveCachedWithRange(req, hit);
           }
           return networkUpdate;
         });
@@ -96,15 +151,15 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
-  // Immutable media assets: cache-first, populate cache on fetch
+  // Immutable media assets: cache-first with Safari Range 206 support
   if (url.pathname.indexOf('/media/') !== -1) {
     event.respondWith(
       caches.open(CACHE_MEDIA).then(function (cache) {
-        return cache.match(req).then(function (hit) {
-          if (hit) return hit;
+        return cache.match(req.url).then(function (hit) {
+          if (hit) return serveCachedWithRange(req, hit);
           return fetch(req).then(function (res) {
             if (res && res.status === 200) {
-              cache.put(req, res.clone());
+              cache.put(req.url, res.clone());
             }
             return res;
           });

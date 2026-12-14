@@ -69,6 +69,7 @@
             <input type="search" id="shelfSearchInput" class="shelf-search-input" placeholder="搜绘本名 / 英文 / 内容包..." aria-label="搜索绘本" autocomplete="off">
             <button type="button" id="btnClearSearch" class="shelf-search-clear hidden" aria-label="清空搜索">✕</button>
           </div>
+          <button type="button" id="btnTravelOffline" class="btn-travel-offline" title="一键离线打包全部或精选绘本，坐飞机/高铁没网也能读">✈️ 出门离线包</button>
           <div class="shelf-stats" id="shelfStats">正在加载书架...</div>
         </div>
       </div>
@@ -131,6 +132,7 @@
   <div class="toast hidden" id="toast"></div>
 
   <script src="./modules/safety.js"></script>
+  <script src="./modules/offline.js"></script>
   <script src="./modules/home.js"></script>
   <script src="./modules/rooms.js"></script>
   <script src="./modules/garden.js"></script>

@@ -656,7 +656,26 @@ def main() -> int:
 
             print("22. v1.12 Parent Weekly Growth Report Card (/report, rolling/calendar API, blessing persistence & auth) OK")
 
-            print("ALL 22 V1.12 E2E TESTS PASSED!")
+            # 23. v1.13 One-Click Travel Offline Pack Studio & Airplane-Mode Service Worker
+            with opener.open(f"{base}/modules/offline.js", timeout=5) as r:
+                off_js = r.read().decode("utf-8")
+                assert r.status == 200 and "LSModules.Offline" in off_js and "navigator.storage.persist" in off_js and "formatBadgeText" in off_js
+            with opener.open(f"{base}/sw.js", timeout=5) as r:
+                sw_v13 = r.read().decode("utf-8")
+                assert r.status == 200
+                assert "./modules/offline.js" in sw_v13
+                assert "serveCachedWithRange" in sw_v13
+                assert "'/api/activities': true" in sw_v13
+                assert "206" in sw_v13
+            with opener.open(f"{base}/", timeout=5) as r:
+                idx_v13 = r.read().decode("utf-8")
+                assert r.status == 200 and "btnTravelOffline" in idx_v13 and "./modules/offline.js" in idx_v13
+            with opener.open(f"{base}/dashboard", timeout=5) as r:
+                dash_v13 = r.read().decode("utf-8")
+                assert r.status == 200 and "btnDashTravelOffline" in dash_v13 and "open_offline=1" in dash_v13
+            print("23. v1.13 One-Click Travel Offline Pack Studio & Airplane-Mode SW (Range 206 + Offline APIs) OK")
+
+            print("ALL 23 V1.13 E2E TESTS PASSED!")
             return 0
         finally:
             server.should_exit = True

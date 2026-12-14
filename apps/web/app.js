@@ -548,6 +548,7 @@
     els.shelfStats = document.getElementById('shelfStats');
     els.shelfSearchInput = document.getElementById('shelfSearchInput');
     els.btnClearSearch = document.getElementById('btnClearSearch');
+    els.btnTravelOffline = document.getElementById('btnTravelOffline');
     els.offlinePill = document.getElementById('offlinePill');
     els.btnBedtimeHeader = document.getElementById('btnBedtimeHeader');
     els.btnBedtimeReader = document.getElementById('btnBedtimeReader');
@@ -1174,9 +1175,35 @@
         }
       }
       state.cachedStories = map;
+      updateTravelOfflineBtn();
       if (state.currentStory) syncCacheBtnUI(state.currentStory.id);
       if (state.activeDomain === 'book') renderShelf();
     }).catch(function () {});
+  }
+
+  function updateTravelOfflineBtn() {
+    if (!els.btnTravelOffline) return;
+    if (window.LSModules && window.LSModules.Offline && window.LSModules.Offline.formatBadgeText) {
+      els.btnTravelOffline.textContent = window.LSModules.Offline.formatBadgeText(state.catalog, state.cachedStories);
+    }
+  }
+
+  function openTravelOfflineModal() {
+    var mod = window.LSModules && window.LSModules.Offline;
+    if (!mod || !mod.open) {
+      showToast('离线打包模块加载中');
+      return;
+    }
+    mod.open({
+      mediaCacheName: MEDIA_CACHE_NAME,
+      getCatalog: function () { return state.catalog; },
+      getFilteredStories: function () { return getFilteredStories(); },
+      isFamilyStory: isFamilyStory,
+      getFavorites: function () { return state.favorites; },
+      getCachedStories: function () { return state.cachedStories; },
+      refreshCachedStories: refreshCachedStories,
+      showToast: showToast
+    });
   }
 
   function updateOnlineStatus() {
@@ -1209,6 +1236,7 @@
       }));
     }).then(function () {
       state.cachedStories[st.id] = true;
+      updateTravelOfflineBtn();
       syncCacheBtnUI(st.id);
       showToast('✅ 已缓存离线！断网也能看这本绘本');
     });
@@ -1284,6 +1312,9 @@
       els.btnBedtimeReader.addEventListener('click', function () {
         if (state.currentStory) openBedtimeForStory(state.currentStory);
       });
+    }
+    if (els.btnTravelOffline) {
+      els.btnTravelOffline.addEventListener('click', openTravelOfflineModal);
     }
 
     document.getElementById('btnCloseReader').addEventListener('click', closeReader);
@@ -1448,6 +1479,13 @@
       .catch(function () {
         state.activeDomain = 'book';
         renderActiveDomain();
+        // 离线飞行模式下尝试从 Service Worker 缓存加载互动小屋活动
+        fetch('/api/activities')
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (d && d.activities) state.activities = d.activities;
+          })
+          .catch(function () {});
       });
 
     setInterval(function () { flushTrackQueue(false); }, 15000);
@@ -1478,7 +1516,15 @@
       .then(function (r) { return r.json(); })
       .then(function (data) {
         state.catalog = data.stories || [];
+        updateTravelOfflineBtn();
         if (state.activeDomain === 'book') renderShelf();
+        if (window.location.search && window.location.search.indexOf('open_offline=1') !== -1) {
+          switchDomain('book');
+          openTravelOfflineModal();
+          if (window.history && window.history.replaceState) {
+            try { window.history.replaceState(null, '', window.location.pathname); } catch (e) {}
+          }
+        }
       })
       .catch(function (err) {
         els.bookGrid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:60px 20px;color:#B03020;">无法读取 catalog.json，请通过本地 HTTP 服务打开（不要用 file:// 直接双击）：' + escHtml(err.message) + '</div>';
