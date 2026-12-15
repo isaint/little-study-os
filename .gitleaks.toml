@@ -1,0 +1,52 @@
+title = "little-study-os gitleaks config"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "personal-sant-domain"
+description = "Personal sant.ltd infrastructure domain"
+regex = '''(?i)\b[a-z0-9.-]*\bsant\.ltd\b'''
+
+[[rules]]
+id = "azure-subscription-id"
+description = "Azure subscription GUID"
+regex = '''(?i)subscriptions/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'''
+[[rules.allowlists]]
+regexes = [
+  '''(?i)subscriptions/00000000-0000-0000-0000-00000000000[0-9a-f]''',
+  '''(?i)subscriptions/11111111-1111-1111-1111-111111111111''',
+  '''(?i)subscriptions/12345678-1234-1234-1234-1234567890ab''',
+  '''(?i)subscriptions/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa''',
+]
+
+[[rules]]
+id = "local-home-path"
+description = "Hardcoded local user home path"
+regex = '''(?:[A-Za-z]:[\\/]+Users[\\/]+[A-Za-z0-9._-]+|/Users/[A-Za-z0-9._-]+)'''
+[[rules.allowlists]]
+regexes = [
+  '''(?i)[A-Za-z]:[\\/]+Users[\\/]+(?:runneradmin|Public|Default|you|USER|username|name|alice|bob)\b''',
+  '''(?i)/Users/(?:runner|user|you|username|name|alice|bob)\b''',
+]
+
+[[rules]]
+id = "real-tpid"
+description = "Potential real Microsoft TPID"
+regex = '''(?i)\btp_?id\b\W{0,4}(\d{5,})'''
+[[rules.allowlists]]
+regexes = [
+  '''(?i)\btp_?id\b\W{0,4}(?:9\d{4,}|0?100\d{3}|12345\d*)\b''',
+]
+
+[[rules]]
+id = "ics-calendar-file"
+description = "Personal calendar ICS data"
+path = '''(?i)\.ics$'''
+
+[[allowlists]]
+description = "Synthetic BYO-AI test key placeholder in tests/test_e2e.py"
+regexTarget = "secret"
+regexes = [
+  '''^sk-test-[0-9]{8}$''',
+]

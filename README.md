@@ -144,13 +144,12 @@ python3 packages/pack-spec/validate_pack.py packs/*
 
 Full pedagogical blueprint: [docs/PEDAGOGY.md](docs/PEDAGOGY.md)
 
-- **v1.0 (Current Release)**:
+- **v1.0–v1.13.0 (Current Release: `v1.13.0`)**:
   - Decoupled Content Pack Spec v1 (`pack.schema.json`, `book.schema.json`, `activity.schema.json`, zero-dep `validate_pack.py`) + 6 original CC0-1.0 starter packs
   - Interactive 6-domain offline PWA: Trilingual Picture Books, Tap-to-Learn Phonics, Montessori Ten-Frame & Number Bonds, Science Explorer + Offline Missions, SEL Feelings & Breathing & Routines, Kid Drawing Canvas + Family Art Gallery, and Calm Focus/Logic Lab
   - Child-safe guardrails: Bedtime dark starry audio-only mode, natural stopping-point eye-rest reminders (never interrupts mid-page), 6-digit family passcode + 365-day sliding kid-device sessions
-  - Parent Center (`/dashboard`): 7-domain growth balance analytics, trilingual input ratio, CSV export, eye-rest/bedtime settings, and **Browser Story Studio** (create & hot-publish trilingual family books directly in the browser)
+  - Parent Center (`/dashboard`): 7-domain growth balance analytics, trilingual input ratio, CSV export, eye-rest/bedtime settings, **Browser Story Studio** (photo upload, parent voice recording, AI one-click trilingual book generation, neural TTS synthesis), Community Pack Manager, Printable Activity Cards (`/print`), Weekly Growth Report Card Studio (`/report`), and Travel Offline Pack Studio (`/offline`)
   - BYO-AI CLI (`studio/ai_story_gen.py`): generate validated trilingual books via OpenAI / Azure OpenAI / Ollama or offline SVG template mode
-- **v1.5 (Voice & Drawing-to-Story)**: Parent microphone recording directly inside Browser Story Studio, child drawing-to-book converter, and batch StoryWeaver CC-BY importer CLI.
 - **v2.0 (Community Pack Registry)**: Open GitHub-based Content Pack directory for primary-school readers (ages 6–10), math word problems, and bilingual audiobooks.
 
 ---
